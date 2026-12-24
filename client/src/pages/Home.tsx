@@ -241,6 +241,11 @@ function getAssetPath(relativePath: string) {
   return `${import.meta.env.BASE_URL}${relativePath}`;
 }
 
+function getTelegramOrderUrl(book: Pick<OpenBook, "titleMy">) {
+  const message = `မင်္ဂလာပါ။ "${book.titleMy}" စာအုပ်၏ PDF / E-book ကို မှာယူချင်ပါတယ်။ ဈေးနှုန်းနှင့် ရရှိနိုင်မှု ပြောပြပေးပါ။`;
+  return `https://t.me/Minkhant2026?text=${encodeURIComponent(message)}`;
+}
+
 function normalizeProgress(value: Partial<ReaderProgress>, bookId?: string): ReaderProgress | null {
   const id = typeof value.bookId === "string" ? value.bookId : bookId;
   if (!id || !openBooks.some((book) => book.id === id)) return null;
@@ -544,6 +549,11 @@ export default function Home() {
                 {siteLanguage === "my" ? "မူရင်းစာအုပ် ဖတ်ရန်" : "Read the original"} <ArrowRight size={18} />
               </a>
             )}
+            {detailBook.access === "original_thari" && (
+              <a className="cover-entry-read" href={getTelegramOrderUrl(detailBook)} target="_blank" rel="noopener noreferrer">
+                {siteLanguage === "my" ? "PDF / E-book အော်ဒါတင်ရန်" : "Order PDF / E-book"} <ArrowUpRight size={18} />
+              </a>
+            )}
             {detailProgress && detailChapters.length > 0 && (
               <p className="cover-entry-progress">{siteLanguage === "my" ? `နောက်ဆုံးဖတ်ထားသည် — အခန်း ${detailProgress.chapterIndex + 1}၊ စာမျက်နှာ ${detailProgress.page + 1}` : `Last read — Chapter ${detailProgress.chapterIndex + 1}, page ${detailProgress.page + 1}`}</p>
             )}
@@ -648,13 +658,14 @@ export default function Home() {
                   <div className={`book-cover cover-${["blue", "gold", "green", "rose"][index % 4]}`}>
                     <img className="book-cover-image" src={getAssetPath(book.coverImage)} alt={`${book.title} — ${book.author}`} loading="lazy" decoding="async" fetchPriority="low" />
                     <div className="book-cover-overlay" aria-hidden="true" />
-                    <div className="cover-topline"><span>THARi · FREE LINK</span><span>{String(index + 1).padStart(2, "0")}</span></div>
+                    <div className="cover-topline"><span>{book.access === "original_thari" ? "THARi · E-BOOK" : "THARi · FREE LINK"}</span><span>{String(index + 1).padStart(2, "0")}</span></div>
                     <div className="cover-bottomline"><span>{book.author}</span><span className="cover-seal">T</span></div>
                   </div>
-                  <div className="book-meta"><div><span className="book-category">{siteLanguage === "my" ? category?.titleMy : category?.titleEn} · {book.language}</span><h3>{book.id === "aka-thazin-spring-winter" || siteLanguage === "my" ? book.titleMy : book.title}</h3></div><span className="book-demo-tag">{ui.freeLabel}</span></div>
+                  <div className="book-meta"><div><span className="book-category">{siteLanguage === "my" ? category?.titleMy : category?.titleEn} · {book.language}</span><h3>{book.id === "aka-thazin-spring-winter" || siteLanguage === "my" ? book.titleMy : book.title}</h3></div><span className="book-demo-tag">{book.access === "original_thari" ? "E-BOOK" : ui.freeLabel}</span></div>
                   <p className={`book-description ${siteLanguage === "en" ? "book-description-en" : ""}`}>{siteLanguage === "my" ? book.descriptionMy : book.descriptionEn}</p>
                   <div className="book-actions">
                     <button className="read-button" type="button" onClick={() => openBookDetails(book)}>{siteLanguage === "my" ? "စာအုပ်အကြောင်း ကြည့်ရန်" : "View book details"} <BookOpen size={16} /></button>
+                    {book.access === "original_thari" && <a className="read-button read-original" href={getTelegramOrderUrl(book)} target="_blank" rel="noopener noreferrer">{siteLanguage === "my" ? "PDF / E-book အော်ဒါ" : "Order PDF / E-book"} <ArrowUpRight size={16} /></a>}
                     {book.sourceUrl && <a className="read-button read-original" href={book.sourceUrl} target="_blank" rel="noopener noreferrer">{ui.originalEnglish} <ArrowUpRight size={16} /></a>}
                   </div>
                 </article>
