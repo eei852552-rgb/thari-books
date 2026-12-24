@@ -27,6 +27,7 @@ import { wizardOfOzChapters3to4 } from "../data/translations/wizardOfOzChapters3
 import { marvelousLandOfOzChapters } from "../data/translations/marvelousLandOfOz";
 import { artOfLearningChapters } from "../data/artOfLearning";
 import { akaThazinStoryChapters } from "../data/akaThazinStory";
+import { mettaSotaChapters } from "../data/mettaSota";
 
 const categoryIcons = [BookOpen, BriefcaseBusiness, FlaskConical, History, Lightbulb, Globe2];
 const categoryTones = ["rose", "gold", "green", "rose", "gold", "blue"];
@@ -39,6 +40,7 @@ const readerChaptersByBookId = {
   "marvelous-land-of-oz": marvelousLandOfOzChapters,
   "art-of-learning": artOfLearningChapters,
   "aka-thazin-spring-winter": akaThazinStoryChapters,
+  "metta-sota": mettaSotaChapters,
 } as const;
 
 type ReaderChapter = {
