@@ -72,6 +72,25 @@ export const openBooks: readonly OpenBook[] = [
       access: "original_thari",
       rightsNote: "Min Khant ၏ မူရင်းကိုယ်တွေ့အခြေခံစာမူဖြစ်သည်။ စာရေးသူ၏ ခွင့်ပြုချက်မရှိဘဲ ပြန်လည်ကူးယူဖြန့်ဝေခြင်း မပြုရ။",
     }
+  {
+    id: "metta-sota",
+    title: "Metta Sota",
+    titleMy: "မေတ္တာဆိုတာ…",
+    author: "Min Khant",
+    categoryId: "stories-fiction",
+    categoryMy: "ဝတ္ထုနှင့် စိတ်ကူးယဉ်",
+    coverImage: "images/covers/spring-for-you-winter-for-me.svg",
+    descriptionMy: "အချစ်၊ နာကျင်မှု၊ အထီးကျန်မှုနှင့် ကိုယ့်ကိုယ်ကို ပြန်လည်တန်ဖိုးထားတတ်လာခြင်းအကြောင်း ရေးသားထားသော မူရင်း E-book။",
+    descriptionEn: "A six-chapter Burmese ebook about love, loss, self-worth and beginning again.",
+    synopsisMy: "နိဒါန်းနှင့် အခန်း (၁) မှ (၆) အထိ အချစ်၏အဓိပ္ပာယ်၊ မချစ်တော့သူကို လွှတ်ချခြင်း၊ အထီးကျန်မှုကို ဖြတ်သန်းခြင်း၊ ကိုယ့်ကိုယ်ကို ချစ်တတ်လာခြင်း၊ ဘဝကို ပြန်လည်စတင်ခြင်းနှင့် ပျော်ရွှင်မှုကို ရှာဖွေခြင်းတို့ကို ဖော်ပြထားသည်။",
+    keyIdeasMy: ["အချစ်တွင် အပြန်အလှန်လေးစားမှုနှင့် ယုံကြည်မှု လိုအပ်သည်။","ဆုံးရှုံးမှုနောက်တွင် ကိုယ့်ဘဝကို ပြန်လည်တည်ဆောက်နိုင်သည်။","ကိုယ့်ကိုယ်ကို တန်ဖိုးထားခြင်းသည် အရေးကြီးသည်။"],
+    readingNoteMy: "နိဒါန်းနှင့် အခန်း (၁) မှ (၆) အထိ မြန်မာဘာသာဖြင့် THARi Reader တွင် အပြည့်အစုံ ဖတ်ရှုနိုင်သည်။",
+    source: "THARi BOOKS",
+    language: "Burmese",
+    sourceUrl: null,
+    access: "original_thari",
+    rightsNote: "Min Khant ၏ မူရင်းစာမူဖြစ်သည်။ စာရေးသူ၏ ခွင့်ပြုချက်မရှိဘဲ ပြန်လည်ကူးယူဖြန့်ဝေခြင်း မပြုရ။",
+  },
 ];
 
 export const openBookCategories = [
