@@ -71,7 +71,7 @@ export const openBooks: readonly OpenBook[] = [
       sourceUrl: null,
       access: "original_thari",
       rightsNote: "Min Khant ၏ မူရင်းကိုယ်တွေ့အခြေခံစာမူဖြစ်သည်။ စာရေးသူ၏ ခွင့်ပြုချက်မရှိဘဲ ပြန်လည်ကူးယူဖြန့်ဝေခြင်း မပြုရ။",
-    }
+    },
   {
     id: "metta-sota",
     title: "Metta Sota",
