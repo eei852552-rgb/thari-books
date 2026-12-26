@@ -75,6 +75,26 @@ export const openBooks: readonly OpenBook[] = [
       rightsNote: "Min Khant ၏ မူရင်းကိုယ်တွေ့အခြေခံစာမူဖြစ်သည်။ စာရေးသူ၏ ခွင့်ပြုချက်မရှိဘဲ ပြန်လည်ကူးယူဖြန့်ဝေခြင်း မပြုရ။",
     },
   {
+    id: "wisdom-life-thoughts",
+    title: "Thoughts That Can Change Your Life",
+    titleMy: "ဘဝကို ပြောင်းလဲစေမည့် အတွေးအခေါ်များ",
+    author: "Min Khant · THE WISDOM HOUSE",
+    categoryId: "self-development",
+    categoryMy: "ကိုယ်တိုင်တိုးတက်ရေး",
+    coverImage: "images/covers/wisdom-life-thoughts.svg",
+    descriptionMy: "အတွေးအခေါ်၊ စည်းကမ်း၊ အချိန်တန်ဖိုး၊ ငွေကြေးအမြင်နှင့် ရည်မှန်းချက်များမှတစ်ဆင့် မိမိဘဝကို တိုးတက်အောင် တည်ဆောက်နိုင်ရန် လမ်းညွှန်ထားသော စာအုပ်။",
+    descriptionEn: "A practical Burmese guide to mindset, discipline, time, money, goals and personal growth.",
+    synopsisMy: "အတွေးအခေါ်၏ စွမ်းအား၊ ကိုယ့်ကိုယ်ကို နားလည်ခြင်း၊ အချိန်၏တန်ဖိုး၊ စည်းကမ်း၊ ကျရှုံးမှုမှ သင်ယူခြင်း၊ လူမှုဆက်ဆံရေး၊ ငွေကြေးအမြင်နှင့် ရည်မှန်းချက်များကို အခန်း ၁၀ ခန်းဖြင့် တင်ပြထားသည်။",
+    keyIdeasMy: ["အတွေးအခေါ်က နေ့စဉ်လုပ်ဆောင်ချက်များအပေါ် သက်ရောက်မှုရှိသည်။","တိုးတက်မှုသည် သေးငယ်သော နေ့စဉ်ခြေလှမ်းများမှ စတင်နိုင်သည်။","သင်ယူထားသည့်အရာကို လက်တွေ့အသုံးချရန် အရေးကြီးသည်။"],
+    readingNoteMy: "ဝယ်ယူမီ နမူနာအဖြစ် အခန်း (၁) မှ စာပိုဒ်တိုတစ်ပိုင်းသာ ဖတ်ရှုနိုင်သည်။ စာအုပ်အပြည့်အစုံကို ဝယ်ယူပြီးမှ ရရှိမည်။",
+    source: "THARi BOOKS",
+    language: "Burmese",
+    sourceUrl: null,
+    access: "original_thari",
+    priceKyat: 5000,
+    rightsNote: "Min Khant · THE WISDOM HOUSE ၏ မူရင်းစာအုပ်ဖြစ်သည်။ နမူနာစာသားသာ အခမဲ့ပြသထားပြီး စာအုပ်အပြည့်အစုံကို ဝယ်ယူသူထံသာ ပေးပို့မည်။",
+  },
+  {
     id: "metta-sota",
     title: "Metta Sota",
     titleMy: "မေတ္တာဆိုတာ…",
@@ -99,4 +119,5 @@ export const openBooks: readonly OpenBook[] = [
 export const openBookCategories = [
   { id: "stories-fiction", titleEn: "Stories & Fiction", titleMy: "ဝတ္ထုနှင့် စိတ်ကူးယဉ်" },
   { id: "love-life", titleEn: "Love & Life", titleMy: "အချစ်နှင့် ဘဝခံစားမှု" },
+  { id: "self-development", titleEn: "Personal Growth", titleMy: "ကိုယ်တိုင်တိုးတက်ရေး" },
 ] as const;
