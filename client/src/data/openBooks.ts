@@ -22,6 +22,8 @@ export type OpenBook = {
   sourceUrl: string | null;
   access: "free_external_read" | "public_domain_text" | "original_thari";
   rightsNote: string;
+  /** Retail price in Myanmar kyat for original THARi ebooks. */
+  priceKyat?: number;
   /** THARi editorial introduction; not attributed to the original author. */
   editorialForewordMy?: string;
   editorialForewordEn?: string;
@@ -89,6 +91,7 @@ export const openBooks: readonly OpenBook[] = [
     language: "Burmese",
     sourceUrl: null,
     access: "original_thari",
+    priceKyat: 5000,
     rightsNote: "Min Khant ၏ မူရင်းစာမူဖြစ်သည်။ စာရေးသူ၏ ခွင့်ပြုချက်မရှိဘဲ ပြန်လည်ကူးယူဖြန့်ဝေခြင်း မပြုရ။",
   },
 ];

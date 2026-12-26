@@ -244,7 +244,9 @@ function getAssetPath(relativePath: string) {
 }
 
 function getTelegramOrderUrl(book: Pick<OpenBook, "titleMy">) {
-  const message = `မင်္ဂလာပါ။ "${book.titleMy}" စာအုပ်၏ PDF / E-book ကို မှာယူချင်ပါတယ်။ ဈေးနှုန်းနှင့် ရရှိနိုင်မှု ပြောပြပေးပါ။`;
+  const price = openBooks.find((item) => item.titleMy === book.titleMy)?.priceKyat;
+  const priceLine = price ? ` သတ်မှတ်ဈေးနှုန်း ${price.toLocaleString("en-US")} ကျပ် ဖြစ်ပါတယ်။` : "";
+  const message = `မင်္ဂလာပါ။ "${book.titleMy}" စာအုပ်၏ PDF / E-book ကို မှာယူချင်ပါတယ်။${priceLine} ငွေပေးချေမှုနည်းလမ်းနှင့် ဝယ်ယူရန် အဆင့်များကို ပြောပြပေးပါ။`;
   return `https://t.me/Minkhant2026?text=${encodeURIComponent(message)}`;
 }
 
@@ -553,7 +555,7 @@ export default function Home() {
             )}
             {detailBook.access === "original_thari" && (
               <a className="cover-entry-read" href={getTelegramOrderUrl(detailBook)} target="_blank" rel="noopener noreferrer">
-                {siteLanguage === "my" ? "PDF / E-book အော်ဒါတင်ရန်" : "Order PDF / E-book"} <ArrowUpRight size={18} />
+                {siteLanguage === "my" ? `PDF / E-book ဝယ်ယူရန် · ${(detailBook.priceKyat ?? 0).toLocaleString("en-US")} ကျပ်` : `Buy PDF / E-book · ${(detailBook.priceKyat ?? 0).toLocaleString("en-US")} MMK`} <ArrowUpRight size={18} />
               </a>
             )}
             {detailProgress && detailChapters.length > 0 && (
@@ -568,7 +570,7 @@ export default function Home() {
             <p>{detailBook.id === "aka-thazin-spring-winter" || siteLanguage === "my" ? detailBook.synopsisMy : detailBook.descriptionEn}</p>
             {siteLanguage === "my" && detailBook.keyIdeasMy.length > 0 && <><h3>အဓိက မှတ်သားစရာများ</h3><ul className="detail-key-ideas">{detailBook.keyIdeasMy.map((idea, index) => <li key={index}>{idea}</li>)}</ul></>}
             <p className="detail-rights-note"><ShieldCheck size={15} /> {detailBook.rightsNote}</p>
-            <div className="book-detail-facts"><span>{detailBook.language}</span><span>{detailBook.source}</span><span>{siteLanguage === "my" ? "အခမဲ့" : "Free access"}</span></div>
+            <div className="book-detail-facts"><span>{detailBook.language}</span><span>{detailBook.source}</span><span>{detailBook.priceKyat ? `${detailBook.priceKyat.toLocaleString("en-US")} ကျပ်` : (siteLanguage === "my" ? "အခမဲ့" : "Free access")}</span></div>
             {detailBook.sourceUrl && <a className="detail-source-link" href={detailBook.sourceUrl} target="_blank" rel="noopener noreferrer">{siteLanguage === "my" ? "မူရင်းစာအုပ်ရင်းမြစ် ဖွင့်ရန်" : "Open original source"} <ArrowUpRight size={15} /></a>}
           </section>
           <section className="detail-chapters">
@@ -667,7 +669,7 @@ export default function Home() {
                   <p className={`book-description ${siteLanguage === "en" ? "book-description-en" : ""}`}>{siteLanguage === "my" ? book.descriptionMy : book.descriptionEn}</p>
                   <div className="book-actions">
                     <button className="read-button" type="button" onClick={() => openBookDetails(book)}>{siteLanguage === "my" ? "စာအုပ်အကြောင်း ကြည့်ရန်" : "View book details"} <BookOpen size={16} /></button>
-                    {book.access === "original_thari" && <a className="read-button read-original" href={getTelegramOrderUrl(book)} target="_blank" rel="noopener noreferrer">{siteLanguage === "my" ? "PDF / E-book အော်ဒါ" : "Order PDF / E-book"} <ArrowUpRight size={16} /></a>}
+                    {book.access === "original_thari" && <a className="read-button read-original" href={getTelegramOrderUrl(book)} target="_blank" rel="noopener noreferrer">{siteLanguage === "my" ? `ဝယ်ယူရန် · ${(book.priceKyat ?? 0).toLocaleString("en-US")} ကျပ်` : `Buy · ${(book.priceKyat ?? 0).toLocaleString("en-US")} MMK`} <ArrowUpRight size={16} /></a>}
                     {book.sourceUrl && <a className="read-button read-original" href={book.sourceUrl} target="_blank" rel="noopener noreferrer">{ui.originalEnglish} <ArrowUpRight size={16} /></a>}
                   </div>
                 </article>
