@@ -58,8 +58,8 @@ export const openBooks: readonly OpenBook[] = [
       title: "Spring for You, Winter for Me",
       titleMy: "မင်းအတွက် နွေဦးဖြစ်ခဲ့ပြီး ကိုယ့်အတွက် ဆောင်းရာသီဖြစ်ခဲ့တယ်",
       author: "Min Khant",
-      categoryId: "stories-fiction",
-      categoryMy: "ဝတ္ထုနှင့် စိတ်ကူးယဉ်",
+      categoryId: "love-life",
+      categoryMy: "အချစ်နှင့် ဘဝခံစားမှု",
       coverImage: "images/covers/spring-for-you-winter-for-me.svg",
       descriptionMy: "ဂိမ်းကိုသာ စိတ်ဝင်စားခဲ့သော ကောင်လေးတစ်ယောက်၏ ဘဝထဲသို့ အချစ်ရောက်လာပြီးနောက် ပြောင်းလဲသွားသည့် ခံစားချက်များကို ကိုယ်တွေ့အခြေခံ၍ ရေးသားထားသော ဝတ္ထု။",
       descriptionEn: "A complete thirteen-chapter autobiographical coming-of-age story, presented in Burmese and English, about first love, misunderstandings, loss, and slowly rebuilding a life.",
@@ -79,8 +79,8 @@ export const openBooks: readonly OpenBook[] = [
     title: "Metta Sota",
     titleMy: "မေတ္တာဆိုတာ…",
     author: "Min Khant",
-    categoryId: "stories-fiction",
-    categoryMy: "ဝတ္ထုနှင့် စိတ်ကူးယဉ်",
+    categoryId: "love-life",
+    categoryMy: "အချစ်နှင့် ဘဝခံစားမှု",
     coverImage: "images/covers/spring-for-you-winter-for-me.svg",
     descriptionMy: "အချစ်၊ နာကျင်မှု၊ အထီးကျန်မှုနှင့် ကိုယ့်ကိုယ်ကို ပြန်လည်တန်ဖိုးထားတတ်လာခြင်းအကြောင်း ရေးသားထားသော မူရင်း E-book။",
     descriptionEn: "A six-chapter Burmese ebook about love, loss, self-worth and beginning again.",
@@ -98,4 +98,5 @@ export const openBooks: readonly OpenBook[] = [
 
 export const openBookCategories = [
   { id: "stories-fiction", titleEn: "Stories & Fiction", titleMy: "ဝတ္ထုနှင့် စိတ်ကူးယဉ်" },
+  { id: "love-life", titleEn: "Love & Life", titleMy: "အချစ်နှင့် ဘဝခံစားမှု" },
 ] as const;
