@@ -20,6 +20,7 @@ import {
   X,
 } from "lucide-react";
 import { openBooks, openBookCategories, type OpenBook } from "../data/openBooks";
+import { wavePayQrDataUrl } from "../data/wavePayQr";
 import { prideAndPrejudiceChaptersMy } from "../data/translations/prideAndPrejudice";
 import { wizardOfOzChaptersMy } from "../data/translations/wizardOfOz";
 import { wizardOfOzChapter2My } from "../data/translations/wizardOfOzChapter2";
@@ -563,6 +564,19 @@ export default function Home() {
             )}
           </div>
         </section>
+        {detailBook.id === "metta-sota" && (
+          <section className="wavepay-payment-panel section-pad" aria-label="WavePay payment information">
+            <div className="wavepay-payment-copy">
+              <span className="eyebrow eyebrow-dark"><span className="eyebrow-line" /> PAYMENT · WAVEPAY ONLY</span>
+              <h2>{siteLanguage === "my" ? "WavePay ဖြင့် ငွေပေးချေမယ်" : "Pay with WavePay"}</h2>
+              <p>{siteLanguage === "my" ? "မေတ္တာဆိုတာ… E-book ဈေးနှုန်းမှာ ၅,၀၀၀ ကျပ် ဖြစ်ပါတယ်။ အောက်ပါ QR ကို WavePay ဖြင့် scan လုပ်ပြီး ငွေလွှဲပါ။" : "The Metta Sota ebook costs 5,000 MMK. Scan the QR below using WavePay to transfer the payment."}</p>
+              <dl className="wavepay-account-details"><div><dt>{siteLanguage === "my" ? "အကောင့်အမည်" : "Account name"}</dt><dd>Aung Myint San</dd></div><div><dt>{siteLanguage === "my" ? "ဖုန်းနံပါတ်" : "Phone number"}</dt><dd>09787385698</dd></div><div><dt>{siteLanguage === "my" ? "ငွေပေးချေရမည့်ပမာဏ" : "Amount"}</dt><dd>5,000 MMK</dd></div></dl>
+              <p className="wavepay-payment-note">{siteLanguage === "my" ? "ငွေလွှဲပြီးပါက ပြေစာ screenshot ကို Telegram မှတစ်ဆင့် ပို့ပေးပါ။ ငွေလက်ခံရရှိမှုကို ကိုယ်တိုင်စစ်ဆေးအတည်ပြုပြီးမှ E-book ပို့ပေးပါမယ်။" : "After transferring, send your receipt screenshot on Telegram. The seller will manually verify the payment before sending the ebook."}</p>
+              <a className="wavepay-telegram-link" href={getTelegramOrderUrl(detailBook)} target="_blank" rel="noopener noreferrer">{siteLanguage === "my" ? "ငွေလွှဲပြေစာကို Telegram ပို့ရန်" : "Send payment receipt on Telegram"} <ArrowUpRight size={17} /></a>
+            </div>
+            <div className="wavepay-qr-frame"><img src={wavePayQrDataUrl} alt="WavePay QR code for Aung Myint San, 09787385698" /><span>WAVEPAY QR</span></div>
+          </section>
+        )}
         <section className="book-detail-content section-pad" aria-label={siteLanguage === "my" ? "စာအုပ်အသေးစိတ်" : "Book details"}>
           <section className="detail-overview" id="book-overview">
             <span className="eyebrow eyebrow-dark"><span className="eyebrow-line" /> {siteLanguage === "my" ? "စာအုပ်မိတ်ဆက်" : "BOOK OVERVIEW"}</span>
