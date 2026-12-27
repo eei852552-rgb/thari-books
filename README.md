@@ -17,7 +17,9 @@ A Burmese-first digital publishing catalogue built on the existing THARI BOOKS r
 - Existing book reader content, covers, progress-saving behaviour and WavePay QR asset are retained.
 - Catalogue filters distinguish NEXORA originals, partner-author books and free sources.
 - Partner titles are not listed until an authorised title is supplied.
-- Orders and payment checks are manual. There is no automatic payment gateway, secure customer library, file-delivery backend or admin dashboard yet.
+- A custom Express/tRPC order API and MySQL `orders` schema are now in the repository. Public order creation records a pending order; admin-only procedures list orders and update payment/delivery status.
+- The order API is not live until the custom Node server and MySQL database are deployed and configured. The GitHub Pages site remains static and cannot run the API.
+- Payment checks remain manual. No automatic payment gateway, secure customer library or protected PDF delivery is implemented yet.
 - Do not upload or distribute third-party book files without explicit rights and distribution permission.
 
 ## Local development
