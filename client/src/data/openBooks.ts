@@ -131,7 +131,7 @@ export const openBooks: readonly OpenBook[] = [
     author: "Min Khant",
     categoryId: "love-life",
     categoryMy: "အချစ်နှင့် ဘဝခံစားမှု",
-    coverImage: "images/covers/spring-for-you-winter-for-me.svg",
+    coverImage: "images/covers/metta-sota.svg",
     descriptionMy: "အချစ်၊ နာကျင်မှု၊ အထီးကျန်မှုနှင့် ကိုယ့်ကိုယ်ကို ပြန်လည်တန်ဖိုးထားတတ်လာခြင်းအကြောင်း ရေးသားထားသော မူရင်း E-book။",
     descriptionEn: "A six-chapter Burmese ebook about love, loss, self-worth and beginning again.",
     synopsisMy: "နိဒါန်းနှင့် အခန်း (၁) မှ (၆) အထိ အချစ်၏အဓိပ္ပာယ်၊ မချစ်တော့သူကို လွှတ်ချခြင်း၊ အထီးကျန်မှုကို ဖြတ်သန်းခြင်း၊ ကိုယ့်ကိုယ်ကို ချစ်တတ်လာခြင်း၊ ဘဝကို ပြန်လည်စတင်ခြင်းနှင့် ပျော်ရွှင်မှုကို ရှာဖွေခြင်းတို့ကို ဖော်ပြထားသည်။",
