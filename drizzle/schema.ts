@@ -1,17 +1,10 @@
 import { int, mysqlEnum, mysqlTable, text, timestamp, varchar } from "drizzle-orm/mysql-core";
 
 /**
- * Core user table backing auth flow.
- * Extend this file with additional tables as your product grows.
- * Columns use camelCase to match both database fields and generated types.
+ * Core user table backing the existing OAuth admin authentication.
  */
 export const users = mysqlTable("users", {
-  /**
-   * Surrogate primary key. Auto-incremented numeric value managed by the database.
-   * Use this for relations between tables.
-   */
   id: int("id").autoincrement().primaryKey(),
-  /** Manus OAuth identifier (openId) returned from the OAuth callback. Unique per user. */
   openId: varchar("openId", { length: 64 }).notNull().unique(),
   name: text("name"),
   email: varchar("email", { length: 320 }),
@@ -22,7 +15,25 @@ export const users = mysqlTable("users", {
   lastSignedIn: timestamp("lastSignedIn").defaultNow().notNull(),
 });
 
+export const orders = mysqlTable("orders", {
+  id: int("id").autoincrement().primaryKey(),
+  orderNumber: varchar("orderNumber", { length: 24 }).notNull().unique(),
+  bookId: varchar("bookId", { length: 120 }).notNull(),
+  bookTitle: varchar("bookTitle", { length: 255 }).notNull(),
+  priceKyat: int("priceKyat").notNull(),
+  buyerName: varchar("buyerName", { length: 120 }).notNull(),
+  contactPhone: varchar("contactPhone", { length: 40 }).notNull(),
+  paymentMethod: mysqlEnum("paymentMethod", ["wavepay"]).default("wavepay").notNull(),
+  paymentTransactionId: varchar("paymentTransactionId", { length: 120 }),
+  transferNote: varchar("transferNote", { length: 255 }),
+  status: mysqlEnum("status", ["pending_payment", "payment_review", "paid", "rejected", "fulfilled"])
+    .default("pending_payment").notNull(),
+  adminNote: varchar("adminNote", { length: 500 }),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
 export type User = typeof users.$inferSelect;
 export type InsertUser = typeof users.$inferInsert;
-
-// TODO: Add your tables here
+export type Order = typeof orders.$inferSelect;
+export type InsertOrder = typeof orders.$inferInsert;
