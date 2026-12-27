@@ -77,24 +77,25 @@ const copy = {
     navCategories: "စာအုပ်အမျိုးအစားများ",
     navBooks: "အခမဲ့စာအုပ်များ",
     navAbout: "NEXORA အကြောင်း",
+    navAuthors: "စာရေးဆရာများ",
     searchPlaceholder: "စာအုပ်၊ စာရေးသူ၊ အမျိုးအစား ရှာရန်…",
     searchLabel: "စာအုပ်နှင့် စာရေးသူ ရှာရန်",
-    heroEyebrow: "DIGITAL LIBRARY · မြန်မာစာဖတ်သူများအတွက်",
+    heroEyebrow: "DIGITAL PUBLISHING · မြန်မာစာဖတ်သူများအတွက်",
     heroTitleA: "အသိပညာရဲ့",
     heroTitleB: "ကမ္ဘာသစ်ဆီသို့",
-    heroDescription: "အခမဲ့ဖတ်ရှုနိုင်သော ဂန္ထဝင်စာအုပ်များကို အမျိုးအစားအလိုက် ရှာဖွေဖတ်ရှုနိုင်သော ဒစ်ဂျစ်တယ်စာကြည့်တိုက်။",
-    browseBooks: "အခမဲ့စာအုပ်များ ရှာဖွေမယ်",
+    heroDescription: "NEXORA ကိုယ်ပိုင်စာအုပ်များနှင့် မိတ်ဖက်စာရေးဆရာများ၏ စာအုပ်များကို တစ်နေရာတည်းတွင် ရှာဖွေဖတ်ရှု၊ ဝယ်ယူနိုင်သော ဒစ်ဂျစ်တယ်ထုတ်ဝေရေးပလက်ဖောင်း။",
+    browseBooks: "စာအုပ်များ ရှာဖွေမယ်",
     aboutThari: "NEXORA အကြောင်း",
     heroNote: "စာအုပ်ဖိုင်များကို မကူးယူဘဲ မူရင်းရင်းမြစ်များဆီသို့ လမ်းညွှန်ပေးသည်",
     exploreEyebrow: "EXPLORE YOUR INTERESTS",
     categoriesTitle: "စာအုပ် အမျိုးအစားများ",
     categoriesIntro: "စိတ်ဝင်စားရာ အမျိုးအစားကို ရွေးပြီး အခမဲ့စာအုပ်များကို ရှာဖွေပါ။",
     allCategories: "အမျိုးအစားများ",
-    freeEyebrow: "FREE READING LINKS",
-    booksTitle: "အခမဲ့ စာအုပ်များ",
+    freeEyebrow: "NEXORA BOOK CATALOGUE",
+    booksTitle: "ဖတ်ရှုဝယ်ယူနိုင်သော စာအုပ်များ",
     allBooks: "အားလုံးကြည့်ရန်",
     filteredBooks: "ရွေးချယ်ထားသော အမျိုးအစားမှ စာအုပ်များ",
-    allBooksIntro: "မူရင်းစာကြည့်တိုက်များတွင် အခမဲ့ဖတ်ရှုနိုင်သော ဂန္ထဝင်စာအုပ်များ။",
+    allBooksIntro: "NEXORA ကိုယ်ပိုင်စာအုပ်များ၊ မိတ်ဖက်စာရေးဆရာများ၏ စာအုပ်များနှင့် အခမဲ့ဖတ်ရှုနိုင်သော ရင်းမြစ်များ။",
     readInThari: "NEXORA Reader ဖြင့် ဖတ်ရန်",
     readOverview: "စာအုပ်အကျဉ်းချုပ် ဖတ်ရန်",
     originalEnglish: "English မူရင်း",
@@ -120,7 +121,7 @@ const copy = {
     sourceBook: "English မူရင်းစာအုပ် ဖတ်ရန်",
     translationNote: "ဤအခန်းကို မြန်မာဘာသာဖြင့် အကျဉ်းချုပ်/ဘာသာပြန်အဖြစ် ဖော်ပြထားသည်။",
     abridgedNote: "ဤအခန်းသည် မူရင်းစာသားအပြည့်အစုံမဟုတ်သော အကျဉ်းချုပ်ပြန်လည်ဖော်ပြချက်ဖြစ်သည်။",
-    sourceNote: "မူရင်းစာအုပ်များကို Project Gutenberg တွင် အခမဲ့ဖတ်ရှုနိုင်သည်။ NEXORA E-BOOK သည် full-book ဖိုင်များကို re-host မလုပ်ပါ။",
+    sourceNote: "စာအုပ်တစ်အုပ်ချင်းစီ၏ မူပိုင်ခွင့်၊ ဖြန့်ချိခွင့်နှင့် ဖတ်ရှု/ဝယ်ယူနိုင်မှုကို သီးခြားဖော်ပြထားသည်။",
     footerIntro: "အခမဲ့စာအုပ်များနှင့် မူရင်းစာကြည့်တိုက်များဆီသို့ လမ်းညွှန်ပေးသည်။",
     reading: "စာဖတ်ခြင်း",
     resources: "ရင်းမြစ်",
@@ -132,24 +133,25 @@ const copy = {
     navCategories: "Categories",
     navBooks: "Free books",
     navAbout: "About NEXORA",
+    navAuthors: "For authors",
     searchPlaceholder: "Search by title, author or category…",
     searchLabel: "Search books and authors",
-    heroEyebrow: "DIGITAL LIBRARY · FOR MYANMAR READERS",
+    heroEyebrow: "DIGITAL PUBLISHING · FOR MYANMAR READERS",
     heroTitleA: "Open a new",
     heroTitleB: "world of knowledge",
-    heroDescription: "A calm, curated directory for discovering classic books, bilingual reading notes and free original reading links.",
-    browseBooks: "Browse free books",
+    heroDescription: "Discover, read and buy original NEXORA titles and authorised books from independent authors in one digital publishing platform.",
+    browseBooks: "Browse books",
     aboutThari: "About NEXORA",
     heroNote: "We guide readers to original sources instead of re-hosting book files",
     exploreEyebrow: "EXPLORE YOUR INTERESTS",
     categoriesTitle: "Book categories",
     categoriesIntro: "Choose an interest and discover the books available in this library.",
     allCategories: "Categories",
-    freeEyebrow: "FREE READING LINKS",
-    booksTitle: "Free books",
+    freeEyebrow: "NEXORA BOOK CATALOGUE",
+    booksTitle: "Books to discover",
     allBooks: "View all",
     filteredBooks: "Books in the selected category",
-    allBooksIntro: "Classic books available through free original-library links.",
+    allBooksIntro: "Original NEXORA titles, partner-author books and free reading sources in one catalogue.",
     readInThari: "Read in NEXORA",
     readOverview: "Read book overview",
     originalEnglish: "English source",
@@ -175,7 +177,7 @@ const copy = {
     sourceBook: "Read the English source",
     translationNote: "This chapter is presented as a Burmese translation or editorial retelling.",
     abridgedNote: "This chapter is an abridged retelling, not the complete original text.",
-    sourceNote: "The original books are free to read at Project Gutenberg. NEXORA E-BOOK does not re-host full-book files.",
+    sourceNote: "Rights, distribution permission and reading or purchase options are identified separately for each title.",
     footerIntro: "A clear path to free books and original libraries.",
     reading: "Reading",
     resources: "Resources",
@@ -246,6 +248,11 @@ function splitReaderPages(content: string, maxCharacters = 1900): string[] {
 
 function getAssetPath(relativePath: string) {
   return `${import.meta.env.BASE_URL}${relativePath}`;
+}
+
+function getAuthorPartnershipUrl() {
+  const message = "မင်္ဂလာပါ။ NEXORA E-BOOK နဲ့ စာအုပ်ထုတ်ဝေ/ဖြန့်ချိရေး မိတ်ဖက်အဖြစ် ဆွေးနွေးချင်ပါတယ်။ စာအုပ်အမည်၊ စာရေးသူအမည်နဲ့ မူပိုင်ခွင့်အခြေအနေကို မျှဝေပေးပါမယ်။";
+  return "https://t.me/Minkhant2026?text=" + encodeURIComponent(message);
 }
 
 function getTelegramOrderUrl(book: Pick<OpenBook, "titleMy">) {
@@ -319,6 +326,7 @@ export default function Home() {
   const detailProgress = detailBook ? readProgress(detailBook.id) : null;
   const [query, setQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  const [bookShelfFilter, setBookShelfFilter] = useState<"all" | "original" | "partner" | "free">("all");
   const [selectedBook, setSelectedBook] = useState<OpenBook | null>(null);
   const [siteLanguage, setSiteLanguage] = useState<"my" | "en">("my");
   const [readerLanguage, setReaderLanguage] = useState<"my" | "en">("my");
@@ -364,6 +372,7 @@ export default function Home() {
   const categories = openBookCategories.filter((category) => openBooks.some((book) => book.categoryId === category.id));
   const visibleBooks = useMemo(() => openBooks.filter((book) => {
     const matchesCategory = !selectedCategory || book.categoryId === selectedCategory;
+    const matchesShelf = bookShelfFilter === "all" || (bookShelfFilter === "original" && book.publisherType === "nexora_original") || (bookShelfFilter === "partner" && book.publisherType === "partner_author") || (bookShelfFilter === "free" && book.publisherType === "public_domain");
     const searchable = [
       book.title,
       book.titleMy,
@@ -376,8 +385,8 @@ export default function Home() {
       book.synopsisMy,
       ...book.keyIdeasMy,
     ].filter(Boolean).join(" ").normalize("NFC").replace(/[\u200B-\u200D\uFEFF]/g, "").toLocaleLowerCase();
-    return matchesCategory && searchable.includes(normalizedQuery);
-  }), [normalizedQuery, selectedCategory]);
+    return matchesCategory && matchesShelf && searchable.includes(normalizedQuery);
+  }), [normalizedQuery, selectedCategory, bookShelfFilter]);
   const lastReadBook = resumeProgress ? openBooks.find((book) => book.id === resumeProgress.bookId) ?? null : null;
 
   useEffect(() => {
@@ -511,6 +520,7 @@ export default function Home() {
               <a href={detailBook ? `${import.meta.env.BASE_URL}#general` : "#general"}>{ui.navCategories}</a>
               <a href={detailBook ? `${import.meta.env.BASE_URL}#featured` : "#featured"}>{ui.navBooks}</a>
               <a href={detailBook ? `${import.meta.env.BASE_URL}#about` : "#about"}>{ui.navAbout}</a>
+              <a href={detailBook ? `${import.meta.env.BASE_URL}#authors` : "#authors"}>{ui.navAuthors}</a>
             </nav>
             <div className="header-actions">
               <label className="search-box">
@@ -529,6 +539,7 @@ export default function Home() {
             <a href={detailBook ? `${import.meta.env.BASE_URL}#general` : "#general"} onClick={closeMobileMenu}>{ui.navCategories}<ChevronRight size={15} /></a>
             <a href={detailBook ? `${import.meta.env.BASE_URL}#featured` : "#featured"} onClick={closeMobileMenu}>{ui.navBooks}<ChevronRight size={15} /></a>
             <a href={detailBook ? `${import.meta.env.BASE_URL}#about` : "#about"} onClick={closeMobileMenu}>{ui.navAbout}<ChevronRight size={15} /></a>
+            <a href={detailBook ? `${import.meta.env.BASE_URL}#authors` : "#authors"} onClick={closeMobileMenu}>{ui.navAuthors}<ChevronRight size={15} /></a>
           </nav>
         </header>
         </>
@@ -560,7 +571,7 @@ export default function Home() {
                 {siteLanguage === "my" ? "မူရင်းစာအုပ် ဖတ်ရန်" : "Read the original"} <ArrowRight size={18} />
               </a>
             )}
-            {detailBook.access === "original_thari" && (
+            {detailBook.priceKyat && detailBook.priceKyat > 0 && (detailBook.publisherType === "nexora_original" || detailBook.publisherType === "partner_author") && (
               <a className="cover-entry-read" href={getTelegramOrderUrl(detailBook)} target="_blank" rel="noopener noreferrer">
                 {siteLanguage === "my" ? `PDF / E-book ဝယ်ယူရန် · ${(detailBook.priceKyat ?? 0).toLocaleString("en-US")} ကျပ်` : `Buy PDF / E-book · ${(detailBook.priceKyat ?? 0).toLocaleString("en-US")} MMK`} <ArrowUpRight size={18} />
               </a>
@@ -674,6 +685,22 @@ export default function Home() {
               <ArrowRight size={18} />
             </button>
           )}
+          <div className="book-shelf-filters" role="group" aria-label={siteLanguage === "my" ? "စာအုပ်အမျိုးအစား စစ်ထုတ်ရန်" : "Filter book catalogue"}>
+            {([
+              ["all", siteLanguage === "my" ? "အားလုံး" : "All books"],
+              ["original", siteLanguage === "my" ? "NEXORA ကိုယ်ပိုင်" : "NEXORA originals"],
+              ["partner", siteLanguage === "my" ? "မိတ်ဖက်စာရေးဆရာ" : "Partner authors"],
+              ["free", siteLanguage === "my" ? "အခမဲ့ရင်းမြစ်" : "Free sources"],
+            ] as const).map(([filter, label]) => (
+              <button key={filter} type="button" className={bookShelfFilter === filter ? "is-active" : ""} aria-pressed={bookShelfFilter === filter} onClick={() => setBookShelfFilter(filter)}>{label}</button>
+            ))}
+          </div>
+          {bookShelfFilter === "partner" && !openBooks.some((book) => book.publisherType === "partner_author") && (
+            <div className="partner-empty-note">
+              <BookOpen size={22} />
+              <div><strong>{siteLanguage === "my" ? "မိတ်ဖက်စာအုပ်များကို စတင်လက်ခံနေပါပြီ" : "Partner titles are opening soon"}</strong><p>{siteLanguage === "my" ? "ဖြန့်ချိခွင့်အတည်ပြုပြီးသော စာအုပ်များကိုသာ ဒီနေရာမှာ ထည့်သွင်းပါမယ်။" : "Only titles with confirmed distribution permission will be listed here."}</p><a href={getAuthorPartnershipUrl()} target="_blank" rel="noopener noreferrer">{siteLanguage === "my" ? "စာရေးဆရာအဖြစ် ဆက်သွယ်ရန်" : "Contact NEXORA"} <ArrowUpRight size={15}/></a></div>
+            </div>
+          )}
           <div className="book-grid">
             {visibleBooks.map((book, index) => {
               const category = openBookCategories.find((item) => item.id === book.categoryId);
@@ -684,11 +711,11 @@ export default function Home() {
                     <span className="uniform-book-title">{book.titleMy}</span>
                     <span className="uniform-book-author">{book.author}</span>
                   </div>
-                  <div className="book-meta"><div><span className="book-category">{siteLanguage === "my" ? category?.titleMy : category?.titleEn} · {book.language}</span><h3>{book.id === "aka-thazin-spring-winter" || siteLanguage === "my" ? book.titleMy : book.title}</h3></div><span className="book-demo-tag">{book.access === "original_thari" ? "E-BOOK" : ui.freeLabel}</span></div>
+                  <div className="book-meta"><div><span className="book-category">{siteLanguage === "my" ? category?.titleMy : category?.titleEn} · {book.language}</span><h3>{book.id === "aka-thazin-spring-winter" || siteLanguage === "my" ? book.titleMy : book.title}</h3></div><span className="book-demo-tag">{book.publisherType === "nexora_original" ? (siteLanguage === "my" ? "NEXORA ကိုယ်ပိုင်" : "NEXORA ORIGINAL") : book.publisherType === "partner_author" ? (siteLanguage === "my" ? "မိတ်ဖက်စာအုပ်" : "PARTNER TITLE") : ui.freeLabel}</span></div>
                   <p className={`book-description ${siteLanguage === "en" ? "book-description-en" : ""}`}>{siteLanguage === "my" ? book.descriptionMy : book.descriptionEn}</p>
                   <div className="book-actions">
                     <button className="read-button" type="button" onClick={() => openBookDetails(book)}>{siteLanguage === "my" ? "စာအုပ်အကြောင်း ကြည့်ရန်" : "View book details"} <BookOpen size={16} /></button>
-                    {book.access === "original_thari" && <a className="read-button read-original" href={getTelegramOrderUrl(book)} target="_blank" rel="noopener noreferrer">{siteLanguage === "my" ? `ဝယ်ယူရန် · ${(book.priceKyat ?? 0).toLocaleString("en-US")} ကျပ်` : `Buy · ${(book.priceKyat ?? 0).toLocaleString("en-US")} MMK`} <ArrowUpRight size={16} /></a>}
+                    {book.priceKyat && book.priceKyat > 0 && (book.publisherType === "nexora_original" || book.publisherType === "partner_author") && <a className="read-button read-original" href={getTelegramOrderUrl(book)} target="_blank" rel="noopener noreferrer">{siteLanguage === "my" ? `ဝယ်ယူရန် · ${(book.priceKyat ?? 0).toLocaleString("en-US")} ကျပ်` : `Buy · ${(book.priceKyat ?? 0).toLocaleString("en-US")} MMK`} <ArrowUpRight size={16} /></a>}
                     {book.sourceUrl && <a className="read-button read-original" href={book.sourceUrl} target="_blank" rel="noopener noreferrer">{ui.originalEnglish} <ArrowUpRight size={16} /></a>}
                   </div>
                 </article>
@@ -701,9 +728,24 @@ export default function Home() {
           <p className="search-hint">{ui.sourceNote}</p>
         </section>
 
+                <section className="author-partnership-section section-pad" id="authors" aria-labelledby="authors-title">
+          <div className="author-partnership-copy">
+            <span className="eyebrow"><span className="eyebrow-line" /> NEXORA AUTHOR PARTNERSHIP</span>
+            <h2 id="authors-title">{siteLanguage === "my" ? "သင့်စာအုပ်ကို NEXORA နဲ့အတူ ထုတ်ဝေပါ" : "Publish your book with NEXORA"}</h2>
+            <p>{siteLanguage === "my" ? "စာရေးဆရာများနှင့် ကိုယ်ပိုင်စာအုပ်ထုတ်ဝေသူများအတွက် မိတ်ဖက်အစီအစဉ်။ စာအုပ်မူပိုင်ခွင့်ကို စာရေးသူက ဆက်လက်ပိုင်ဆိုင်ပြီး ဖြန့်ချိခွင့်၊ ဈေးနှုန်းနှင့် အမြတ်ခွဲဝေမှုကို နှစ်ဖက်သဘောတူညီချက်ဖြင့် သတ်မှတ်ပါမယ်။" : "A publishing and distribution partnership for independent authors. Authors retain their rights; distribution permission, pricing and revenue shares are agreed in writing before a title goes live."}</p>
+            <ul>
+              <li>{siteLanguage === "my" ? "မူပိုင်ခွင့်နှင့် ဖြန့်ချိခွင့်ကို အရင်စစ်ဆေးမယ်" : "Rights and distribution permission are checked first"}</li>
+              <li>{siteLanguage === "my" ? "စာအုပ်အဖုံး၊ အမည်နဲ့ စာရေးသူအမည်ကို လေးစားမယ်" : "Book title, cover and author credit are respected"}</li>
+              <li>{siteLanguage === "my" ? "ဈေးနှုန်းနဲ့ ဝင်ငွေခွဲဝေမှုကို စာဖြင့်သဘောတူမယ်" : "Pricing and revenue share are agreed in writing"}</li>
+            </ul>
+            <a className="author-partnership-cta" href={getAuthorPartnershipUrl()} target="_blank" rel="noopener noreferrer">{siteLanguage === "my" ? "Telegram မှတစ်ဆင့် မိတ်ဖက်အဖြစ် ဆက်သွယ်ရန်" : "Discuss a partnership on Telegram"} <ArrowUpRight size={17}/></a>
+          </div>
+          <div className="author-partnership-side"><BookOpen size={34}/><strong>{siteLanguage === "my" ? "စာရေးဆရာတိုင်းအတွက် အခွင့်အလမ်း" : "A home for independent authors"}</strong><span>{siteLanguage === "my" ? "ခွင့်ပြုချက်ရရှိပြီးသော စာအုပ်များကိုသာ ထုတ်ဝေဖြန့်ချိပါမယ်။" : "Only authorised titles are published and distributed."}</span></div>
+        </section>
+
         <section className="closing-note" id="about">
           <div className="closing-mark"><BookOpen size={25} /></div>
-          <div><span className="eyebrow eyebrow-dark">A LIBRARY FOR EVERYONE</span><h2>{siteLanguage === "my" ? <>စာဖတ်ခြင်းက <em>ဒီနေရာက</em> စတင်ပါတယ်။</> : <>Reading starts <em>right here.</em></>}</h2><p>{siteLanguage === "my" ? "NEXORA E-BOOK — မြန်မာစာဖတ်သူတိုင်းအတွက် အခမဲ့စာဖတ်နိုင်သော ရင်းမြစ်များကို စုစည်းပေးသော ဒစ်ဂျစ်တယ်စာကြည့်တိုက်။" : "NEXORA E-BOOK is a carefully labelled path to free reading links and original bilingual editorial notes."}</p></div>
+          <div><span className="eyebrow eyebrow-dark">DIGITAL PUBLISHING · MYANMAR TO GLOBAL</span><h2>{siteLanguage === "my" ? <>စာဖတ်ခြင်းက <em>ဒီနေရာက</em> စတင်ပါတယ်။</> : <>Reading starts <em>right here.</em></>}</h2><p>{siteLanguage === "my" ? "NEXORA E-BOOK သည် ကိုယ်ပိုင်စာအုပ်များနှင့် မိတ်ဖက်စာရေးဆရာများ၏ စာအုပ်များကို စုစည်းထုတ်ဝေဖြန့်ချိပေးမည့် ဒစ်ဂျစ်တယ်ထုတ်ဝေရေးလုပ်ငန်းဖြစ်သည်။" : "NEXORA E-BOOK publishes original titles and authorised partner-author books, beginning in Myanmar and growing toward a global readership."}</p></div>
           <a className="closing-link" href="#top" aria-label={siteLanguage === "my" ? "စာမျက်နှာအပေါ်သို့ ပြန်သွားရန်" : "Back to top"}><ArrowUpRight size={20} /></a>
         </section>
 
