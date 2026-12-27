@@ -40,3 +40,6 @@ jobs:
 
       - name: Verify portable hero asset in build
         run: test -s dist/public/images/library-hero.svg
+
+      - name: Build self-hosted Docker image
+        run: docker build -t nexora-ebook:ci .
