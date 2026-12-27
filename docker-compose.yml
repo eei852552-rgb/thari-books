@@ -1,0 +1,53 @@
+services:
+  db:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in .env}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-nexora}
+      MYSQL_USER: ${MYSQL_USER:-nexora_app}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD in .env}
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./drizzle/0000_initial_users.sql:/docker-entrypoint-initdb.d/01-users.sql:ro
+      - ./drizzle/manual/0001_create_orders.sql:/docker-entrypoint-initdb.d/02-orders.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    networks:
+      - private
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    init: true
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DATABASE_URL: mysql://${MYSQL_USER:-nexora_app}:${MYSQL_PASSWORD}@db:3306/${MYSQL_DATABASE:-nexora}
+      MANUS_PROJECT_ID: ${MANUS_PROJECT_ID:-}
+      MANUS_JWT_SECRET: ${MANUS_JWT_SECRET:-}
+      MANUS_OAUTH_API_URL: ${MANUS_OAUTH_API_URL:-}
+      MANUS_API_URL: ${MANUS_API_URL:-}
+      MANUS_API_KEY: ${MANUS_API_KEY:-}
+      OWNER_OPEN_ID: ${OWNER_OPEN_ID:-}
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "3000:3000"
+    networks:
+      - private
+
+volumes:
+  mysql_data:
+
+networks:
+  private:
+    driver: bridge
