@@ -1,5 +1,6 @@
+import { useState } from "react";
 import { trpc } from "@/lib/trpc";
-import { ArrowLeft, RefreshCw, ShieldAlert } from "lucide-react";
+import { ArrowLeft, LogOut, RefreshCw, ShieldAlert } from "lucide-react";
 import { Link } from "wouter";
 
 const statusLabels: Record<string, string> = {
@@ -11,15 +12,75 @@ const statusLabels: Record<string, string> = {
 };
 
 export default function Admin() {
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
   const utils = trpc.useUtils();
-  const me = trpc.auth.me.useQuery();
-  const orders = trpc.orders.adminList.useQuery(undefined, { retry: false });
+  const session = trpc.adminAuth.me.useQuery();
+  const orders = trpc.orders.adminList.useQuery(undefined, { enabled: session.data === true, retry: false });
+  const login = trpc.adminAuth.login.useMutation({
+    onSuccess: async () => {
+      setPassword("");
+      await utils.adminAuth.me.invalidate();
+      await utils.orders.adminList.invalidate();
+    },
+  });
+  const logout = trpc.adminAuth.logout.useMutation({
+    onSuccess: async () => {
+      await utils.adminAuth.me.invalidate();
+      await utils.orders.adminList.reset();
+    },
+  });
   const update = trpc.orders.adminUpdate.useMutation({
     onSuccess: () => utils.orders.adminList.invalidate(),
   });
 
-  if (me.isLoading || orders.isLoading) {
+  if (session.isLoading) {
     return <main className="min-h-screen bg-slate-950 p-6 text-slate-100">Admin စာမျက်နှာ ဖွင့်နေသည်…</main>;
+  }
+
+  if (session.error) {
+    return (
+      <main className="min-h-screen bg-slate-950 p-6 text-slate-100">
+        <div className="mx-auto max-w-xl rounded-2xl border border-amber-500/30 bg-slate-900 p-6">
+          <ShieldAlert className="mb-3 text-amber-400" size={28} />
+          <h1 className="text-xl font-semibold">Server မချိတ်ဆက်နိုင်သေးပါ</h1>
+          <p className="mt-2 text-sm text-slate-300">ကိုယ်ပိုင် Backend Server တင်ပြီးမှ Admin စနစ်ကို အသုံးပြုနိုင်ပါမယ်။</p>
+          <p className="mt-3 break-words text-xs text-slate-500">{session.error.message}</p>
+          <Link href="/" className="mt-5 inline-flex items-center gap-2 text-sm text-cyan-300"><ArrowLeft size={16} /> Website သို့ပြန်ရန်</Link>
+        </div>
+      </main>
+    );
+  }
+
+  if (session.data !== true) {
+    return (
+      <main className="min-h-screen bg-slate-950 px-4 py-10 text-slate-100">
+        <form
+          onSubmit={event => {
+            event.preventDefault();
+            login.mutate({ username, password });
+          }}
+          className="mx-auto max-w-md rounded-2xl border border-slate-800 bg-slate-900 p-6 shadow-xl"
+        >
+          <p className="text-xs tracking-[0.24em] text-cyan-300">NEXORA E-BOOK</p>
+          <h1 className="mt-2 text-2xl font-bold">Admin Login</h1>
+          <p className="mt-2 text-sm text-slate-400">စီမံခန့်ခွဲသူအကောင့်ဖြင့် ဝင်ရောက်ပါ။</p>
+          <label className="mt-6 block text-sm text-slate-300" htmlFor="admin-username">အကောင့်အမည်</label>
+          <input id="admin-username" autoComplete="username" value={username} onChange={event => setUsername(event.target.value)} required maxLength={100} className="mt-2 min-h-11 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 text-white outline-none focus:border-cyan-400" />
+          <label className="mt-4 block text-sm text-slate-300" htmlFor="admin-password">စကားဝှက်</label>
+          <input id="admin-password" type="password" autoComplete="current-password" value={password} onChange={event => setPassword(event.target.value)} required maxLength={256} className="mt-2 min-h-11 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 text-white outline-none focus:border-cyan-400" />
+          {login.error && <p role="alert" className="mt-3 text-sm text-red-300">{login.error.message}</p>}
+          <button type="submit" disabled={login.isPending} className="mt-6 min-h-11 w-full rounded-xl bg-cyan-400 px-4 font-semibold text-slate-950 disabled:opacity-50">
+            {login.isPending ? "ဝင်ရောက်နေသည်…" : "ဝင်ရောက်မည်"}
+          </button>
+          <Link href="/" className="mt-5 inline-flex items-center gap-2 text-sm text-cyan-300"><ArrowLeft size={16} /> Website သို့ပြန်ရန်</Link>
+        </form>
+      </main>
+    );
+  }
+
+  if (orders.isLoading) {
+    return <main className="min-h-screen bg-slate-950 p-6 text-slate-100">အော်ဒါစာရင်း ဖွင့်နေသည်…</main>;
   }
 
   if (orders.error) {
@@ -27,12 +88,8 @@ export default function Admin() {
       <main className="min-h-screen bg-slate-950 p-6 text-slate-100">
         <div className="mx-auto max-w-xl rounded-2xl border border-amber-500/30 bg-slate-900 p-6">
           <ShieldAlert className="mb-3 text-amber-400" size={28} />
-          <h1 className="text-xl font-semibold">Admin ဝင်ခွင့်မရသေးပါ</h1>
-          <p className="mt-2 text-sm text-slate-300">
-            အကောင့်ဝင်ထားပြီး Admin role ရှိကြောင်း စစ်ဆေးပါ။ Server နဲ့ Database မချိတ်ဆက်ရသေးပါကလည်း ဒီစာမျက်နှာကို အသုံးမပြုနိုင်သေးပါ။
-          </p>
-          <p className="mt-3 break-words text-xs text-slate-500">{orders.error.message}</p>
-          <Link href="/" className="mt-5 inline-flex items-center gap-2 text-sm text-cyan-300"><ArrowLeft size={16} /> Website သို့ပြန်ရန်</Link>
+          <h1 className="text-xl font-semibold">Database ချိတ်ဆက်မှု မအောင်မြင်ပါ</h1>
+          <p className="mt-2 break-words text-xs text-slate-500">{orders.error.message}</p>
         </div>
       </main>
     );
@@ -47,8 +104,9 @@ export default function Admin() {
             <h1 className="mt-1 text-2xl font-bold">အော်ဒါ စီမံခန့်ခွဲမှု</h1>
             <p className="mt-1 text-sm text-slate-400">နောက်ဆုံးအော်ဒါ ၁၀၀ ခုအထိ ပြသထားသည်။</p>
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <button onClick={() => orders.refetch()} className="inline-flex items-center gap-2 rounded-xl border border-slate-700 px-4 py-2 text-sm hover:bg-slate-800"><RefreshCw size={15} /> ပြန်စစ်ရန်</button>
+            <button onClick={() => logout.mutate()} disabled={logout.isPending} className="inline-flex items-center gap-2 rounded-xl border border-slate-700 px-4 py-2 text-sm hover:bg-slate-800"><LogOut size={15} /> ထွက်ရန်</button>
             <Link href="/" className="inline-flex items-center gap-2 rounded-xl bg-cyan-500 px-4 py-2 text-sm font-semibold text-slate-950">Website <ArrowLeft size={15} /></Link>
           </div>
         </header>
