@@ -3,6 +3,8 @@ import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
 import { adminProcedure, publicProcedure, router } from "./_core/trpc";
 import { z } from "zod";
+import { TRPCError } from "@trpc/server";
+import { checkAdminCredentials, clearAdminSession, createAdminSession } from "./_core/adminAuth";
 import { nanoid } from "nanoid";
 import * as db from "./db";
 
@@ -16,6 +18,26 @@ export const appRouter = router({
       const cookieOptions = getSessionCookieOptions(ctx.req);
       ctx.res.clearCookie(COOKIE_NAME, { ...cookieOptions, maxAge: -1 });
       return { success: true } as const;
+    }),
+  }),
+  adminAuth: router({
+    me: publicProcedure.query(({ ctx }) => ctx.adminAuthenticated),
+    login: publicProcedure
+      .input(z.object({
+        username: z.string().min(1).max(100),
+        password: z.string().min(1).max(256),
+      }))
+      .mutation(async ({ input, ctx }) => {
+        const clientKey = ctx.req.ip || ctx.req.socket.remoteAddress || "unknown";
+        if (!checkAdminCredentials(input.username, input.password, clientKey)) {
+          throw new TRPCError({ code: "UNAUTHORIZED", message: "အကောင့်အမည် သို့မဟုတ် စကားဝှက် မမှန်ပါ။ ခဏစောင့်ပြီး ပြန်ကြိုးစားပါ။" });
+        }
+        await createAdminSession(ctx.res);
+        return { success: true };
+      }),
+    logout: publicProcedure.mutation(({ ctx }) => {
+      clearAdminSession(ctx.res);
+      return { success: true };
     }),
   }),
   orders: router({
