@@ -17,15 +17,15 @@ export type OpenBook = {
   synopsisMy: string;
   keyIdeasMy: string[];
   readingNoteMy: string;
-  source: "Project Gutenberg" | "AUREN" | "THARi BOOKS";
+  source: "Project Gutenberg" | "AUREN" | "NEXORA E-BOOK";
   language: "English" | "Burmese" | "Burmese and English";
   sourceUrl: string | null;
   access: "free_external_read" | "public_domain_text" | "original_thari" | "partner_licensed";
   publisherType: "nexora_original" | "partner_author" | "public_domain";
   rightsNote: string;
-  /** Retail price in Myanmar kyat for original THARi ebooks. */
+  /** Retail price in Myanmar kyat for paid digital titles. */
   priceKyat?: number;
-  /** THARi editorial introduction; not attributed to the original author. */
+  /** NEXORA editorial introduction; not attributed to the original author. */
   editorialForewordMy?: string;
   editorialForewordEn?: string;
   authorForewordMy?: string;
