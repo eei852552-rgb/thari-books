@@ -76,7 +76,7 @@ const copy = {
   my: {
     navCategories: "စာအုပ်အမျိုးအစားများ",
     navBooks: "အခမဲ့စာအုပ်များ",
-    navAbout: "THARi အကြောင်း",
+    navAbout: "NEXORA အကြောင်း",
     searchPlaceholder: "စာအုပ်၊ စာရေးသူ၊ အမျိုးအစား ရှာရန်…",
     searchLabel: "စာအုပ်နှင့် စာရေးသူ ရှာရန်",
     heroEyebrow: "DIGITAL LIBRARY · မြန်မာစာဖတ်သူများအတွက်",
@@ -84,7 +84,7 @@ const copy = {
     heroTitleB: "ကမ္ဘာသစ်ဆီသို့",
     heroDescription: "အခမဲ့ဖတ်ရှုနိုင်သော ဂန္ထဝင်စာအုပ်များကို အမျိုးအစားအလိုက် ရှာဖွေဖတ်ရှုနိုင်သော ဒစ်ဂျစ်တယ်စာကြည့်တိုက်။",
     browseBooks: "အခမဲ့စာအုပ်များ ရှာဖွေမယ်",
-    aboutThari: "THARi အကြောင်း",
+    aboutThari: "NEXORA အကြောင်း",
     heroNote: "စာအုပ်ဖိုင်များကို မကူးယူဘဲ မူရင်းရင်းမြစ်များဆီသို့ လမ်းညွှန်ပေးသည်",
     exploreEyebrow: "EXPLORE YOUR INTERESTS",
     categoriesTitle: "စာအုပ် အမျိုးအစားများ",
@@ -95,7 +95,7 @@ const copy = {
     allBooks: "အားလုံးကြည့်ရန်",
     filteredBooks: "ရွေးချယ်ထားသော အမျိုးအစားမှ စာအုပ်များ",
     allBooksIntro: "မူရင်းစာကြည့်တိုက်များတွင် အခမဲ့ဖတ်ရှုနိုင်သော ဂန္ထဝင်စာအုပ်များ။",
-    readInThari: "THARi reader ဖြင့် ဖတ်ရန်",
+    readInThari: "NEXORA Reader ဖြင့် ဖတ်ရန်",
     readOverview: "စာအုပ်အကျဉ်းချုပ် ဖတ်ရန်",
     originalEnglish: "English မူရင်း",
     freeLabel: "FREE",
@@ -113,14 +113,14 @@ const copy = {
     myanmar: "မြန်မာ",
     english: "English",
     aboutBook: "စာအုပ်အကြောင်း",
-    editorialForeword: "THARi အယ်ဒီတာ၏ အမှာစကား",
+    editorialForeword: "NEXORA အယ်ဒီတာ၏ အမှာစကား",
     authorForeword: "စာရေးသူ၏ အမှာစာ",
     keyIdeas: "အဓိက မှတ်သားစရာများ",
     close: "ပိတ်ရန်",
     sourceBook: "English မူရင်းစာအုပ် ဖတ်ရန်",
     translationNote: "ဤအခန်းကို မြန်မာဘာသာဖြင့် အကျဉ်းချုပ်/ဘာသာပြန်အဖြစ် ဖော်ပြထားသည်။",
     abridgedNote: "ဤအခန်းသည် မူရင်းစာသားအပြည့်အစုံမဟုတ်သော အကျဉ်းချုပ်ပြန်လည်ဖော်ပြချက်ဖြစ်သည်။",
-    sourceNote: "မူရင်းစာအုပ်များကို Project Gutenberg တွင် အခမဲ့ဖတ်ရှုနိုင်သည်။ THARi BOOKS သည် full-book ဖိုင်များကို re-host မလုပ်ပါ။",
+    sourceNote: "မူရင်းစာအုပ်များကို Project Gutenberg တွင် အခမဲ့ဖတ်ရှုနိုင်သည်။ NEXORA E-BOOK သည် full-book ဖိုင်များကို re-host မလုပ်ပါ။",
     footerIntro: "အခမဲ့စာအုပ်များနှင့် မူရင်းစာကြည့်တိုက်များဆီသို့ လမ်းညွှန်ပေးသည်။",
     reading: "စာဖတ်ခြင်း",
     resources: "ရင်းမြစ်",
@@ -131,7 +131,7 @@ const copy = {
   en: {
     navCategories: "Categories",
     navBooks: "Free books",
-    navAbout: "About THARi",
+    navAbout: "About NEXORA",
     searchPlaceholder: "Search by title, author or category…",
     searchLabel: "Search books and authors",
     heroEyebrow: "DIGITAL LIBRARY · FOR MYANMAR READERS",
@@ -139,7 +139,7 @@ const copy = {
     heroTitleB: "world of knowledge",
     heroDescription: "A calm, curated directory for discovering classic books, bilingual reading notes and free original reading links.",
     browseBooks: "Browse free books",
-    aboutThari: "About THARi",
+    aboutThari: "About NEXORA",
     heroNote: "We guide readers to original sources instead of re-hosting book files",
     exploreEyebrow: "EXPLORE YOUR INTERESTS",
     categoriesTitle: "Book categories",
@@ -150,7 +150,7 @@ const copy = {
     allBooks: "View all",
     filteredBooks: "Books in the selected category",
     allBooksIntro: "Classic books available through free original-library links.",
-    readInThari: "Read in THARi",
+    readInThari: "Read in NEXORA",
     readOverview: "Read book overview",
     originalEnglish: "English source",
     freeLabel: "FREE",
@@ -168,14 +168,14 @@ const copy = {
     myanmar: "မြန်မာ",
     english: "English",
     aboutBook: "About this book",
-    editorialForeword: "THARi Editorial Foreword",
+    editorialForeword: "NEXORA Editorial Foreword",
     authorForeword: "Author’s Foreword",
     keyIdeas: "Key ideas",
     close: "Close",
     sourceBook: "Read the English source",
     translationNote: "This chapter is presented as a Burmese translation or editorial retelling.",
     abridgedNote: "This chapter is an abridged retelling, not the complete original text.",
-    sourceNote: "The original books are free to read at Project Gutenberg. THARi BOOKS does not re-host full-book files.",
+    sourceNote: "The original books are free to read at Project Gutenberg. NEXORA E-BOOK does not re-host full-book files.",
     footerIntro: "A clear path to free books and original libraries.",
     reading: "Reading",
     resources: "Resources",
@@ -349,7 +349,7 @@ export default function Home() {
         content: readerLanguage === "my" ? selectedBook.authorForewordMy : selectedBook.authorForewordEn,
       } : null,
       selectedBook.editorialForewordMy ? {
-        title: readerLanguage === "my" ? "THARi အယ်ဒီတာ၏ အမှာစကား" : "THARi Editorial Foreword",
+        title: readerLanguage === "my" ? "NEXORA အယ်ဒီတာ၏ အမှာစကား" : "NEXORA Editorial Foreword",
         content: readerLanguage === "my" ? selectedBook.editorialForewordMy : selectedBook.editorialForewordEn,
       } : null,
     ].filter((section): section is { title: string; content: string } => Boolean(section?.content?.trim()));
@@ -503,9 +503,9 @@ export default function Home() {
         <div className="announcement"><Sparkles size={14} aria-hidden="true" /> {siteLanguage === "my" ? "အခမဲ့စာဖတ်ခြင်းမှ အသိပညာကမ္ဘာကို ဖွင့်လှစ်လိုက်ပါ" : "Open a wider world through free reading"}</div>
         <header className="site-header">
           <div className="header-inner">
-            <a className="brand" href="#top" aria-label="THARi BOOKS ပင်မစာမျက်နှာ" onClick={closeMobileMenu}>
+            <a className="brand" href="#top" aria-label="NEXORA E-BOOK ပင်မစာမျက်နှာ" onClick={closeMobileMenu}>
               <span className="brand-mark" aria-hidden="true"><BookOpen size={25} /></span>
-              <span className="brand-wordmark"><strong>THARi BOOKS</strong><small>အသိပညာ · စာဖတ်ခြင်း · တိုးတက်မှု</small></span>
+              <span className="brand-wordmark"><strong>NEXORA E-BOOK</strong><small>အသိပညာ · စာဖတ်ခြင်း · တိုးတက်မှု</small></span>
             </a>
             <nav className="desktop-nav" aria-label={siteLanguage === "my" ? "အဓိက လမ်းညွှန်" : "Main navigation"}>
               <a href={detailBook ? `${import.meta.env.BASE_URL}#general` : "#general"}>{ui.navCategories}</a>
@@ -544,11 +544,11 @@ export default function Home() {
           )}
           <div className="cover-entry-content">
             <div className="cover-entry-art uniform-book-art" aria-label={`${detailBook.titleMy} — ${detailBook.author}`}>
-              <span className="uniform-book-brand">THARi BOOKS</span>
+              <span className="uniform-book-brand">NEXORA E-BOOK</span>
               <span className="uniform-book-title">{detailBook.titleMy}</span>
               <span className="uniform-book-author">{detailBook.author}</span>
             </div>
-            <span className="cover-entry-kicker">THARi BOOKS · CLASSICS</span>
+            <span className="cover-entry-kicker">NEXORA E-BOOK · DIGITAL BOOKS</span>
             <h1 id="book-detail-title">{detailBook.id === "aka-thazin-spring-winter" || siteLanguage === "my" ? detailBook.titleMy : detailBook.title}</h1>
             <p className="cover-entry-author">{detailBook.author}</p>
             {detailChapters.length > 0 ? (
@@ -596,7 +596,7 @@ export default function Home() {
           <section className="detail-chapters">
             <span className="eyebrow eyebrow-dark"><span className="eyebrow-line" /> READING GUIDE</span>
             <h2>{siteLanguage === "my" ? "အခန်းစာရင်း" : "Chapters"}</h2>
-            {detailChapters.length > 0 ? <div className="detail-chapter-list">{detailChapters.map((chapter, index) => <button type="button" className="detail-chapter-item" key={`${chapter.number}-${chapter.title}`} onClick={() => { openReader(detailBook); setPendingPage(null); setPageTurnDirection(null); setReaderChapterIndex(index); setReaderPage(0); setReaderIntroComplete(true); setReaderFinished(false); }}><span className="detail-chapter-number">{String(chapter.number)}</span><span><strong>{detailBook.id === "aka-thazin-spring-winter" || siteLanguage === "my" ? chapter.title : chapter.titleEn ?? `Chapter ${chapter.number}`}</strong><small>{detailBook.id === "aka-thazin-spring-winter" || siteLanguage === "my" ? `အခန်း ${chapter.number}` : `Chapter ${chapter.number}`}</small></span><ArrowUpRight size={17} /></button>)}</div> : <div className="detail-external-note"><BookOpen size={19} /><p>{siteLanguage === "my" ? "ဤစာအုပ်၏ အခန်းများကို THARi Reader ထဲတွင် မထည့်သွင်းရသေးပါ။ မူရင်းစာအုပ်ကို အခမဲ့ဖတ်ရှုရန် အပေါ်ရှိ မူရင်းရင်းမြစ်လင့်ခ်ကို အသုံးပြုနိုင်ပါတယ်။" : "Chapters for this title are not yet available in the THARi reader. Use the original-source link above to read the book."}</p></div>}
+            {detailChapters.length > 0 ? <div className="detail-chapter-list">{detailChapters.map((chapter, index) => <button type="button" className="detail-chapter-item" key={`${chapter.number}-${chapter.title}`} onClick={() => { openReader(detailBook); setPendingPage(null); setPageTurnDirection(null); setReaderChapterIndex(index); setReaderPage(0); setReaderIntroComplete(true); setReaderFinished(false); }}><span className="detail-chapter-number">{String(chapter.number)}</span><span><strong>{detailBook.id === "aka-thazin-spring-winter" || siteLanguage === "my" ? chapter.title : chapter.titleEn ?? `Chapter ${chapter.number}`}</strong><small>{detailBook.id === "aka-thazin-spring-winter" || siteLanguage === "my" ? `အခန်း ${chapter.number}` : `Chapter ${chapter.number}`}</small></span><ArrowUpRight size={17} /></button>)}</div> : <div className="detail-external-note"><BookOpen size={19} /><p>{siteLanguage === "my" ? "ဤစာအုပ်၏ အခန်းများကို NEXORA Reader ထဲတွင် မထည့်သွင်းရသေးပါ။ မူရင်းစာအုပ်ကို အခမဲ့ဖတ်ရှုရန် အပေါ်ရှိ မူရင်းရင်းမြစ်လင့်ခ်ကို အသုံးပြုနိုင်ပါတယ်။" : "Chapters for this title are not yet available in the NEXORA Reader. Use the original-source link above to read the book."}</p></div>}
           </section>
         </section>
         </>
@@ -627,7 +627,7 @@ export default function Home() {
           <a className="scroll-cue" href="#general"><span>{siteLanguage === "my" ? "အမျိုးအစားများကို ကြည့်ရန်" : "Explore categories"}</span><ArrowRight size={15} /></a>
         </section>
 
-        <section className="library-promise" aria-label="THARi BOOKS library principles">
+        <section className="library-promise" aria-label="NEXORA E-BOOK library principles">
           <div><ShieldCheck size={17} /><span><strong>{siteLanguage === "my" ? "မူရင်းရင်းမြစ်" : "Original sources"}</strong><small>{siteLanguage === "my" ? "link-only နှင့် rights note ရှင်းလင်း" : "Clear external links and rights notes"}</small></span></div>
           <div><Bookmark size={17} /><span><strong>{siteLanguage === "my" ? "နောက်ဆုံးနေရာမှ ဆက်ဖတ်" : "Resume reading"}</strong><small>{siteLanguage === "my" ? "စက်တစ်ခုအတွင်း အခမဲ့သိမ်းထားနိုင်" : "Free browser-only progress saving"}</small></span></div>
           <div><Languages size={17} /><span><strong>{siteLanguage === "my" ? "နှစ်ဘာသာဖတ်ရှုမှု" : "Bilingual reading"}</strong><small>{siteLanguage === "my" ? "မြန်မာ / English ပြောင်းဖတ်နိုင်" : "Switch between Burmese and English"}</small></span></div>
@@ -680,7 +680,7 @@ export default function Home() {
               return (
                 <article className="book-card" key={book.id}>
                   <div className="book-cover uniform-book-art" aria-label={`${book.titleMy} — ${book.author}`}>
-                    <span className="uniform-book-brand">THARi BOOKS</span>
+                    <span className="uniform-book-brand">NEXORA E-BOOK</span>
                     <span className="uniform-book-title">{book.titleMy}</span>
                     <span className="uniform-book-author">{book.author}</span>
                   </div>
@@ -703,7 +703,7 @@ export default function Home() {
 
         <section className="closing-note" id="about">
           <div className="closing-mark"><BookOpen size={25} /></div>
-          <div><span className="eyebrow eyebrow-dark">A LIBRARY FOR EVERYONE</span><h2>{siteLanguage === "my" ? <>စာဖတ်ခြင်းက <em>ဒီနေရာက</em> စတင်ပါတယ်။</> : <>Reading starts <em>right here.</em></>}</h2><p>{siteLanguage === "my" ? "THARi BOOKS — မြန်မာစာဖတ်သူတိုင်းအတွက် အခမဲ့စာဖတ်နိုင်သော ရင်းမြစ်များကို စုစည်းပေးသော ဒစ်ဂျစ်တယ်စာကြည့်တိုက်။" : "THARi BOOKS is a carefully labelled path to free reading links and original bilingual editorial notes."}</p></div>
+          <div><span className="eyebrow eyebrow-dark">A LIBRARY FOR EVERYONE</span><h2>{siteLanguage === "my" ? <>စာဖတ်ခြင်းက <em>ဒီနေရာက</em> စတင်ပါတယ်။</> : <>Reading starts <em>right here.</em></>}</h2><p>{siteLanguage === "my" ? "NEXORA E-BOOK — မြန်မာစာဖတ်သူတိုင်းအတွက် အခမဲ့စာဖတ်နိုင်သော ရင်းမြစ်များကို စုစည်းပေးသော ဒစ်ဂျစ်တယ်စာကြည့်တိုက်။" : "NEXORA E-BOOK is a carefully labelled path to free reading links and original bilingual editorial notes."}</p></div>
           <a className="closing-link" href="#top" aria-label={siteLanguage === "my" ? "စာမျက်နှာအပေါ်သို့ ပြန်သွားရန်" : "Back to top"}><ArrowUpRight size={20} /></a>
         </section>
 
@@ -713,7 +713,7 @@ export default function Home() {
             <section ref={readerDialogRef} className="reader-fullscreen" role="dialog" aria-modal="true" aria-labelledby="reader-title" tabIndex={-1}>
               <header className="reader-topbar">
                 <button className="reader-topbar-button" type="button" onClick={() => setSelectedBook(null)} aria-label={ui.close}><X size={21} /></button>
-                <div className="reader-topbar-title"><strong>THARi BOOKS</strong><span>{selectedBook.id === "aka-thazin-spring-winter" || siteLanguage === "my" ? selectedBook.titleMy : selectedBook.title}</span></div>
+                <div className="reader-topbar-title"><strong>NEXORA E-BOOK</strong><span>{selectedBook.id === "aka-thazin-spring-winter" || siteLanguage === "my" ? selectedBook.titleMy : selectedBook.title}</span></div>
                 {readerStarted && !readerFinished && selectedBook.id !== "aka-thazin-spring-winter" && (
                   <button className="reader-topbar-button reader-language-quick" type="button" onClick={() => { setReaderLanguage((language) => language === "my" ? "en" : "my"); setReaderPage(0); setReaderIntroPage(0); }} aria-label="Change reading language"><Languages size={19} /></button>
                 )}
@@ -722,11 +722,11 @@ export default function Home() {
               {!readerStarted ? (
                 <section className="reader-cover-screen">
                   <div className="reader-cover-frame uniform-book-art" aria-label={`${selectedBook.titleMy} — ${selectedBook.author}`}>
-                    <span className="uniform-book-brand">THARi BOOKS</span>
+                    <span className="uniform-book-brand">NEXORA E-BOOK</span>
                     <span className="uniform-book-title">{selectedBook.titleMy}</span>
                     <span className="uniform-book-author">{selectedBook.author}</span>
                   </div>
-                  <p className="reader-cover-kicker">THARi BOOKS · CLASSIC LIBRARY</p>
+                  <p className="reader-cover-kicker">NEXORA E-BOOK · DIGITAL LIBRARY</p>
                   <h1 id="reader-title">{selectedBook.id === "aka-thazin-spring-winter" || siteLanguage === "my" ? selectedBook.titleMy : selectedBook.title}</h1>
                   <p className="reader-cover-author">{selectedBook.author}</p>
                   <button className="reader-start-button" type="button" onClick={() => { setReaderStarted(true); setReaderIntroComplete(resumeAtSavedPage || readerForewordPages.length === 0); setReaderFinished(false); }}>{siteLanguage === "my" ? (detailProgress ? "ဆက်ဖတ်မယ်" : "ဖတ်မယ်") : (detailProgress ? "Continue reading" : "Start reading")} <BookOpen size={18} /></button>
@@ -743,7 +743,7 @@ export default function Home() {
               ) : !readerIntroComplete && readerForewordPages.length > 0 ? (
                 <section className="reader-page-screen">
                   <div className="reader-page-paper">
-                    <div className="reader-page-running-head"><span>THARi BOOKS</span><span>{readerLanguage === "my" ? "အမှာစကား" : "FOREWORD"}</span></div>
+                    <div className="reader-page-running-head"><span>NEXORA E-BOOK</span><span>{readerLanguage === "my" ? "အမှာစကား" : "FOREWORD"}</span></div>
                     <h1>{readerForewordPages[readerIntroPage]?.title}</h1>
                     <p className={`reader-page-prose ${readerLanguage === "en" ? "reader-chapter-en" : ""}`}>{readerForewordPages[readerIntroPage]?.content}</p>
                     <span className="reader-page-folio">{readerIntroPage + 1}</span>
@@ -770,7 +770,7 @@ export default function Home() {
                     </figure>
                   )}
                   <div className="reader-page-paper reader-chapter-paper">
-                    <div className="reader-page-running-head"><span>THARi BOOKS</span><span>{readerLanguage === "my" ? "စာဖတ်ခန်း" : "READING ROOM"}</span></div>
+                    <div className="reader-page-running-head"><span>NEXORA E-BOOK</span><span>{readerLanguage === "my" ? "စာဖတ်ခန်း" : "READING ROOM"}</span></div>
                     <h1>{readerLanguage === "en" ? activeChapter.titleEn ?? `Chapter ${activeChapter.number}` : activeChapter.title}</h1>
                     <p className={`reader-page-prose ${readerLanguage === "en" ? "reader-chapter-en" : ""}`}>{readerPages[pendingPage ?? readerPage] ?? ""}</p>
                     <span className="reader-page-folio">{(pendingPage ?? readerPage) + 1}</span>
@@ -781,7 +781,7 @@ export default function Home() {
                         aria-hidden="true"
                         onAnimationEnd={finishPageTurn}
                       >
-                        <div className="reader-page-running-head"><span>THARi BOOKS</span><span>{readerLanguage === "my" ? "စာဖတ်ခန်း" : "READING ROOM"}</span></div>
+                        <div className="reader-page-running-head"><span>NEXORA E-BOOK</span><span>{readerLanguage === "my" ? "စာဖတ်ခန်း" : "READING ROOM"}</span></div>
                         <h1>{readerLanguage === "en" ? activeChapter.titleEn ?? `Chapter ${activeChapter.number}` : activeChapter.title}</h1>
                         <p className={`reader-page-prose ${readerLanguage === "en" ? "reader-chapter-en" : ""}`}>{readerPages[readerPage] ?? ""}</p>
                         <span className="reader-page-folio">{readerPage + 1}</span>
@@ -829,7 +829,7 @@ export default function Home() {
                 <section className="reader-finish-screen">
                   <BookOpen size={42} />
                   <h1>{siteLanguage === "my" ? "ဖတ်ရှုရန် အကြောင်းအရာ မရှိသေးပါ" : "Reading content is not available yet"}</h1>
-                  <p>{siteLanguage === "my" ? "ဤစာအုပ်အတွက် THARi Reader အကြောင်းအရာ မထည့်သွင်းရသေးပါ။" : "THARi Reader content has not been added for this book yet."}</p>
+                  <p>{siteLanguage === "my" ? "ဤစာအုပ်အတွက် NEXORA Reader အကြောင်းအရာ မထည့်သွင်းရသေးပါ။" : "NEXORA Reader content has not been added for this book yet."}</p>
                   {selectedBook.sourceUrl && <a className="reader-start-button" href={selectedBook.sourceUrl} target="_blank" rel="noopener noreferrer">{ui.sourceBook} <ArrowUpRight size={18} /></a>}
                 </section>
               )}
@@ -841,12 +841,12 @@ export default function Home() {
       <footer className="site-footer">
         <div className="footer-main">
           <div className="footer-brand-col">
-            <a className="brand brand-footer" href="#top"><span className="brand-mark"><BookOpen size={25} /></span><span className="brand-wordmark"><strong>THARi BOOKS</strong><small>အသိပညာ · စာဖတ်ခြင်း · တိုးတက်မှု</small></span></a>
+            <a className="brand brand-footer" href="#top"><span className="brand-mark"><BookOpen size={25} /></span><span className="brand-wordmark"><strong>NEXORA E-BOOK</strong><small>အသိပညာ · စာဖတ်ခြင်း · တိုးတက်မှု</small></span></a>
             <p>{ui.footerIntro}</p>
           </div>
           <div className="footer-links"><div><h2>{ui.reading}</h2><a href="#general">{ui.navCategories}</a><a href="#featured">{ui.navBooks}</a></div><div><h2>{ui.resources}</h2><a href="https://www.gutenberg.org/" target="_blank" rel="noopener noreferrer">{ui.sourceLibrary}</a><a href="https://www.gutenberg.org/policy/terms_of_use.html" target="_blank" rel="noopener noreferrer">{ui.terms}</a></div></div>
         </div>
-        <div className="footer-bottom"><span>© {new Date().getFullYear()} THARi BOOKS · Free Reading Directory</span><span className="footer-note"><span className="footer-dot" /> {ui.footerTag}</span></div>
+        <div className="footer-bottom"><span>© {new Date().getFullYear()} NEXORA E-BOOK · Digital Publishing</span><span className="footer-note"><span className="footer-dot" /> {ui.footerTag}</span></div>
       </footer>
     </div>
   );
