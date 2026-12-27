@@ -1,0 +1,22 @@
+export const humanMindSecretsSample = [
+  {
+    number: 1,
+    title: "လူ့စိတ်ဆိုတာ ဘာလဲ။",
+    titleEn: "What Is the Human Mind?",
+    content: `လူသားတိုင်းတွင် မျက်စိဖြင့် မမြင်နိုင်သော်လည်း ဘဝတစ်ခုလုံးကို လွှမ်းမိုးနိုင်သည့် ကမ္ဘာတစ်ခု ရှိနေသည်။ ထိုကမ္ဘာသည် လူ့စိတ်ပင်ဖြစ်သည်။
+
+လူတစ်ယောက်သည် ဘာကြောင့် ပျော်ရွှင်သနည်း။ ဘာကြောင့် ဝမ်းနည်းသနည်း။ ဘာကြောင့် အခြားသူများထက် ပိုမိုကြိုးစားချင်သနည်း။ တစ်ခါတစ်ရံ မိမိကိုယ်တိုင်ပင် နားမလည်နိုင်သော ဆုံးဖြတ်ချက်များကို ဘာကြောင့် ချမှတ်မိသနည်း။
+
+— အခန်း (၁) မှ မူရင်းစာသား နမူနာ။ နမူနာဖတ်ရှုမှု ဤနေရာတွင် ပြီးဆုံးပါသည်။`,
+    contentEn: "A short verified excerpt from Chapter 1. The free preview ends here; the complete ebook is available after purchase."
+  },
+  { number: 2, title: "လူတွေ ဘာကြောင့် လိမ်ညာကြသလဲ။", titleEn: "Why Do People Lie?", content: "ဤအခန်းတွင် လူများ လိမ်ညာရသည့် အကြောင်းရင်းများနှင့် ကြောက်ရွံ့မှု၊ ကိုယ့်ကိုယ်ကို ကာကွယ်လိုမှုတို့၏ သက်ရောက်မှုကို လေ့လာထားသည်။ မူရင်းအခန်းအပြည့်အစုံကို ဝယ်ယူပြီး ဖတ်ရှုနိုင်ပါသည်။", contentEn: "This chapter explores reasons people lie, including fear and self-protection. The complete original chapter is available with purchase." },
+  { number: 3, title: "မသိစိတ်၏ လွှမ်းမိုးမှု", titleEn: "The Influence of the Unconscious", content: "ဤအခန်းတွင် သတိမပြုမိသော စိတ်ပိုင်းဆိုင်ရာ လုပ်ငန်းစဉ်များက အတွေးနှင့် အပြုအမူများအပေါ် မည်သို့ သက်ရောက်နိုင်သည်ကို ဖော်ပြထားသည်။ မူရင်းအခန်းအပြည့်အစုံကို ဝယ်ယူပြီး ဖတ်ရှုနိုင်ပါသည်။", contentEn: "This chapter discusses how unconscious processes can influence thoughts and behavior. The complete original chapter is available with purchase." },
+  { number: 4, title: "လူတစ်ယောက်၏ အပြုအမူနောက်ကွယ်", titleEn: "Behind a Person's Behavior", content: "ဤအခန်းတွင် မြင်တွေ့ရသော အပြုအမူများ၏ နောက်ကွယ်မှ အကြောင်းရင်းများကို စဉ်းစားလေ့လာထားသည်။ မူရင်းအခန်းအပြည့်အစုံကို ဝယ်ယူပြီး ဖတ်ရှုနိုင်ပါသည်။", contentEn: "This chapter looks at the possible reasons behind observable behavior. The complete original chapter is available with purchase." },
+  { number: 5, title: "အချစ်နှင့် စိတ်ပိုင်းဆိုင်ရာ လိုအပ်ချက်", titleEn: "Love and Emotional Needs", content: "ဤအခန်းတွင် အချစ်၊ နီးကပ်မှုနှင့် လူတစ်ဦး၏ စိတ်ပိုင်းဆိုင်ရာ လိုအပ်ချက်များအကြောင်း ဖော်ပြထားသည်။ မူရင်းအခန်းအပြည့်အစုံကို ဝယ်ယူပြီး ဖတ်ရှုနိုင်ပါသည်။", contentEn: "This chapter explores love, connection and emotional needs. The complete original chapter is available with purchase." },
+  { number: 6, title: "ကြောက်ရွံ့မှုနှင့် စိုးရိမ်ပူပန်မှု", titleEn: "Fear and Anxiety", content: "ဤအခန်းတွင် ကြောက်ရွံ့မှုနှင့် စိုးရိမ်ပူပန်မှုတို့၏ သဘောသဘာဝနှင့် နေ့စဉ်ဘဝအပေါ် သက်ရောက်မှုကို လေ့လာထားသည်။ မူရင်းအခန်းအပြည့်အစုံကို ဝယ်ယူပြီး ဖတ်ရှုနိုင်ပါသည်။", contentEn: "This chapter considers fear, anxiety and their effects on everyday life. The complete original chapter is available with purchase." },
+  { number: 7, title: "လူတွေရဲ့စိတ်ကို ဘယ်လိုနားလည်မလဲ။", titleEn: "How Can We Understand Other People's Minds?", content: "ဤအခန်းတွင် အခြားသူများ၏ အမြင်နှင့် ခံစားချက်များကို နားလည်ရန် စဉ်းစားသင့်သည့် အချက်များကို ဖော်ပြထားသည်။ မူရင်းအခန်းအပြည့်အစုံကို ဝယ်ယူပြီး ဖတ်ရှုနိုင်ပါသည်။", contentEn: "This chapter explores ways to better understand other people's perspectives and feelings. The complete original chapter is available with purchase." },
+  { number: 8, title: "စိတ်ပိုင်းဆိုင်ရာ လွှမ်းမိုးမှုနှင့် လှည့်စားမှု", titleEn: "Psychological Influence and Manipulation", content: "ဤအခန်းတွင် လူတစ်ဦး၏ စိတ်နှင့် ဆုံးဖြတ်ချက်များအပေါ် လွှမ်းမိုးနိုင်သည့် နည်းလမ်းများကို သတိပြုလေ့လာထားသည်။ မူရင်းအခန်းအပြည့်အစုံကို ဝယ်ယူပြီး ဖတ်ရှုနိုင်ပါသည်။", contentEn: "This chapter examines psychological influence and manipulation. The complete original chapter is available with purchase." },
+  { number: 9, title: "အထီးကျန်ခြင်းနှင့် လူ့စိတ်", titleEn: "Loneliness and the Human Mind", content: "ဤအခန်းတွင် အထီးကျန်မှုနှင့် လူ့စိတ်ပိုင်းဆိုင်ရာ အတွေ့အကြုံများအကြောင်း ဖော်ပြထားသည်။ မူရင်းအခန်းအပြည့်အစုံကို ဝယ်ယူပြီး ဖတ်ရှုနိုင်ပါသည်။", contentEn: "This chapter discusses loneliness and the human experience. The complete original chapter is available with purchase." },
+  { number: 10, title: "ကိုယ့်စိတ်ကို ကိုယ်ထိန်းချုပ်နိုင်ခြင်း", titleEn: "Learning to Manage Your Own Mind", content: "ဤအခန်းတွင် မိမိ၏ အတွေးနှင့် ခံစားချက်များကို သတိပြုကာ ပိုမိုကောင်းမွန်စွာ ကိုင်တွယ်နိုင်ရန် လေ့ကျင့်နည်းများကို ဖော်ပြထားသည်။ မူရင်းအခန်းအပြည့်အစုံကို ဝယ်ယူပြီး ဖတ်ရှုနိုင်ပါသည်။", contentEn: "This chapter offers ways to become more aware of and manage thoughts and emotions. The complete original chapter is available with purchase." }
+] as const;

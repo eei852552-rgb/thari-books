@@ -94,6 +94,31 @@ export const openBooks: readonly OpenBook[] = [
     priceKyat: 5000,
     rightsNote: "Min Khant · THE WISDOM HOUSE ၏ စာအုပ်ဖြစ်သည်။ နမူနာစာသားသာ အခမဲ့ပြသထားပြီး စာအုပ်အပြည့်အစုံကို ဝယ်ယူသူထံသာ ပေးပို့မည်。",
   },
+
+  {
+    id: "human-mind-secrets",
+    title: "Understanding the Human Mind",
+    titleMy: "လူ့စိတ်၏ လျှို့ဝှက်ချက်များ",
+    author: "Min Khant",
+    categoryId: "self-development",
+    categoryMy: "ကိုယ်တိုင်တိုးတက်ရေး",
+    coverImage: "images/covers/human-mind-secrets.jpg",
+    descriptionMy: "လူ့စိတ်၊ အတွေးအခေါ်၊ ခံစားချက်၊ မှတ်ဉာဏ်နှင့် အပြုအမူများ၏ နောက်ကွယ်က အကြောင်းရင်းများကို နေ့စဉ်ဘဝဥပမာများဖြင့် လေ့လာနိုင်သော မြန်မာဘာသာ E-book။",
+    descriptionEn: "A Burmese ebook exploring thought, emotions, memory, behavior and the hidden processes behind everyday human decisions.",
+    synopsisMy: "လူ့စိတ်၏ အခြေခံသဘောတရားများမှ စတင်ကာ လိမ်ညာခြင်း၊ မသိစိတ်၊ အပြုအမူ၊ အချစ်၊ ကြောက်ရွံ့မှု၊ လူ့ဆက်ဆံရေး၊ စိတ်ပိုင်းဆိုင်ရာ လွှမ်းမိုးမှု၊ အထီးကျန်မှုနှင့် ကိုယ့်စိတ်ကို ထိန်းချုပ်ခြင်းတို့ကို အခန်း ၁၀ ခန်းဖြင့် တင်ပြထားသည်။ ဥပမာများ၊ အခန်းအနှစ်ချုပ်များနှင့် ကိုယ်တိုင်လေ့ကျင့်နိုင်သည့် မေးခွန်းများ ပါဝင်သည်။",
+    keyIdeasMy: [
+      "လူ့အပြုအမူများ၏ နောက်ကွယ်တွင် အတွေး၊ ခံစားချက်၊ အတွေ့အကြုံနှင့် ပတ်ဝန်းကျင်တို့ ပါဝင်နိုင်သည်။",
+      "မိမိ၏ စိတ်ခံစားချက်များကို သတိပြုနားလည်ခြင်းက ပိုမိုသေချာသော ဆုံးဖြတ်ချက်များ ချနိုင်ရန် အထောက်အကူပြုသည်။",
+      "အခြားသူတစ်ဦး၏ စိတ်ကို အပြုအမူတစ်ခုတည်းဖြင့် အတိအကျ မခန့်မှန်းသင့်ပါ။"
+    ],
+    readingNoteMy: "မူရင်းစာအုပ် ၉၀ မျက်နှာမှ မာတိကာအခန်းခေါင်းစဉ် ၁၀ ခုလုံးကို ကြည့်ရှုနိုင်ပြီး အခန်း (၁) မှ စာမျက်နှာအချို့ကိုသာ နမူနာဖတ်ရှုနိုင်သည်။ စာအုပ်အပြည့်အစုံကို ဝယ်ယူပြီးမှ ရရှိမည်။",
+    source: "THARi BOOKS",
+    language: "Burmese",
+    sourceUrl: null,
+    access: "original_thari",
+    priceKyat: 5000,
+    rightsNote: "Min Khant · THE WISDOM HOUSE။ နမူနာစာသားသာ အခမဲ့ပြသထားပြီး မူရင်းစာအုပ်အပြည့်အစုံကို ဝယ်ယူသူထံသာ ပေးပို့မည်။"
+  },
   {
     id: "metta-sota",
     title: "Metta Sota",
