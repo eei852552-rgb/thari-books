@@ -3707,3 +3707,30 @@ body {
 @media (prefers-reduced-motion:reduce) {
   *,*::before,*::after { animation-duration:.01ms !important; transition-duration:.01ms !important; }
 }
+
+
+/* NEXORA publishing catalogue and author partnership */
+.book-shelf-filters { display:flex; flex-wrap:wrap; gap:9px; margin:0 0 22px; }
+.book-shelf-filters button { min-height:38px; padding:8px 14px; border:1px solid rgba(116,228,232,.22); border-radius:7px; color:#b9d2df; background:#0b2033; font:500 11px 'Noto Sans Myanmar',sans-serif; cursor:pointer; transition:all .18s ease; }
+.book-shelf-filters button:hover,.book-shelf-filters button.is-active { border-color:#74e4e8; color:#04131d; background:#8cebf0; }
+.book-demo-tag { max-width:120px; text-align:center; line-height:1.6; }
+.partner-empty-note { display:flex; align-items:flex-start; gap:14px; margin:0 0 22px; padding:18px; border:1px solid rgba(116,228,232,.22); border-radius:10px; color:#dff7ff; background:#0b2033; }
+.partner-empty-note > svg { flex:0 0 auto; color:#8cebf0; }
+.partner-empty-note strong { display:block; font-family:'Noto Sans Myanmar',sans-serif; font-size:13px; }
+.partner-empty-note p { margin:7px 0 10px; color:#a9c1d0; font:11px/1.9 'Noto Sans Myanmar',sans-serif; }
+.partner-empty-note a { display:inline-flex; align-items:center; gap:6px; color:#8cebf0; font:600 11px 'Noto Sans Myanmar',sans-serif; }
+.author-partnership-section { display:grid; grid-template-columns:minmax(0,1.5fr) minmax(220px,.7fr); gap:28px; align-items:center; padding-top:68px; padding-bottom:68px; color:#eaf8ff; background:linear-gradient(135deg,#0b1c2e,#102b40); border-top:1px solid rgba(116,228,232,.18); border-bottom:1px solid rgba(116,228,232,.18); }
+.author-partnership-copy h2 { margin:14px 0 12px; color:#f0fbff; font:600 clamp(22px,3vw,32px)/1.7 'Noto Sans Myanmar',sans-serif; }
+.author-partnership-copy p,.author-partnership-copy li { color:#b4cbd8; font:12px/2 'Noto Sans Myanmar',sans-serif; }
+.author-partnership-copy ul { display:grid; gap:4px; margin:14px 0 20px; padding-left:20px; }
+.author-partnership-cta { display:inline-flex; min-height:44px; align-items:center; gap:9px; padding:0 16px; border-radius:7px; color:#04131d; background:#8cebf0; font:600 11px 'Noto Sans Myanmar',sans-serif; }
+.author-partnership-side { display:flex; flex-direction:column; align-items:flex-start; gap:13px; padding:25px; border:1px solid rgba(116,228,232,.22); border-radius:12px; background:rgba(116,228,232,.06); }
+.author-partnership-side svg { color:#8cebf0; }
+.author-partnership-side strong { color:#f0fbff; font:600 15px/1.8 'Noto Sans Myanmar',sans-serif; }
+.author-partnership-side span { color:#a9c1d0; font:11px/1.9 'Noto Sans Myanmar',sans-serif; }
+@media (max-width:640px) {
+ .book-shelf-filters { gap:7px; margin-bottom:16px; }
+ .book-shelf-filters button { min-height:35px; padding:7px 10px; font-size:9px; }
+ .author-partnership-section { grid-template-columns:1fr; gap:20px; padding-top:44px; padding-bottom:44px; }
+ .author-partnership-side { padding:19px; }
+}
