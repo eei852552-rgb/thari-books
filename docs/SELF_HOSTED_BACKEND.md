@@ -1,55 +1,72 @@
-# NEXORA E-BOOK — Self-hosted backend setup
+# NEXORA E-BOOK — Self-hosted backend
 
-This project uses its own Express + tRPC backend and a MySQL-compatible database. It does not depend on Supabase.
+This project uses its own Express + tRPC backend and a MySQL database. It does not depend on Supabase.
 
-## Current state
+## Included in the repository
 
-- `POST-style` tRPC mutation: `orders.create` stores a pending WavePay order.
-- Admin-only tRPC query: `orders.adminList`.
-- Admin-only tRPC mutation: `orders.adminUpdate`.
-- SQL schema: `drizzle/manual/0001_create_orders.sql`.
-- The existing GitHub Pages deployment is static. It cannot execute the API.
-- The API is not public until the Node server and database are deployed.
+- Public tRPC mutation `orders.create` creates a pending WavePay order.
+- Admin-only procedures list orders and update payment/delivery status.
+- The `/admin` page is included in the website.
+- Docker Compose runs the Node.js app and MySQL with a persistent named volume.
+- Database initialization creates the existing users table and new orders table.
 
-## Database setup
+## Important: deployment is not live yet
 
-Provision a private MySQL 8-compatible database on the server you control. Do not expose the database port to the public internet. Create a dedicated database and application user with access only to that database.
+The GitHub Pages site is static and cannot execute the API. These Docker files prepare the app for a self-managed Linux VM. The API is not public until a server is provisioned, private environment variables are configured, and the containers are started.
 
-Apply the migration using a database console or a private administrative connection:
+## Server requirements
 
-```sql
-mysql -h YOUR_DB_HOST -u YOUR_DB_USER -p YOUR_DATABASE < drizzle/manual/0001_create_orders.sql
-```
+- Ubuntu 22.04/24.04 or another supported Linux distribution.
+- Docker Engine and Docker Compose plugin.
+- Public IP address.
+- A domain name and HTTPS before sending login credentials or using the admin area publicly.
 
-Keep database credentials out of GitHub source files and public client code.
+## Deploy with Docker Compose
 
-## Server environment
-
-Configure these values in the hosting provider's private environment/secret settings:
-
-- `NODE_ENV=production`
-- `PORT` (the port required by the host)
-- `DATABASE_URL` (private MySQL connection string)
-- `MANUS_PROJECT_ID`, `MANUS_JWT_SECRET`, `MANUS_OAUTH_API_URL`, `MANUS_API_URL`, and `MANUS_API_KEY` for the repository's existing platform OAuth/session integration.
-- `OWNER_OPEN_ID` for the existing admin-role assignment.
-
-The current admin procedures rely on the existing authenticated user role. A separate NEXORA-owned admin login has not been implemented yet; do not assume the admin dashboard is ready.
-
-## Build and run
+1. Install Docker Engine and the Compose plugin on the VM.
+2. Clone this repository on the server.
+3. Copy `.env.server.example` to `.env`.
+4. Replace both MySQL passwords with long, unique random values. Keep the real `.env` private and never commit it.
+5. Start the stack:
 
 ```bash
-pnpm install --frozen-lockfile
-pnpm check
-pnpm test
-pnpm build
-pnpm start
+docker compose up -d --build
 ```
 
-The deployed Node application should serve both the built website and `/api/trpc` from the same origin. The current GitHub Pages URL is only the static catalogue until the website is moved to that Node host or configured with a separately secured API origin.
+6. Check service health:
 
-## Safety notes
+```bash
+docker compose ps
+curl http://127.0.0.1:3000/api/health
+```
 
-- An order starts as `pending_payment`. Never mark it paid automatically based only on a buyer-submitted transaction ID.
-- Verify WavePay receipts manually before changing an order to `paid` or `fulfilled`.
-- Do not store payment PINs, passwords, or full payment account credentials in order records.
-- Do not expose private PDF file URLs from the static website. Protected file delivery must be implemented before claiming paid downloads are secure.
+The first boot initializes MySQL from SQL files mounted under `/docker-entrypoint-initdb.d`. MySQL only runs these initialization scripts when its data directory is empty.
+
+## Database persistence and backups
+
+MySQL data is stored in the Docker named volume `mysql_data`, so container recreation does not delete the database. Back up the database regularly:
+
+```bash
+docker compose exec -T db sh -c 'exec mysqldump -uroot -p"$MYSQL_ROOT_PASSWORD" "$MYSQL_DATABASE"' > nexora-backup.sql
+```
+
+Keep backups outside the VM as well. Never delete the `mysql_data` volume while troubleshooting.
+
+## Existing environment variables
+
+The Compose file reads database credentials from `.env`. Existing platform OAuth integration values can be configured in the same private file. Admin order procedures still require a valid authenticated admin account; a separate NEXORA-owned admin login has not yet been implemented.
+
+## Remaining application work
+
+- Connect the public book purchase buttons to `orders.create` and collect buyer details.
+- Implement an independent NEXORA admin login with secure session cookies and rate limiting.
+- Ensure admin order procedures use that independent admin identity.
+- Implement protected PDF delivery; never publish paid PDF URLs in static website assets.
+- Add HTTPS and a domain in front of the app before using it for real customers.
+
+## Payment and security rules
+
+- New orders always start as `pending_payment`. A buyer-submitted transaction ID does not prove payment.
+- Manually verify WavePay receipts before setting an order to `paid` or `fulfilled`.
+- Never store payment PINs, passwords, or full payment account credentials in order records.
+- The MySQL port is not published to the public internet; only the app connects through the private Docker network.
