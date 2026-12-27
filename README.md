@@ -1,40 +1,35 @@
-# THARi BOOKS
+# NEXORA E-BOOK
 
-A Burmese-first, mobile-first digital-library homepage for students, teachers, parents and readers in Myanmar. Stage one establishes the responsive frontend foundation for education and general-interest reading; it does not include a backend, database, user accounts, memberships, payments, administration or book-upload flows.
+A Burmese-first digital publishing catalogue built on the existing THARI BOOKS repository. The site is being evolved in place; the repository and existing reader content are retained.
 
-## What's included
+## Publishing model
 
-- A Burmese-language homepage with the requested THARi BOOKS headline, responsive desktop/mobile navigation, search UI and library visual.
-- Education cards for KG and Grades 1–12, organized into KG, Primary (1–5), Middle (6–9) and High School (10–12).
-- Eight general-library categories: Technology, Business, Science, History, Language Learning, Personal Development, Stories & Fiction, and General Knowledge.
-- Clearly labeled **Demo** featured-book cards. These are illustrative placeholders, not claims about real books; the read action explains their demo status.
-- About, Contact, Help and Terms of Use footer actions. Contact/help/Terms open transparent placeholder notices until the owner supplies verified contact details and approved policy text; no email address or legal terms are invented.
+- NEXORA original titles.
+- Partner-author titles, added only after written distribution permission is confirmed.
+- Clearly labelled public-domain and free external reading sources.
+- Telegram-assisted manual ordering and WavePay payment verification for paid titles.
+- Author partnership enquiries through the existing Telegram contact.
 
-## Technologies
+## Current implementation notes
 
-React 19, TypeScript, Vite, Tailwind CSS 4, Lucide React, and Noto Sans Myanmar / Inter web fonts. The initial project also contains a prepared Express/tRPC/Drizzle starter, but stage one does not activate or use backend or database functionality.
+- The current frontend is a static React/Vite application.
+- Book catalogue metadata is maintained in `client/src/data/openBooks.ts`.
+- Existing book reader content, covers, progress-saving behaviour and WavePay QR asset are retained.
+- Catalogue filters distinguish NEXORA originals, partner-author books and free sources.
+- Partner titles are not listed until an authorised title is supplied.
+- Orders and payment checks are manual. There is no automatic payment gateway, secure customer library, file-delivery backend or admin dashboard yet.
+- Do not upload or distribute third-party book files without explicit rights and distribution permission.
 
-## Run locally
-
-Prerequisites: Node.js and pnpm 10.18.0 (the project pins the package manager).
+## Local development
 
 ```bash
 pnpm install --frozen-lockfile
 pnpm dev:static
 ```
 
-The local preview is served on port 3000 by default. To create a static production build:
+Build and type-check:
 
 ```bash
 pnpm build:static
-```
-
-To run the available TypeScript check:
-
-```bash
 pnpm check
 ```
-
-## Stage-one scope and content notes
-
-No real book inventory or reading files have been supplied. The featured covers/titles are visibly marked Demo. Education cards indicate grades only; subject, lesson, note, exercise and exam content can be added in a later approved stage. The project should not progress to another stage until the owner approves it.
