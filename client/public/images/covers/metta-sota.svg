@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="900" viewBox="0 0 600 900" role="img" aria-labelledby="title desc">
+  <title id="title">မေတ္တာဆိုတာ… — Min Khant</title>
+  <desc id="desc">A quiet twilight landscape with a warm path of light, representing love, healing and beginning again.</desc>
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#101b36"/>
+      <stop offset="0.58" stop-color="#263b59"/>
+      <stop offset="1" stop-color="#8b6b62"/>
+    </linearGradient>
+    <linearGradient id="glow" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f6d9a4" stop-opacity=".95"/>
+      <stop offset="1" stop-color="#d68f70" stop-opacity=".12"/>
+    </linearGradient>
+    <linearGradient id="path" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f4d6a0" stop-opacity=".75"/>
+      <stop offset="1" stop-color="#f4d6a0" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="900" fill="url(#sky)"/>
+  <circle cx="430" cy="230" r="94" fill="#f0d9b2" opacity=".12"/>
+  <circle cx="430" cy="230" r="66" fill="#f3d9ac" opacity=".9"/>
+  <path d="M0 565 Q120 520 245 570 T600 550 V900 H0Z" fill="#172b40" opacity=".82"/>
+  <path d="M0 640 Q140 590 270 635 T600 620 V900 H0Z" fill="#101d30"/>
+  <path d="M286 900 C300 790 320 720 355 640 C380 590 412 560 430 535 C390 585 345 610 325 650 C285 730 270 820 260 900Z" fill="url(#path)"/>
+  <path d="M0 720 Q130 680 260 710 T600 690" fill="none" stroke="#d6b28a" stroke-opacity=".28" stroke-width="2"/>
+  <path d="M65 185 L68 185 M150 280 L153 280 M520 390 L523 390" stroke="#f4e7cc" stroke-width="4" stroke-linecap="round" opacity=".7"/>
+  <rect x="42" y="42" width="516" height="816" rx="8" fill="none" stroke="#e8d6b6" stroke-opacity=".42" stroke-width="1.5"/>
+  <text x="78" y="115" fill="#e8d6b6" font-family="Georgia,serif" font-size="17" letter-spacing="5">NEXORA E-BOOK</text>
+  <path d="M78 145 H205" stroke="#d7b68d" stroke-width="2"/>
+  <text x="300" y="405" text-anchor="middle" fill="#fff2dc" font-family="'Noto Sans Myanmar','Myanmar Text',system-ui,sans-serif" font-size="46" font-weight="700">မေတ္တာဆိုတာ…</text>
+  <text x="300" y="458" text-anchor="middle" fill="#ead8bd" font-family="Georgia,serif" font-size="18" letter-spacing="3">LOVE · LOSS · SELF-WORTH</text>
+  <text x="300" y="790" text-anchor="middle" fill="#f4e6cf" font-family="Georgia,serif" font-size="24" letter-spacing="3">MIN KHANT</text>
+  <text x="300" y="820" text-anchor="middle" fill="#d6c2a8" font-family="Georgia,serif" font-size="12" letter-spacing="4">A BOOK ABOUT BEGINNING AGAIN</text>
+</svg>
