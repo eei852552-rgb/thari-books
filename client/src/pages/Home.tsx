@@ -262,10 +262,32 @@ function getAuthorPartnershipUrl() {
   return "https://t.me/Minkhant2026?text=" + encodeURIComponent(message);
 }
 
-function getTelegramOrderUrl(book: Pick<OpenBook, "titleMy">) {
+function getTelegramOrderUrl(book: Pick<OpenBook, "titleMy">, language: "my" | "en" = "my") {
   const price = openBooks.find((item) => item.titleMy === book.titleMy)?.priceKyat;
-  const priceLine = price ? ` သတ်မှတ်ဈေးနှုန်း ${price.toLocaleString("en-US")} ကျပ် ဖြစ်ပါတယ်။` : "";
-  const message = `မင်္ဂလာပါ။ "${book.titleMy}" စာအုပ်၏ PDF / E-book ကို မှာယူချင်ပါတယ်။${priceLine} ငွေပေးချေမှုနည်းလမ်းနှင့် ဝယ်ယူရန် အဆင့်များကို ပြောပြပေးပါ။`;
+  const priceLabel = price ? `${price.toLocaleString("en-US")} MMK` : "To be confirmed";
+  const message = language === "my"
+    ? [
+        "မင်္ဂလာပါ။ NEXORA E-BOOK မှ စာအုပ်မှာယူလိုပါတယ်။",
+        `စာအုပ်အမည်: ${book.titleMy}`,
+        `ဈေးနှုန်း: ${priceLabel}`,
+        "ဝယ်ယူသူအမည်: (ဖြည့်ရန်)",
+        "ဆက်သွယ်ရန်ဖုန်း: (ဖြည့်ရန်)",
+        "ငွေလွှဲသည့်အချိန်: (ဖြည့်ရန်)",
+        "WavePay Transaction ID: (ရှိပါက ဖြည့်ရန်)",
+        "ငွေလွှဲပြေစာ screenshot ကို ဒီ chat မှာ ပူးတွဲပို့ပေးပါမယ်။",
+        "ငွေလက်ခံရရှိမှုကို စစ်ဆေးအတည်ပြုပြီးမှ PDF / E-book ပေးပို့ပေးပါ။",
+      ].join("\n")
+    : [
+        "Hello, I would like to order an ebook from NEXORA E-BOOK.",
+        `Book title: ${book.titleMy}`,
+        `Price: ${priceLabel}`,
+        "Buyer name: (please fill in)",
+        "Contact phone: (please fill in)",
+        "Transfer date and time: (please fill in)",
+        "WavePay transaction ID: (if available)",
+        "I will attach the payment receipt screenshot in this chat.",
+        "Please verify the payment before sending the PDF / ebook.",
+      ].join("\n");
   return `https://t.me/Minkhant2026?text=${encodeURIComponent(message)}`;
 }
 
@@ -581,7 +603,7 @@ export default function Home() {
               </a>
             )}
             {detailBook.priceKyat && detailBook.priceKyat > 0 && (detailBook.publisherType === "nexora_original" || detailBook.publisherType === "partner_author") && (
-              <a className="cover-entry-read" href={getTelegramOrderUrl(detailBook)} target="_blank" rel="noopener noreferrer">
+              <a className="cover-entry-read" href={getTelegramOrderUrl(detailBook, siteLanguage)} target="_blank" rel="noopener noreferrer">
                 {siteLanguage === "my" ? `PDF / E-book ဝယ်ယူရန် · ${(detailBook.priceKyat ?? 0).toLocaleString("en-US")} ကျပ်` : `Buy PDF / E-book · ${(detailBook.priceKyat ?? 0).toLocaleString("en-US")} MMK`} <ArrowUpRight size={18} />
               </a>
             )}
@@ -598,7 +620,7 @@ export default function Home() {
               <p>{siteLanguage === "my" ? "ဤ E-book ဈေးနှုန်းမှာ " + detailBook.priceKyat.toLocaleString("en-US") + " ကျပ် ဖြစ်ပါတယ်။ အောက်ပါ QR ကို WavePay ဖြင့် scan လုပ်ပြီး ငွေလွှဲပါ။" : "This ebook costs " + detailBook.priceKyat.toLocaleString("en-US") + " MMK. Scan the QR below using WavePay to transfer the payment."}</p>
               <dl className="wavepay-account-details"><div><dt>{siteLanguage === "my" ? "အကောင့်အမည်" : "Account name"}</dt><dd>Aung Myint San</dd></div><div><dt>{siteLanguage === "my" ? "ဖုန်းနံပါတ်" : "Phone number"}</dt><dd>09787385698</dd></div><div><dt>{siteLanguage === "my" ? "ငွေပေးချေရမည့်ပမာဏ" : "Amount"}</dt><dd>{detailBook.priceKyat.toLocaleString("en-US")} MMK</dd></div></dl>
               <p className="wavepay-payment-note">{siteLanguage === "my" ? "ငွေလွှဲပြီးပါက ပြေစာ screenshot ကို Telegram မှတစ်ဆင့် ပို့ပေးပါ။ ငွေလက်ခံရရှိမှုကို ကိုယ်တိုင်စစ်ဆေးအတည်ပြုပြီးမှ E-book ပို့ပေးပါမယ်။" : "After transferring, send your receipt screenshot on Telegram. The seller will manually verify the payment before sending the ebook."}</p>
-              <a className="wavepay-telegram-link" href={getTelegramOrderUrl(detailBook)} target="_blank" rel="noopener noreferrer">{siteLanguage === "my" ? "ငွေလွှဲပြေစာကို Telegram ပို့ရန်" : "Send payment receipt on Telegram"} <ArrowUpRight size={17} /></a>
+              <a className="wavepay-telegram-link" href={getTelegramOrderUrl(detailBook, siteLanguage)} target="_blank" rel="noopener noreferrer">{siteLanguage === "my" ? "ငွေလွှဲပြေစာကို Telegram ပို့ရန်" : "Send payment receipt on Telegram"} <ArrowUpRight size={17} /></a>
             </div>
             <div className="wavepay-qr-frame"><img src={wavePayQrDataUrl} alt="WavePay QR code for Aung Myint San, 09787385698" /><span>WAVEPAY QR</span></div>
           </section>
@@ -724,7 +746,7 @@ export default function Home() {
                   <p className={`book-description ${siteLanguage === "en" ? "book-description-en" : ""}`}>{siteLanguage === "my" ? book.descriptionMy : book.descriptionEn}</p>
                   <div className="book-actions">
                     <button className="read-button" type="button" onClick={() => openBookDetails(book)}>{siteLanguage === "my" ? "စာအုပ်အကြောင်း ကြည့်ရန်" : "View book details"} <BookOpen size={16} /></button>
-                    {book.priceKyat && book.priceKyat > 0 && (book.publisherType === "nexora_original" || book.publisherType === "partner_author") && <a className="read-button read-original" href={getTelegramOrderUrl(book)} target="_blank" rel="noopener noreferrer">{siteLanguage === "my" ? `ဝယ်ယူရန် · ${(book.priceKyat ?? 0).toLocaleString("en-US")} ကျပ်` : `Buy · ${(book.priceKyat ?? 0).toLocaleString("en-US")} MMK`} <ArrowUpRight size={16} /></a>}
+                    {book.priceKyat && book.priceKyat > 0 && (book.publisherType === "nexora_original" || book.publisherType === "partner_author") && <a className="read-button read-original" href={getTelegramOrderUrl(book, siteLanguage)} target="_blank" rel="noopener noreferrer">{siteLanguage === "my" ? `ဝယ်ယူရန် · ${(book.priceKyat ?? 0).toLocaleString("en-US")} ကျပ်` : `Buy · ${(book.priceKyat ?? 0).toLocaleString("en-US")} MMK`} <ArrowUpRight size={16} /></a>}
                     {book.sourceUrl && <a className="read-button read-original" href={book.sourceUrl} target="_blank" rel="noopener noreferrer">{ui.originalEnglish} <ArrowUpRight size={16} /></a>}
                   </div>
                 </article>
