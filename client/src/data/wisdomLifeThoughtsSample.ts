@@ -5,10 +5,8 @@ export const wisdomLifeThoughtsSample = [
     titleEn: "The Power of Thought",
     content: `လူတစ်ယောက်၏ ဘဝသည် သူတွေးခေါ်ပုံနှင့် အလွန်နီးကပ်စွာ ဆက်စပ်နေသည်။ လူတစ်ယောက်သည် မိမိကိုယ်ကို မည်သို့ မြင်သနည်း၊ မိမိ၏ အနာဂတ်ကို မည်သို့ စိတ်ကူးသနည်း၊ အခက်အခဲများကို မည်သို့ တုံ့ပြန်သနည်းဆိုသည့် အရာများသည် သူ၏ နေ့စဉ်လုပ်ဆောင်မှုများအပေါ် သက်ရောက်မှုရှိသည်။
 
-တချို့လူများသည် အခက်အခဲတစ်ခုနှင့် ရင်ဆိုင်ရသောအခါ မဖြစ်နိုင်တော့ဟု တွေးတတ်ကြသည်။ တချို့လူများကတော့ ထိုအခက်အခဲထဲတွင်ပင် သင်ယူစရာတစ်ခုခုကို ရှာဖွေတတ်ကြသည်။
-
 — အခန်း (၁) မှ မူရင်းစာသား နမူနာ။ ဤနေရာတွင် နမူနာဖတ်ရှုမှု ပြီးဆုံးပါသည်။`,
-    contentEn: "A sample excerpt from Chapter 1 of the original Burmese ebook. The preview ends here; the complete chapter is available with the purchased ebook.",
+    contentEn: "A verified excerpt from Chapter 1 of the original Burmese ebook. The preview ends here; the complete chapter is available with the purchased ebook.",
   },
   {
     number: 2,
@@ -18,8 +16,10 @@ export const wisdomLifeThoughtsSample = [
 
 လူအများစုသည် အခြားသူများ၏ အောင်မြင်မှုကို မြင်သောအခါ မိမိဘဝနှင့် နှိုင်းယှဉ်တတ်ကြသည်။ တချို့က အခြားသူများထက် နောက်ကျနေသည်ဟု ခံစားရပြီး မိမိကိုယ်ကို အားမလိုအားမရ ဖြစ်တတ်ကြသည်။ သို့သော် လူတိုင်း၏ ဘဝလမ်းကြောင်း၊ အခွင့်အရေး၊ အရည်အချင်းနှင့် ကြုံတွေ့ရသော အခက်အခဲများသည် မတူညီကြပါ။
 
+ထို့ကြောင့် မိမိဘဝကို တိုးတက်စေလိုပါက အခြားသူတစ်ယောက်ဖြစ်ရန် ကြိုးစားခြင်းထက် မိမိကိုယ်တိုင်၏ အားသာချက်နှင့် အားနည်းချက်များကို သိရှိနားလည်ရန် လိုအပ်သည်။
+
 — အခန်း (၂) မှ မူရင်းစာသား နမူနာ။ ဤနေရာတွင် နမူနာဖတ်ရှုမှု ပြီးဆုံးပါသည်။`,
-    contentEn: "A sample excerpt from Chapter 2 of the original Burmese ebook. The preview ends here; the complete chapter is available with the purchased ebook.",
+    contentEn: "A verified excerpt from Chapter 2 of the original Burmese ebook. The preview ends here; the complete chapter is available with the purchased ebook.",
   },
   {
     number: 3,
