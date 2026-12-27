@@ -3283,3 +3283,27 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .wavepay-qr-frame img { display:block; width:100%; max-width:250px; height:auto; }
 .wavepay-qr-frame span { color:#806b57; font-size:11px; font-weight:800; letter-spacing:.16em; }
 @media (max-width:640px) { .wavepay-payment-panel { grid-template-columns:1fr; gap:22px; margin:0 14px 22px; padding:22px 18px; } .wavepay-qr-frame img { max-width:230px; } }
+
+/* One consistent THARi book design; each title stays bound to its own record. */
+.uniform-book-art {
+  position: relative; display: flex !important; flex-direction: column;
+  align-items: center; justify-content: space-between; gap: 18px;
+  overflow: hidden; padding: 24px 18px; color: #f8e8c4; text-align: center;
+  background: radial-gradient(ellipse at 50% 38%, rgba(181,138,74,.2), transparent 54%), linear-gradient(145deg,#4a241c 0%,#24120f 58%,#170b09 100%);
+  border: 1px solid rgba(216,182,111,.72);
+  box-shadow: inset 0 0 0 7px rgba(216,182,111,.08), inset 0 0 0 9px rgba(216,182,111,.28), 0 14px 28px rgba(0,0,0,.24);
+}
+.uniform-book-art::before { content:""; position:absolute; inset:15px; border:1px solid rgba(216,182,111,.38); pointer-events:none; }
+.uniform-book-brand { position:relative; z-index:1; color:#e0bd77; font-family:'Cinzel','Playfair Display',serif; font-size:10px; font-weight:800; letter-spacing:.2em; }
+.uniform-book-title { position:relative; z-index:1; display:grid; place-items:center; width:100%; min-height:80px; color:#fff4df; font-family:'Noto Sans Myanmar',sans-serif; font-size:clamp(14px,2vw,21px); font-weight:800; line-height:1.8; overflow-wrap:anywhere; text-shadow:0 2px 12px rgba(0,0,0,.45); }
+.uniform-book-author { position:relative; z-index:1; color:#e0bd77; font-size:11px; font-weight:700; }
+.cover-entry-art.uniform-book-art { width:min(100%,330px); min-height:430px; margin:0 auto 28px; aspect-ratio:3 / 4; }
+.reader-cover-frame.uniform-book-art { width:min(100%,280px); min-height:360px; aspect-ratio:3 / 4; margin:0 auto 22px; }
+.book-cover.uniform-book-art { min-height:300px; aspect-ratio:3 / 4; border-radius:8px; }
+@media (max-width:640px) {
+  .book-cover.uniform-book-art { min-height:205px; padding:18px 12px; }
+  .uniform-book-brand { font-size:8px; }
+  .uniform-book-title { font-size:13px; line-height:1.7; }
+  .uniform-book-author { font-size:9px; }
+  .cover-entry-art.uniform-book-art { min-height:390px; }
+}
