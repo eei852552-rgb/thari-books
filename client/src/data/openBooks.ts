@@ -1,6 +1,6 @@
 /**
- * THARi BOOKS — curated free-to-read public-domain classics.
- * These are external reading links only; no book files are hosted here.
+ * NEXORA E-BOOK — curated catalogue for original, partner and public-domain titles.
+ * Partner titles require written distribution permission before listing.
  * Project Gutenberg's public-domain determination is US-based; status can vary by country.
  */
 
@@ -20,7 +20,8 @@ export type OpenBook = {
   source: "Project Gutenberg" | "AUREN" | "THARi BOOKS";
   language: "English" | "Burmese" | "Burmese and English";
   sourceUrl: string | null;
-  access: "free_external_read" | "public_domain_text" | "original_thari";
+  access: "free_external_read" | "public_domain_text" | "original_thari" | "partner_licensed";
+  publisherType: "nexora_original" | "partner_author" | "public_domain";
   rightsNote: string;
   /** Retail price in Myanmar kyat for original THARi ebooks. */
   priceKyat?: number;
@@ -43,15 +44,16 @@ export const openBooks: readonly OpenBook[] = [
       descriptionMy: "ဒေါ်ရသီနှင့် ခွေးလေးတိုတိုတို့၏ အံ့ဖွယ်ကမ္ဘာသို့ ခရီးစတင်ပုံကို ဖော်ပြထားသော ကလေးနှင့် လူငယ်ဖတ် ဂန္ထဝင်စိတ်ကူးယဉ်ဝတ္ထု။",
       descriptionEn: "Dorothy and Toto begin an extraordinary journey through a world of courage, friendship and wonder.",
       synopsisMy: "ကန်ဆတ်ပြည်နယ်တွင် နေထိုင်သော ဒေါ်ရသီသည် လေဝဲမုန်တိုင်းကြောင့် မိမိ၏အိမ်နှင့်အတူ အော့ဇ်ဟုခေါ်သော အံ့ဖွယ်ကမ္ဘာသို့ ရောက်ရှိသွားသည်။ အိမ်ပြန်လမ်းကို ရှာဖွေရင်း မိတ်ဆွေအသစ်များနှင့် တွေ့ဆုံကာ သတ္တိ၊ မိတ်ဆွေမှုနှင့် မိမိကိုယ်ကို ယုံကြည်မှုတို့အကြောင်း သင်ယူရသည်။",
-      editorialForewordMy: "ဒေါ်ရသီ၏ ခရီးကို ကလေးများအတွက် စွန့်စားခန်းတစ်ခုအဖြစ်သာမက မိမိလိုချင်သည့်အရာကို ရှာဖွေရင်း မိတ်ဆွေများနှင့်အတူ ကြီးထွားလာသည့် ခရီးတစ်ခုအဖြစ် ဖတ်ရှုနိုင်သည်။ ဦးနှောက်၊ နှလုံးသားနှင့် သတ္တိကို လိုချင်ကြသော ဇာတ်ကောင်များသည် မိမိတို့တွင် ရှိပြီးသား အရည်အချင်းများကို တဖြည်းဖြည်း သိရှိလာကြသည်။ အော့ဇ်ကမ္ဘာ၏ ထူးခြားသော နေရာများနှင့် ဇာတ်ကောင်များကို စိတ်ကူးဖြင့် ခံစားရင်း အိမ်၊ မိတ်ဆွေမှု၊ ကိုယ့်ကိုယ်ကို ယုံကြည်မှုတို့၏ အဓိပ္ပာယ်ကို စဉ်းစားပါ။ ဤစာမျက်နှာသည် THARi အယ်ဒီတာ၏ မိတ်ဆက်ဖြစ်ပြီး မူရင်းစာအုပ်အပြည့်အစုံကို အစားမထိုးပါ။",
+      editorialForewordMy: "ဒေါ်ရသီ၏ ခရီးကို ကလေးများအတွက် စွန့်စားခန်းတစ်ခုအဖြစ်သာမက မိမိလိုချင်သည့်အရာကို ရှာဖွေရင်း မိတ်ဆွေများနှင့်အတူ ကြီးထွားလာသည့် ခရီးတစ်ခုအဖြစ် ဖတ်ရှုနိုင်သည်။ ဦးနှောက်၊ နှလုံးသားနှင့် သတ္တိကို လိုချင်ကြသော ဇာတ်ကောင်များသည် မိမိတို့တွင် ရှိပြီးသား အရည်အချင်းများကို တဖြည်းဖြည်း သိရှိလာကြသည်။ အော့ဇ်ကမ္ဘာ၏ ထူးခြားသော နေရာများနှင့် ဇာတ်ကောင်များကို စိတ်ကူးဖြင့် ခံစားရင်း အိမ်၊ မိတ်ဆွေမှု၊ ကိုယ့်ကိုယ်ကို ယုံကြည်မှုတို့၏ အဓိပ္ပာယ်ကို စဉ်းစားပါ။ ဤစာမျက်နှာသည် NEXORA အယ်ဒီတာ၏ မိတ်ဆက်ဖြစ်ပြီး မူရင်းစာအုပ်အပြည့်အစုံကို အစားမထိုးပါ။",
       editorialForewordEn: "Dorothy’s journey can be read as more than an adventure. It is also a story of growing through friendship while searching for what one believes is missing. The companions who seek a brain, a heart, and courage gradually discover qualities they already possess. Enjoy Baum’s imaginative world while reflecting on home, friendship, and confidence. This is a THARi editorial introduction and does not replace the complete original novel.",
       keyIdeasMy: ["အခက်အခဲကြုံလာသော်လည်း မျှော်လင့်ချက်ကို မလွှတ်သင့်ပါ။","မိတ်ဆွေများနှင့် အပြန်အလှန်ကူညီခြင်းသည် ခရီးရှည်ကို ပိုမိုလွယ်ကူစေသည်။","သတ္တိနှင့် ယုံကြည်မှုသည် မိမိအတွင်း၌လည်း ရှိနိုင်သည်။"],
-      readingNoteMy: "THARi Reader တွင် အခန်း (၁) မှ (၂၄) အထိ မြန်မာဘာသာပြန်နှင့် အင်္ဂလိပ်မူရင်းစာသားအပြည့်အစုံကို အခန်းလိုက် ဖတ်ရှုနိုင်သည်။ စာမျက်နှာများကို စာသားအရှည်အလိုက် အလိုအလျောက် ခွဲပြသထားသည်။",
+      readingNoteMy: "NEXORA Reader တွင် အခန်း (၁) မှ (၂၄) အထိ မြန်မာဘာသာပြန်နှင့် အင်္ဂလိပ်မူရင်းစာသားအပြည့်အစုံကို အခန်းလိုက် ဖတ်ရှုနိုင်သည်။ စာမျက်နှာများကို စာသားအရှည်အလိုက် အလိုအလျောက် ခွဲပြသထားသည်။",
       source: "Project Gutenberg",
       language: "Burmese and English",
       sourceUrl: "https://www.gutenberg.org/ebooks/55",
       access: "public_domain_text",
-      rightsNote: "L. Frank Baum သည် 1919 ခုနှစ်တွင် ကွယ်လွန်ခဲ့သည်။ မြန်မာနိုင်ငံ Copyright Law 2019 ပုဒ်မ 17 အရ စီးပွားရေးဆိုင်ရာ မူပိုင်ခွင့်သက်တမ်းမှာ စာရေးသူ၏ သက်တမ်းနှင့် ကွယ်လွန်ပြီးနောက် နှစ် 50 ဖြစ်သည်။ မူရင်းစာသားကို မြန်မာနိုင်ငံတွင် အများပိုင်ဖြစ်နေကြောင်း အခြေခံ၍ ထည့်သွင်းထားသည်။ အခြားနိုင်ငံများတွင် အခြေအနေကွဲပြားနိုင်ပြီး THARi ၏ မြန်မာဘာသာပြန်သည် သီးခြားဖန်တီးထားသော စာမူဖြစ်သည်။",
+      publisherType: "public_domain",
+      rightsNote: "L. Frank Baum သည် 1919 ခုနှစ်တွင် ကွယ်လွန်ခဲ့သည်။ မြန်မာနိုင်ငံ Copyright Law 2019 ပုဒ်မ 17 အရ စီးပွားရေးဆိုင်ရာ မူပိုင်ခွင့်သက်တမ်းမှာ စာရေးသူ၏ သက်တမ်းနှင့် ကွယ်လွန်ပြီးနောက် နှစ် 50 ဖြစ်သည်။ မူရင်းစာသားကို မြန်မာနိုင်ငံတွင် အများပိုင်ဖြစ်နေကြောင်း အခြေခံ၍ ထည့်သွင်းထားသည်။ အခြားနိုင်ငံများတွင် အခြေအနေကွဲပြားနိုင်ပြီး NEXORA ၏ မြန်မာဘာသာပြန်သည် သီးခြားဖန်တီးထားသော စာမူဖြစ်သည်။",
     },
   {
       id: "aka-thazin-spring-winter",
@@ -68,10 +70,11 @@ export const openBooks: readonly OpenBook[] = [
       authorForewordEn: "This original autobiographical coming-of-age story follows Aaka, a boy whose strongest interest was gaming and whose childhood dream was to become an excellent game player. His life begins to change after Thazin transfers to his school from a rural area. Across thirteen chapters, the story explores affection, misunderstandings, family and peer pressure, loss, and the gradual work of rebuilding one's life. The book is available in Burmese and English.",
       keyIdeasMy: ["လူတစ်ယောက်၏ စိတ်ဝင်စားမှုနှင့် အိပ်မက်များသည် ဘဝအတွေ့အကြုံများနှင့်အတူ ပြောင်းလဲနိုင်သည်။","ချစ်ခြင်းတစ်ခုတွင် အပြန်အလှန်နားလည်မှုနှင့် ပွင့်လင်းစွာပြောဆိုမှု လိုအပ်သည်။","အဆုံးသတ်တစ်ခုနောက်တွင် ကိုယ့်ဘဝကို ပြန်လည်တည်ဆောက်ရန် အချိန်ယူနိုင်သည်။"],
       readingNoteMy: "အခန်း (၁) မှ (၁၃) အထိ မြန်မာဘာသာတစ်မျိုးတည်းဖြင့် ဖတ်ရှုနိုင်သည်။",
-      source: "THARi BOOKS",
+      source: "NEXORA E-BOOK",
       language: "Burmese",
       sourceUrl: null,
       access: "original_thari",
+      publisherType: "nexora_original",
       rightsNote: "Min Khant ၏ မူရင်းကိုယ်တွေ့အခြေခံစာမူဖြစ်သည်။ စာရေးသူ၏ ခွင့်ပြုချက်မရှိဘဲ ပြန်လည်ကူးယူဖြန့်ဝေခြင်း မပြုရ။",
     },
   {
@@ -87,10 +90,11 @@ export const openBooks: readonly OpenBook[] = [
     synopsisMy: "အတွေးအခေါ်၏ စွမ်းအား၊ ကိုယ့်ကိုယ်ကို နားလည်ခြင်း၊ အချိန်၏ တန်ဖိုး၊ စည်းကမ်း၊ ကျရှုံးမှုမှ သင်ယူခြင်း၊ အပြုသဘောဆောင်သော စိတ်ထား၊ လူမှုဆက်ဆံရေး၊ ငွေကြေးအမြင်၊ ရည်မှန်းချက်နှင့် ကိုယ့်ဘဝကို ကိုယ်တိုင်ပြောင်းလဲခြင်းတို့ကို အခန်း ၁၀ ခန်းဖြင့် စုစည်းတင်ပြထားသည်။",
     keyIdeasMy: ["မှန်ကန်သော အတွေးအခေါ်သည် ဘဝတိုးတက်ရေးအတွက် အခြေခံဖြစ်သည်။","စည်းကမ်းရှိသော အလေ့အကျင့်နှင့် နေ့စဉ်ကြိုးစားမှုက ရည်မှန်းချက်များဆီသို့ ပို့ဆောင်ပေးသည်။","ကျရှုံးမှုမှ သင်ယူပြီး မိမိဘဝကို ကိုယ်တိုင်ပြောင်းလဲနိုင်သည်။"],
     readingNoteMy: "မူရင်းစာအုပ်မှ စာမျက်နှာအချို့ကိုသာ နမူနာအဖြစ် ဖတ်ရှုနိုင်သည်။ စာအုပ်အပြည့်အစုံ ၇၄ မျက်နှာကို ဝယ်ယူပြီးမှ ရရှိမည်။",
-    source: "THARi BOOKS",
+    source: "NEXORA E-BOOK",
     language: "Burmese",
     sourceUrl: null,
     access: "original_thari",
+      publisherType: "nexora_original",
     priceKyat: 5000,
     rightsNote: "Min Khant · THE WISDOM HOUSE ၏ စာအုပ်ဖြစ်သည်။ နမူနာစာသားသာ အခမဲ့ပြသထားပြီး စာအုပ်အပြည့်အစုံကို ဝယ်ယူသူထံသာ ပေးပို့မည်。",
   },
@@ -112,10 +116,11 @@ export const openBooks: readonly OpenBook[] = [
       "အခြားသူတစ်ဦး၏ စိတ်ကို အပြုအမူတစ်ခုတည်းဖြင့် အတိအကျ မခန့်မှန်းသင့်ပါ။"
     ],
     readingNoteMy: "မူရင်းစာအုပ် ၉၀ မျက်နှာမှ မာတိကာအခန်းခေါင်းစဉ် ၁၀ ခုလုံးကို ကြည့်ရှုနိုင်ပြီး အခန်း (၁) မှ စာမျက်နှာအချို့ကိုသာ နမူနာဖတ်ရှုနိုင်သည်။ စာအုပ်အပြည့်အစုံကို ဝယ်ယူပြီးမှ ရရှိမည်။",
-    source: "THARi BOOKS",
+    source: "NEXORA E-BOOK",
     language: "Burmese",
     sourceUrl: null,
     access: "original_thari",
+      publisherType: "nexora_original",
     priceKyat: 5000,
     rightsNote: "Min Khant · THE WISDOM HOUSE။ နမူနာစာသားသာ အခမဲ့ပြသထားပြီး မူရင်းစာအုပ်အပြည့်အစုံကို ဝယ်ယူသူထံသာ ပေးပို့မည်။"
   },
@@ -131,11 +136,12 @@ export const openBooks: readonly OpenBook[] = [
     descriptionEn: "A six-chapter Burmese ebook about love, loss, self-worth and beginning again.",
     synopsisMy: "နိဒါန်းနှင့် အခန်း (၁) မှ (၆) အထိ အချစ်၏အဓိပ္ပာယ်၊ မချစ်တော့သူကို လွှတ်ချခြင်း၊ အထီးကျန်မှုကို ဖြတ်သန်းခြင်း၊ ကိုယ့်ကိုယ်ကို ချစ်တတ်လာခြင်း၊ ဘဝကို ပြန်လည်စတင်ခြင်းနှင့် ပျော်ရွှင်မှုကို ရှာဖွေခြင်းတို့ကို ဖော်ပြထားသည်။",
     keyIdeasMy: ["အချစ်တွင် အပြန်အလှန်လေးစားမှုနှင့် ယုံကြည်မှု လိုအပ်သည်။","ဆုံးရှုံးမှုနောက်တွင် ကိုယ့်ဘဝကို ပြန်လည်တည်ဆောက်နိုင်သည်။","ကိုယ့်ကိုယ်ကို တန်ဖိုးထားခြင်းသည် အရေးကြီးသည်။"],
-    readingNoteMy: "နိဒါန်းနှင့် အခန်း (၁) မှ (၆) အထိ မြန်မာဘာသာဖြင့် THARi Reader တွင် အပြည့်အစုံ ဖတ်ရှုနိုင်သည်။",
-    source: "THARi BOOKS",
+    readingNoteMy: "နိဒါန်းနှင့် အခန်း (၁) မှ (၆) အထိ မြန်မာဘာသာဖြင့် NEXORA Reader တွင် အပြည့်အစုံ ဖတ်ရှုနိုင်သည်။",
+    source: "NEXORA E-BOOK",
     language: "Burmese",
     sourceUrl: null,
     access: "original_thari",
+      publisherType: "nexora_original",
     priceKyat: 5000,
     rightsNote: "Min Khant ၏ မူရင်းစာမူဖြစ်သည်။ စာရေးသူ၏ ခွင့်ပြုချက်မရှိဘဲ ပြန်လည်ကူးယူဖြန့်ဝေခြင်း မပြုရ။",
   },
