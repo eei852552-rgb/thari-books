@@ -1,0 +1,123 @@
+.thari-mascot {
+  --bot-cyan: #75f2f4;
+  position: fixed;
+  z-index: 40;
+  right: clamp(12px, 2.5vw, 30px);
+  bottom: clamp(14px, 3vh, 28px);
+  width: 116px;
+  height: 164px;
+  pointer-events: none;
+  perspective: 700px;
+  isolation: isolate;
+  filter: drop-shadow(0 12px 18px rgba(0,0,0,.28));
+}
+.thari-mascot-glow {
+  position:absolute; width:100px; height:100px; left:8px; top:28px; border-radius:50%;
+  background:radial-gradient(circle,rgba(75,232,244,.22),rgba(75,232,244,.05) 48%,transparent 72%);
+  filter:blur(7px); animation:thariGlow 3.8s ease-in-out infinite;
+}
+.thari-mascot-robot {
+  position:absolute; inset:7px 5px 20px;
+  transform-style:preserve-3d;
+  animation:thariHover 4.2s ease-in-out infinite,thariTurn 8s ease-in-out infinite;
+}
+.thari-mascot-head {
+  position:absolute; width:72px; height:62px; left:17px; top:13px; z-index:4;
+  border-radius:44% 44% 39% 39%;
+  background:linear-gradient(145deg,#ffffff 0%,#d9f4f7 34%,#7ba8b9 72%,#e9ffff 100%);
+  border:1px solid rgba(255,255,255,.9);
+  box-shadow:inset -8px -9px 14px rgba(17,65,87,.28),inset 5px 5px 10px rgba(255,255,255,.95),0 9px 16px rgba(0,0,0,.22);
+  transform:translateZ(12px);
+}
+.thari-mascot-face {
+  position:absolute; inset:11px 7px 10px; border-radius:35%;
+  background:linear-gradient(155deg,#102d42,#071b2c 72%,#123c51);
+  box-shadow:inset 0 2px 7px rgba(0,0,0,.7),0 0 0 2px rgba(125,238,244,.45);
+}
+.thari-mascot-eye {
+  position:absolute; top:17px; width:8px; height:12px; border-radius:50%;
+  background:#8cffff; box-shadow:0 0 5px #8cffff,0 0 12px #3bdce9;
+  animation:thariBlink 5.5s infinite;
+}
+.thari-mascot-eye-left {left:13px}.thari-mascot-eye-right {right:13px}
+.thari-mascot-smile {
+  position:absolute; width:13px; height:6px; left:50%; bottom:8px; transform:translateX(-50%);
+  border-bottom:2px solid #70e8ee; border-radius:0 0 12px 12px; opacity:.9;
+}
+.thari-mascot-ear {
+  position:absolute; z-index:3; top:34px; width:13px; height:23px; border-radius:7px;
+  background:linear-gradient(90deg,#6b9eae,#e7ffff 55%,#9ac5d0);
+  box-shadow:0 3px 8px rgba(0,0,0,.22);
+}
+.thari-mascot-ear-left {left:12px;transform:rotate(-12deg)}
+.thari-mascot-ear-right {right:12px;transform:rotate(12deg)}
+.thari-mascot-antenna {
+  position:absolute; z-index:5; top:0; left:50%; width:3px; height:17px;
+  transform:translateX(-50%); border-radius:3px; background:linear-gradient(#dfffff,#6bcbd8);
+}
+.thari-mascot-antenna i {
+  position:absolute; width:9px; height:9px; left:-3px; top:-5px; border-radius:50%;
+  background:#baffff; box-shadow:0 0 7px #8cffff,0 0 16px #38dce9;
+  animation:thariPulse 1.8s ease-in-out infinite;
+}
+.thari-mascot-neck {
+  position:absolute; z-index:2; left:46px; top:70px; width:15px; height:12px;
+  background:linear-gradient(90deg,#527d8d,#e3ffff,#7099a9); border-radius:4px;
+}
+.thari-mascot-body {
+  position:absolute; left:25px; top:77px; width:56px; height:47px; z-index:3;
+  border-radius:42% 42% 35% 35%;
+  background:linear-gradient(145deg,#f8ffff 0%,#c9e8ed 38%,#648d9d 78%,#eaffff 100%);
+  border:1px solid rgba(255,255,255,.85);
+  box-shadow:inset -7px -7px 12px rgba(12,53,70,.3),inset 4px 4px 9px white,0 8px 13px rgba(0,0,0,.2);
+}
+.thari-mascot-core {
+  position:absolute; width:18px; height:18px; left:18px; top:10px; border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#eaffff,#72f4f5 34%,#168ba7 72%,#0a344d);
+  box-shadow:0 0 8px rgba(90,244,248,.8),inset 0 0 5px white;
+}
+.thari-mascot-core span {position:absolute;inset:5px;border-radius:50%;background:#eaffff;opacity:.9;box-shadow:0 0 7px white}
+.thari-mascot-body-light {position:absolute;left:8px;right:8px;bottom:5px;height:2px;border-radius:2px;background:#7ff8f5;box-shadow:0 0 7px #5ce8ed}
+.thari-mascot-arm {
+  position:absolute; z-index:2; top:83px; width:13px; height:33px; border-radius:10px;
+  background:linear-gradient(90deg,#6e9aaa,#f0ffff 55%,#87aeba);
+  box-shadow:inset -2px -2px 4px rgba(0,0,0,.18),0 3px 5px rgba(0,0,0,.16);
+}
+.thari-mascot-arm-left {left:17px;transform:rotate(18deg);transform-origin:top center;animation:thariArmLeft 3.6s ease-in-out infinite}
+.thari-mascot-arm-right {right:14px;transform:rotate(-22deg);transform-origin:top center;animation:thariArmRight 4s ease-in-out infinite}
+.thari-mascot-foot {
+  position:absolute; z-index:1; top:118px; width:19px; height:11px; border-radius:8px 8px 6px 6px;
+  background:linear-gradient(145deg,#eaffff,#80aebb 75%); box-shadow:0 3px 5px rgba(0,0,0,.18);
+}
+.thari-mascot-foot-left {left:31px}.thari-mascot-foot-right {right:29px}
+.thari-mascot-orbit {
+  position:absolute; z-index:-1; left:10px; top:52px; width:96px; height:42px;
+  border:1px solid rgba(105,242,246,.42); border-radius:50%;
+  transform:rotateX(68deg) rotateZ(-16deg); box-shadow:0 0 8px rgba(105,242,246,.13);
+}
+.thari-mascot-orbit-two {left:19px;top:43px;width:78px;height:60px;border-color:rgba(105,242,246,.2);transform:rotateY(65deg) rotateZ(24deg)}
+.thari-mascot-shadow {
+  position:absolute; left:25px; bottom:24px; width:66px; height:12px; border-radius:50%;
+  background:rgba(0,0,0,.32); filter:blur(6px); animation:thariShadow 4.2s ease-in-out infinite;
+}
+.thari-mascot-label {
+  position:absolute; bottom:0; left:50%; transform:translateX(-50%);
+  white-space:nowrap; color:#c8fbff; font:700 8px/1.2 system-ui,sans-serif;
+  letter-spacing:.16em; text-shadow:0 0 9px rgba(80,231,239,.5);
+}
+.thari-mascot-label span {display:inline-block;width:5px;height:5px;margin:0 4px 1px 0;border-radius:50%;background:#75f2f4;box-shadow:0 0 7px #75f2f4}
+.thari-mascot-label small {display:block;margin-top:4px;text-align:center;color:rgba(179,224,233,.62);font-size:6px;letter-spacing:.2em}
+@keyframes thariHover {0%,100%{transform:translateY(0) rotateX(-3deg)}50%{transform:translateY(-9px) rotateX(3deg)}}
+@keyframes thariTurn {0%,38%,100%{rotate:0deg}48%,58%{rotate:5deg}68%,78%{rotate:-4deg}}
+@keyframes thariBlink {0%,44%,48%,100%{transform:scaleY(1)}46%{transform:scaleY(.12)}}
+@keyframes thariPulse {0%,100%{opacity:.7;transform:scale(.82)}50%{opacity:1;transform:scale(1.18)}}
+@keyframes thariGlow {0%,100%{opacity:.55;transform:scale(.92)}50%{opacity:1;transform:scale(1.12)}}
+@keyframes thariShadow {0%,100%{transform:scaleX(1);opacity:.5}50%{transform:scaleX(.78);opacity:.3}}
+@keyframes thariArmLeft {0%,100%{rotate:0deg}50%{rotate:-9deg}}
+@keyframes thariArmRight {0%,100%{rotate:0deg}50%{rotate:10deg}}
+@media (max-width:640px) {
+  .thari-mascot {right:8px;bottom:12px;transform:scale(.82);transform-origin:bottom right}
+}
+@media (prefers-reduced-motion:reduce) {
+  .thari-mascot *, .thari-mascot::before, .thari-mascot::after {animation:none!important}
+}
