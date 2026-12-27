@@ -250,6 +250,13 @@ function getAssetPath(relativePath: string) {
   return `${import.meta.env.BASE_URL}${relativePath}`;
 }
 
+function getTelegramBusinessContactUrl(language: "my" | "en") {
+  const message = language === "my"
+    ? "မင်္ဂလာပါ။ NEXORA E-BOOK လုပ်ငန်းကိစ္စနှင့် ပတ်သက်၍ ဆက်သွယ်မေးမြန်းလိုပါတယ်။"
+    : "Hello, I would like to discuss a business inquiry with NEXORA E-BOOK.";
+  return "https://t.me/Minkhant2026?text=" + encodeURIComponent(message);
+}
+
 function getAuthorPartnershipUrl() {
   const message = "မင်္ဂလာပါ။ NEXORA E-BOOK နဲ့ စာအုပ်ထုတ်ဝေ/ဖြန့်ချိရေး မိတ်ဖက်အဖြစ် ဆွေးနွေးချင်ပါတယ်။ စာအုပ်အမည်၊ စာရေးသူအမည်နဲ့ မူပိုင်ခွင့်အခြေအနေကို မျှဝေပေးပါမယ်။";
   return "https://t.me/Minkhant2026?text=" + encodeURIComponent(message);
@@ -521,6 +528,7 @@ export default function Home() {
               <a href={detailBook ? `${import.meta.env.BASE_URL}#featured` : "#featured"}>{ui.navBooks}</a>
               <a href={detailBook ? `${import.meta.env.BASE_URL}#about` : "#about"}>{ui.navAbout}</a>
               <a href={detailBook ? `${import.meta.env.BASE_URL}#authors` : "#authors"}>{ui.navAuthors}</a>
+              <a href={getTelegramBusinessContactUrl(siteLanguage)} target="_blank" rel="noopener noreferrer">{siteLanguage === "my" ? "လုပ်ငန်းဆက်သွယ်ရန်" : "Business contact"} <ArrowUpRight size={14} /></a>
             </nav>
             <div className="header-actions">
               <label className="search-box">
@@ -540,6 +548,7 @@ export default function Home() {
             <a href={detailBook ? `${import.meta.env.BASE_URL}#featured` : "#featured"} onClick={closeMobileMenu}>{ui.navBooks}<ChevronRight size={15} /></a>
             <a href={detailBook ? `${import.meta.env.BASE_URL}#about` : "#about"} onClick={closeMobileMenu}>{ui.navAbout}<ChevronRight size={15} /></a>
             <a href={detailBook ? `${import.meta.env.BASE_URL}#authors` : "#authors"} onClick={closeMobileMenu}>{ui.navAuthors}<ChevronRight size={15} /></a>
+            <a href={getTelegramBusinessContactUrl(siteLanguage)} target="_blank" rel="noopener noreferrer" onClick={closeMobileMenu}>{siteLanguage === "my" ? "လုပ်ငန်းကိစ္စအတွက် Telegram ဆက်သွယ်ရန်" : "Contact on Telegram"} <ArrowUpRight size={15} /></a>
           </nav>
         </header>
         </>
