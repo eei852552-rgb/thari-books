@@ -5,6 +5,7 @@ import { Route, Router as WouterRouter, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import Home from "./pages/Home";
+import LibraryMascot from "./components/LibraryMascot";
 
 function Router() {
   // GitHub Pages serves this app from /thari-books/, not the domain root.
@@ -31,13 +32,11 @@ function Router() {
 function App() {
   return (
     <ErrorBoundary>
-      <ThemeProvider
-        defaultTheme="light"
-        // switchable
-      >
+      <ThemeProvider defaultTheme="light">
         <TooltipProvider>
           <Toaster />
           <Router />
+          <LibraryMascot />
         </TooltipProvider>
       </ThemeProvider>
     </ErrorBoundary>
