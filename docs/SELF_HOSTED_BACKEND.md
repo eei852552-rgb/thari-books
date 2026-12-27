@@ -18,7 +18,7 @@ Provision a private MySQL 8-compatible database on the server you control. Do no
 Apply the migration using a database console or a private administrative connection:
 
 ```sql
-SOURCE drizzle/manual/0001_create_orders.sql;
+mysql -h YOUR_DB_HOST -u YOUR_DB_USER -p YOUR_DATABASE < drizzle/manual/0001_create_orders.sql
 ```
 
 Keep database credentials out of GitHub source files and public client code.
