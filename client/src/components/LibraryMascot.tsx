@@ -31,7 +31,7 @@ export default function LibraryMascot() {
         <div className="thari-mascot-foot thari-mascot-foot-right" />
       </div>
       <div className="thari-mascot-shadow" />
-      <div className="thari-mascot-label"><span /> THARi BOT <small>DISPLAY MODE</small></div>
+      <div className="thari-mascot-label"><span /> NEXORA BOT <small>DISPLAY MODE</small></div>
     </div>
   );
 }
