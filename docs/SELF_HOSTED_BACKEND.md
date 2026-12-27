@@ -1,50 +1,68 @@
 # NEXORA E-BOOK — Self-hosted backend
 
-This project uses its own Express + tRPC backend and a MySQL database. It does not depend on Supabase.
+This project uses its own Express + tRPC backend and MySQL database. It does not depend on Supabase.
 
-## Included in the repository
+## Included
 
 - Public tRPC mutation `orders.create` creates a pending WavePay order.
 - Admin-only procedures list orders and update payment/delivery status.
-- The `/admin` page is included in the website.
-- Docker Compose runs the Node.js app and MySQL with a persistent named volume.
-- Database initialization creates the existing users table and new orders table.
+- A NEXORA admin login at `/admin`, using a password hash and signed HttpOnly session cookie.
+- Docker Compose runs Node.js, MySQL, and Caddy HTTPS reverse proxy.
+- MySQL data is persisted in the `mysql_data` Docker volume.
 
-## Important: deployment is not live yet
+## Not live yet
 
-The GitHub Pages site is static and cannot execute the API. These Docker files prepare the app for a self-managed Linux VM. The API is not public until a server is provisioned, private environment variables are configured, and the containers are started.
+The GitHub Pages site is static and cannot execute the API. The files in this repository prepare the app for a self-managed Linux VM. The API becomes public only after a VM is provisioned, DNS and secrets are configured, and the Compose stack is started.
 
-## Server requirements
+## Requirements
 
 - Ubuntu 22.04/24.04 or another supported Linux distribution.
 - Docker Engine and Docker Compose plugin.
-- Public IP address.
-- A domain name and HTTPS before sending login credentials or using the admin area publicly.
+- Public IP address and a domain name.
+- DNS A record for the domain pointing to the VM public IP.
+- Inbound TCP ports 80 and 443 allowed in both cloud firewall/security list and the VM firewall.
 
-## Deploy with Docker Compose
+## First-time deployment
 
-1. Install Docker Engine and the Compose plugin on the VM.
-2. Clone this repository on the server.
+1. Install Docker Engine and the Compose plugin.
+2. Clone this repository on the VM.
 3. Copy `.env.server.example` to `.env`.
-4. Replace both MySQL passwords with long, unique random values. Keep the real `.env` private and never commit it.
-5. Start the stack:
+4. Generate long random database and session secrets. For database passwords, use hexadecimal characters so the MySQL URL does not need URL-encoding:
+
+```bash
+openssl rand -hex 24
+openssl rand -hex 32
+```
+
+5. Set `MYSQL_ROOT_PASSWORD`, `MYSQL_PASSWORD`, `DOMAIN`, `ADMIN_USERNAME`, and `ADMIN_SESSION_SECRET` in the private `.env` file. Do not commit this file.
+6. Generate an admin password hash locally on the VM:
+
+```bash
+node scripts/hash-admin-password.mjs
+```
+
+Copy the printed hash into `ADMIN_PASSWORD_HASH` in `.env`. Keep the original password private. The hash contains dollar signs, so keep its value single-quoted in `.env`.
+7. Make sure the domain DNS A record points to the VM and ports 80/443 are open.
+8. Start the app:
 
 ```bash
 docker compose up -d --build
 ```
 
-6. Check service health:
+Caddy obtains and renews HTTPS certificates automatically for the configured domain. The Node app listens only on localhost port 3000; public web traffic enters through Caddy on ports 80/443.
+
+## Check status
 
 ```bash
 docker compose ps
-curl http://127.0.0.1:3000/api/health
+curl https://YOUR_DOMAIN/api/health
 ```
 
-The first boot initializes MySQL from SQL files mounted under `/docker-entrypoint-initdb.d`. MySQL only runs these initialization scripts when its data directory is empty.
+The first MySQL startup initializes the users and orders tables from the SQL files mounted under `/docker-entrypoint-initdb.d`. These scripts run only when the MySQL data directory is empty.
 
 ## Database persistence and backups
 
-MySQL data is stored in the Docker named volume `mysql_data`, so container recreation does not delete the database. Back up the database regularly:
+MySQL data is stored in the Docker named volume `mysql_data`. Back up the database regularly:
 
 ```bash
 docker compose exec -T db sh -c 'exec mysqldump -uroot -p"$MYSQL_ROOT_PASSWORD" "$MYSQL_DATABASE"' > nexora-backup.sql
@@ -52,21 +70,29 @@ docker compose exec -T db sh -c 'exec mysqldump -uroot -p"$MYSQL_ROOT_PASSWORD" 
 
 Keep backups outside the VM as well. Never delete the `mysql_data` volume while troubleshooting.
 
-## Existing environment variables
+## Environment settings
 
-The Compose file reads database credentials from `.env`. Existing platform OAuth integration values can be configured in the same private file. Admin order procedures still require a valid authenticated admin account; a separate NEXORA-owned admin login has not yet been implemented.
+The Compose file passes database credentials and NEXORA admin settings to the app. Existing platform OAuth values are optional for the independent NEXORA admin login. Admin settings:
+
+- `ADMIN_USERNAME`: private admin username.
+- `ADMIN_PASSWORD_HASH`: scrypt hash generated by the script above.
+- `ADMIN_SESSION_SECRET`: random secret of at least 32 characters.
+- `DOMAIN`: public DNS name used by Caddy.
+
+The admin login uses an HttpOnly, Secure-in-production, SameSite=Lax cookie with an eight-hour expiry. Failed login attempts are rate-limited per client IP in application memory.
 
 ## Remaining application work
 
-- Connect the public book purchase buttons to `orders.create` and collect buyer details.
-- Implement an independent NEXORA admin login with secure session cookies and rate limiting.
-- Ensure admin order procedures use that independent admin identity.
+- Connect public book purchase buttons to `orders.create` and collect buyer details.
+- Add a customer order confirmation/reference flow.
 - Implement protected PDF delivery; never publish paid PDF URLs in static website assets.
-- Add HTTPS and a domain in front of the app before using it for real customers.
+- Add database backup automation and monitoring.
+- Move the public website from GitHub Pages to the same Node server after production verification, so checkout and API calls use one origin.
 
 ## Payment and security rules
 
-- New orders always start as `pending_payment`. A buyer-submitted transaction ID does not prove payment.
+- Orders always start as `pending_payment`. A buyer-submitted transaction ID does not prove payment.
 - Manually verify WavePay receipts before setting an order to `paid` or `fulfilled`.
 - Never store payment PINs, passwords, or full payment account credentials in order records.
-- The MySQL port is not published to the public internet; only the app connects through the private Docker network.
+- The MySQL port is not published publicly; only the app connects through the private Docker network.
+- Do not use the admin login over plain HTTP.
