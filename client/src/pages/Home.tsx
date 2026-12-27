@@ -360,7 +360,7 @@ export default function Home() {
       sectionPages: splitReaderPages(section.content, readerLanguage === "my" ? 650 : 1300).length,
     })));
   }, [selectedBook, readerLanguage]);
-  const normalizedQuery = query.normalize("NFC").trim().toLocaleLowerCase();
+  const normalizedQuery = query.normalize("NFC").replace(/[\u200B-\u200D\uFEFF]/g, "").trim().toLocaleLowerCase();
   const categories = openBookCategories.filter((category) => openBooks.some((book) => book.categoryId === category.id));
   const visibleBooks = useMemo(() => openBooks.filter((book) => {
     const matchesCategory = !selectedCategory || book.categoryId === selectedCategory;
@@ -375,7 +375,7 @@ export default function Home() {
       book.descriptionEn,
       book.synopsisMy,
       ...book.keyIdeasMy,
-    ].filter(Boolean).join(" ").normalize("NFC").toLocaleLowerCase();
+    ].filter(Boolean).join(" ").normalize("NFC").replace(/[\u200B-\u200D\uFEFF]/g, "").toLocaleLowerCase();
     return matchesCategory && searchable.includes(normalizedQuery);
   }), [normalizedQuery, selectedCategory]);
   const lastReadBook = resumeProgress ? openBooks.find((book) => book.id === resumeProgress.bookId) ?? null : null;
@@ -515,7 +515,7 @@ export default function Home() {
             <div className="header-actions">
               <label className="search-box">
                 <Search size={18} aria-hidden="true" />
-                <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder={ui.searchPlaceholder} aria-label={ui.searchLabel} />
+                <input type="search" value={query} onChange={(event) => { const nextQuery = event.target.value; setQuery(nextQuery); if (nextQuery.trim()) setSelectedCategory(null); }} placeholder={ui.searchPlaceholder} aria-label={ui.searchLabel} />
               </label>
               <button className="language-toggle" type="button" onClick={() => setSiteLanguage((language) => language === "my" ? "en" : "my")} aria-label="မြန်မာနှင့် English ဘာသာစကား ပြောင်းရန်">
                 <Languages size={15} aria-hidden="true" /><span>{siteLanguage === "my" ? "EN" : "မြန်မာ"}</span>
