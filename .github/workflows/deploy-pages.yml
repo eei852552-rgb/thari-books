@@ -106,14 +106,14 @@ jobs:
           grep -q "/thari-books/" dist/public/index.html
 
       - name: Upload Pages artifact
-        if: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.publish) }}
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.publish }}
         uses: actions/upload-pages-artifact@v3
         with:
           path: dist/public
 
   deploy:
     name: Publish website
-    if: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.publish) }}
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.publish }}
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
