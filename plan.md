@@ -1,57 +1,70 @@
-# THARi BOOKS — ဆက်လက်တည်ဆောက်မည့် Implementation Plan
+# THARI BOOKS — Telegram Marketplace Implementation Plan
 
-## ရည်ရွယ်ချက်နှင့် ကန့်သတ်ချက်
+## Current direction
 
-လက်ရှိ THARi BOOKS static React/Vite frontend နှင့် ရှိပြီးသား `openBooks` catalogue၊ bilingual reader၊ chapter data များကို မဖျက်ဘဲ စာအုပ်ရှာဖွေ/ဖတ်ရှုနိုင်မှုကို ထုတ်လုပ်အသုံးပြုနိုင်အောင် တိုးချဲ့မည်။ Backend၊ database၊ login၊ payment၊ paid service နှင့် upload API မထည့်ပါ။ စာအုပ်မူရင်းစာသားများကို ထပ်မံကူးယူ host မလုပ်ဘဲ ရှိပြီးသား မူရင်း/အကျဉ်းချုပ်/ဘာသာပြန် data နှင့် ခွင့်ပြုထားသော သီးခြား asset များကိုသာ အသုံးပြုမည်။ KG မှ Grade 12 အထိ school textbook inventory အသစ် မထည့်ပါ။
+THARI BOOKS is operated through Telegram only. The existing \`@THARIBOOKS_StoreBot\` is the sole primary customer-facing bot. The former static React/Vite e-book catalogue remains in the repository as legacy code and is not part of the current customer journey.
 
-## Implementation approach
+## Safety and operating rules
 
-- `client/src/data/openBooks.ts` ကို စာအုပ် catalogue ၏ source of truth အဖြစ် ဆက်လက်အသုံးပြုပြီး cover image, book-level language labels, chapter metadata များ ထည့်မည်။
-- Translation chapter records များတွင် optional `illustration` metadata (`src`, `altMy`, `altEn`, `captionMy`, `captionEn`) ထည့်မည်။ Illustration သည် စာမျက်နှာ screenshot မဟုတ်ဘဲ အခန်းအကြောင်းအရာကို ကိုယ်စားပြုသည့် သီးခြား original SVG asset ဖြစ်မည်။
-- Home UI ကို search query၊ category filter၊ book detail/reader modal၊ chapter navigation နှင့် reading resume state တို့ဖြင့် တစ်နေရာတည်းတွင် ထိန်းချုပ်မည်။
-- Reader progress ကို `localStorage` တွင် `{bookId, chapterIndex, page, language, updatedAt}` အဖြစ် သိမ်းသည်။ Login/database မလိုဘဲ device/browser တစ်ခုအတွင်း အခမဲ့အလုပ်လုပ်ပြီး storage မရပါက reader သည် ပုံမှန်ဖတ်ရှုနိုင်သည်။
-- မြန်မာ/English UI switch သည် UI labels, headings, helper text နှင့် reader language ကို ပြောင်းပေးမည်။ Catalog record မရှိသေးသော English metadata အတွက် ရှိပြီးသား English fields ကို အသုံးပြုမည်။
-- `client/public/manus-routes.json` တွင် လက်ရှိ `/` နှင့် `/404` ကို ထိန်းသိမ်းမည်။ SPA route အသစ် မထည့်ပါ။
+- Keep Marketplace sales closed (\`sales_enabled=false\`) until the owner explicitly approves launch.
+- Do not create additional customer-facing bots or rotate existing bot tokens.
+- Seller registrations and products remain private/pending until Admin approval.
+- Buyer payments go directly to sellers. THARI BOOKS does not collect or hold buyer payments.
+- Seller subscriptions use WavePay only; Admin verifies actual receipt manually before activating paid plans.
+- Marketplace commission is 0%.
+- Never generate E-book content with AI or publish AI-generated books.
+- Keep private storage, RLS default-deny and service-role-only backend operations.
+- Do not make destructive production changes or launch sales without explicit owner approval.
 
-## Project structure
+## Seller package policy
 
-- `client/src/pages/Home.tsx` — homepage composition, filters, modal reader, mobile menu, language switch, resume progress.
-- `client/src/data/openBooks.ts` — curated book metadata, source links, cover paths.
-- `client/src/data/translations/*.ts` — bilingual chapter content and per-chapter illustration metadata.
-- `client/public/images/covers/` — THARi-created SVG book cover artwork.
-- `client/public/images/illustrations/` — per-chapter original SVG illustrations, never page scans.
-- `client/src/index.css` — responsive/mobile-first presentation, cover art image treatment, reader illustration and controls.
-- `TODO.md` — acceptance outcomes and delivery status.
+| Package | Monthly fee | Product limit | Monthly promotion quota |
+|---|---:|---:|---:|
+| FREE | 0 MMK | 3 | 0 |
+| VIP | 10,000 MMK | 10 | 0 |
+| PREMIUM | 20,000 MMK | 50 | 4 |
+| BUSINESS | 35,000 MMK | 200 | 12 |
 
-## Design
+A 7-day free trial begins after Admin approval. BUSINESS includes up to three order-manager staff accounts, brand profile fields, advanced reporting and priority for featured requests. PREMIUM and BUSINESS may request featured placement, subject to Admin approval.
 
-ရွေးချယ်စရာ style သုံးမျိုး:
+## Phase 1 — Build
 
-1. **Quiet Editorial Library** — စာကြည့်တိုက်အယ်ဒီတိုရီယယ်ပုံစံ၊ နေဗီ/ရွှေရောင်နှင့် စာဖတ်ရလွယ်သော whitespace (probability 0.07)
-2. **Warm Cultural Modern** — နွေးထွေးသော မြန်မာယဉ်ကျေးမှု texture နှင့် အရောင်စုံ card layout (probability 0.06)
-3. **Dark Knowledge Studio** — အနက်ရောင် canvas၊ neon accent နှင့် အပြန်အလှန်အာရုံစူးစိုက်သော dashboard ပုံစံ (probability 0.04)
+Implementation scope:
+1. Telegram-only customer workflow through the existing Store Bot.
+2. Seller registration, rights confirmation, Admin approval, subscription plans, plan limits and WavePay manual verification.
+3. Product listing, product images and private file uploads for supported digital formats.
+4. Admin product review and approved-product autopost.
+5. Marketplace browsing and featured placement requests with Admin review.
+6. Buyer-to-seller order workflow and event history.
+7. Seller order management, customer records, package-gated reports and AI assistance.
+8. BUSINESS staff management, branded store profile and advanced reports.
+9. Support/complaint/suggestion workflow, Admin replies, incident tracking and health notifications.
+10. Emergency controls and encrypted backup/restore workflow code.
+11. Bot registry alignment: Store Bot enabled; dormant internal bot webhooks fail closed when their registry flag is disabled.
 
-ရွေးချယ်ထားသည့် **Quiet Editorial Library** ကို ဆက်လက်အသုံးပြုမည်။
+**Build implementation status:** feature code is deployed and source is tracked in this repository. Phase 1 does not include a claim that end-to-end tests or a restore drill have passed.
 
-- **Design movement:** contemporary editorial web design + အေးချမ်းသည့် စာကြည့်တိုက်အရသာ။
-- **Core principles:** စာဖတ်ရလွယ်မှု၊ အချက်အလက်ရိုးသားမှု၊ အဆင့်ဆင့်ရှာဖွေနိုင်မှု၊ မိုဘိုင်းတွင် လက်တစ်ဖက်ဖြင့်အသုံးပြုနိုင်မှု။
-- **Color philosophy:** navy သည် ယုံကြည်ရသော knowledge anchor၊ gold သည် discovery/read action ကိုညွှန်ပြသော accent၊ paper background သည် အချိန်ကြာဖတ်ရှုရာတွင် မျက်စိသက်သာစေရန်။
-- **Layout paradigm:** editorial rail, offset cover cards, grouped category strip နှင့် reader modal ထဲတွင် ခွဲထုတ်ထားသော illustration panel။
-- **Signature elements:** book-shaped brand mark, thin gold rules, numbered category/card labels, cover art တစ်အုပ်ချင်းစီ၏ ကိုယ်ပိုင် palette။
-- **Interaction philosophy:** filter နှိပ်ရာတွင် ရလဒ်ကို ချက်ချင်းကျဉ်းမြောင်းစေပြီး reader မှာ နောက်ဆုံးနေရာကို ပြန်ဖွင့်ပေးမည်။ External original link သည် အမြဲရှင်းလင်းစွာ သီးခြားပြမည်။
-- **Animation:** hover lift သေးသေး၊ focus ring ရှင်းလင်း၊ prefers-reduced-motion ကို လေးစား; reader content ကို မတုန်ခါစေရန် တည်ငြိမ်သော transition သာ။
-- **Typography:** Noto Sans Myanmar သည် မြန်မာ headline/body၊ Inter သည် English metadata၊ Georgia သည် English original reading text။
-- **Brand essence:** မြန်မာစာဖတ်သူများအတွက် ယုံကြည်ရသော အခမဲ့စာဖတ်လမ်းညွှန် — ရိုးသား၊ အေးချမ်း၊ ရှာဖွေရလွယ်။
-- **Brand voice:** CTA များသည် တိုတောင်းပြီး ဖိတ်ခေါ်သည့်အသံဖြင့် — “နောက်ဆုံးဖတ်ခဲ့သည့်နေရာမှ ဆက်ဖတ်မယ်”, “အမျိုးအစားရွေးပြီး ရှာဖွေပါ”။
-- **Wordmark & logo:** ရှိပြီးသား open-book mark နှင့် THARi BOOKS wordmark ကို မပြောင်းဘဲ အသုံးပြုမည်။
-- **Signature brand color:** `#142947` navy; accent `#ddc276` gold။
+## Phase 2 — Test and fix
 
-## Data and rights decisions
+Begin only after the Phase 1 build is complete. Required checks:
+- Review CI, function deployment status, migrations, RLS, grants and bot registry consistency.
+- Exercise seller onboarding and Admin approval using safe test records.
+- Exercise each supported product file type, private storage and seller-only file retrieval.
+- Verify product approval, Marketplace listing and channel autopost.
+- Exercise order state transitions and confirm staff cannot verify payment or approve products.
+- Exercise plan expiry, staff access removal, featured requests and Admin decisions.
+- Exercise support, incident, emergency-on/off and system-health notifications.
+- Configure the four GitHub Actions backup secrets directly in GitHub, run an encrypted backup, verify artifact/checksum, and conduct a restore drill into a new empty Supabase project.
+- Record every result and fix failures before Phase 3.
 
-- `coverImage` နှင့် `illustration` တို့သည် THARi project ထဲတွင် ရေးဆွဲထားသည့် SVG များ ဖြစ်ပြီး စာမျက်နှာပုံ၊ scan သို့မဟုတ် မူပိုင်ခွင့်ရှိသော full-book asset မဟုတ်ပါ။
-- External book links များသည် Project Gutenberg သို့သာ ချိတ်ဆက်ပြီး စာအုပ်ဖိုင်ကို THARi တွင် re-host မလုပ်ပါ။
-- Chapter II ကို ရှိပြီးသား `readingType: "summary"` အဖြစ် ဆက်လက် label လုပ်မည်။ Reader တွင် အပြည့်အစုံဘာသာပြန်ဟု မဖော်ပြပါ။
+## Phase 3 — Operate and launch
 
-## November 2026 visual refinement
+Not started. Only after Phase 2 passes and the owner explicitly approves:
+- Review public product catalogue and seller readiness.
+- Confirm seller subscription collection and manual verification process.
+- Explicitly approve changing \`sales_enabled\` from false.
+- Begin operating and monitor incidents, support, backups and seller activity.
 
-The approved reference direction is a classic luxury library: dark walnut and oxblood hero sections, parchment/antique-paper category surfaces, antique-gold borders, and richer three-dimensional book presentation. Implementation remains visual-only. Existing React content, search, category filtering, language switching, external source links, reader routes, progress storage, and chapter/page behavior remain unchanged. The hero frame uses a new clean library-room visual inspired by the supplied screenshot, while the generated cover art replaces the first three visible cover assets.
+## Legacy code
+
+The old static React/Vite reader remains archived in the repository for reference. Do not resume website-focused work unless the owner explicitly changes the Telegram-only decision.
