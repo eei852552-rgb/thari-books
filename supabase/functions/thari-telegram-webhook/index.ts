@@ -75,11 +75,11 @@ async function getPublishedBooks(): Promise<Book[]> {
 }
 
 
-async function sendTelegramDocument(botToken: string, chatId: number | string, bytes: ArrayBuffer, fileName: string, caption: string) {
+async function sendTelegramDocument(botToken: string, chatId: number | string, bytes: ArrayBuffer, fileName: string, caption: string, mimeType = "application/pdf") {
   const form = new FormData();
   form.append("chat_id", String(chatId));
   form.append("caption", caption.slice(0, 900));
-  form.append("document", new Blob([bytes], { type: "application/pdf" }), fileName);
+  form.append("document", new Blob([bytes], { type: mimeType }), fileName);
   const response = await fetch(TELEGRAM_API + "/bot" + botToken + "/sendDocument", { method: "POST", body: form });
   const result = await response.json().catch(() => ({}));
   if (!response.ok || result?.ok !== true) {
@@ -1231,7 +1231,26 @@ async function createMarketplaceProduct(botToken: string, userId: number, doc: a
   if (!plan) throw new Error("PLAN_UNAVAILABLE");
   const currentProductCount = await getSellerProductCount(seller.id);
   if (currentProductCount >= Number(plan.max_products)) throw new Error("PRODUCT_LIMIT");
-  if (doc?.mime_type !== "application/pdf" || !String(doc?.file_name || "").toLowerCase().endsWith(".pdf")) throw new Error("PDF_ONLY");
+  const safeName = String(doc?.file_name || "product.bin").replace(/[^\p{L}\p{N}._-]+/gu, "_").slice(-100) || "product.bin";
+  const extension = safeName.toLowerCase().match(/\.[a-z0-9]{1,8}$/)?.[0] ?? "";
+  const allowedTypes: Record<string, { mimeType: string; accepted: string[] }> = {
+    ".pdf": { mimeType: "application/pdf", accepted: ["application/pdf", "application/octet-stream"] },
+    ".epub": { mimeType: "application/epub+zip", accepted: ["application/epub+zip", "application/zip", "application/octet-stream"] },
+    ".docx": { mimeType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document", accepted: ["application/vnd.openxmlformats-officedocument.wordprocessingml.document", "application/zip", "application/octet-stream"] },
+    ".xlsx": { mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", accepted: ["application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "application/zip", "application/octet-stream"] },
+    ".pptx": { mimeType: "application/vnd.openxmlformats-officedocument.presentationml.presentation", accepted: ["application/vnd.openxmlformats-officedocument.presentationml.presentation", "application/zip", "application/octet-stream"] },
+    ".zip": { mimeType: "application/zip", accepted: ["application/zip", "application/x-zip-compressed", "application/octet-stream"] },
+    ".rar": { mimeType: "application/vnd.rar", accepted: ["application/vnd.rar", "application/x-rar-compressed", "application/octet-stream"] },
+    ".mp3": { mimeType: "audio/mpeg", accepted: ["audio/mpeg", "audio/mp3", "application/octet-stream"] },
+    ".m4a": { mimeType: "audio/mp4", accepted: ["audio/mp4", "audio/x-m4a", "application/octet-stream"] },
+    ".wav": { mimeType: "audio/wav", accepted: ["audio/wav", "audio/x-wav", "application/octet-stream"] },
+    ".mp4": { mimeType: "video/mp4", accepted: ["video/mp4", "application/octet-stream"] },
+    ".txt": { mimeType: "text/plain", accepted: ["text/plain", "application/octet-stream"] }
+  };
+  const fileType = allowedTypes[extension];
+  const incomingMime = String(doc?.mime_type || "application/octet-stream").toLowerCase();
+  if (!fileType || !fileType.accepted.includes(incomingMime)) throw new Error("FILE_TYPE");
+  const fileMimeType = fileType.mimeType;
   if (!Number.isSafeInteger(Number(doc?.file_size)) || Number(doc.file_size) <= 0 || Number(doc.file_size) > 20 * 1024 * 1024) throw new Error("FILE_SIZE");
   const price = Number(match[2]);
   if (!Number.isSafeInteger(price) || price <= 0) throw new Error("PRICE");
@@ -1247,12 +1266,11 @@ async function createMarketplaceProduct(botToken: string, userId: number, doc: a
   const bytes = await fileResponse.arrayBuffer();
   if (!bytes.byteLength || bytes.byteLength > 20 * 1024 * 1024) throw new Error("FILE_SIZE");
   const { url, key } = getSupabaseSecret();
-  const safeName = String(doc.file_name || "product.pdf").replace(/[^\p{L}\p{N}._-]+/gu, "_").slice(-100) || "product.pdf";
   const storagePath = "marketplace/" + seller.id + "/" + crypto.randomUUID() + "_" + safeName;
   const storageUrl = new URL("/storage/v1/object/thari-books-private/" + storagePath.split("/").map(encodeURIComponent).join("/"), url);
   const storageResponse = await fetch(storageUrl, {
     method: "POST",
-    headers: { apikey: key, authorization: "Bearer " + key, "content-type": "application/pdf", "x-upsert": "false" },
+    headers: { apikey: key, authorization: "Bearer " + key, "content-type": fileMimeType, "x-upsert": "false" },
     body: bytes,
   });
   if (!storageResponse.ok) throw new Error("STORAGE_UPLOAD");
@@ -1284,7 +1302,7 @@ async function createMarketplaceProduct(botToken: string, userId: number, doc: a
         asset_kind: "file",
         storage_path: storagePath,
         file_name: safeName,
-        mime_type: "application/pdf",
+        mime_type: fileMimeType,
         file_size_bytes: bytes.byteLength,
       }),
     });
@@ -1903,6 +1921,59 @@ async function getPendingPayments() {
     return new Response("OK", { status: 200 });
   }
 
+  if (command === "/product_file") {
+    const productId = incomingText.replace(/^\/product_file(?:@\w+)?\s*/i, "").trim();
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(productId)) {
+      await sendTelegramMessage(botToken, chatId, "ပုံစံ: /product_file PRODUCT_UUID");
+      return new Response("OK", { status: 200 });
+    }
+    try {
+      const seller = await getMarketplaceSeller(telegramUserId);
+      if (!seller || seller.status !== "approved" || seller.rights_confirmed !== true) {
+        await sendTelegramMessage(botToken, chatId, "⛔ မိမိအတည်ပြုထားသော ဆိုင်ပိုင်ရှင်အကောင့်ဖြင့်သာ ဖိုင်ပြန်ရယူနိုင်ပါတယ်။");
+        return new Response("OK", { status: 200 });
+      }
+      const { url, key } = getSupabaseSecret();
+      const productUrl = new URL("/rest/v1/marketplace_products", url);
+      productUrl.searchParams.set("select", "id,title,seller_id");
+      productUrl.searchParams.set("id", "eq." + productId);
+      productUrl.searchParams.set("seller_id", "eq." + seller.id);
+      productUrl.searchParams.set("limit", "1");
+      const productResponse = await fetch(productUrl, { headers: { apikey: key, authorization: "Bearer " + key, accept: "application/json" } });
+      if (!productResponse.ok) throw new Error("PRODUCT_LOOKUP_FAILED");
+      const productRows = await productResponse.json();
+      const product = Array.isArray(productRows) ? productRows[0] : null;
+      if (!product) {
+        await sendTelegramMessage(botToken, chatId, "မိမိပိုင် Product မတွေ့ပါ။");
+        return new Response("OK", { status: 200 });
+      }
+      const assetUrl = new URL("/rest/v1/marketplace_product_assets", url);
+      assetUrl.searchParams.set("select", "storage_path,file_name,mime_type,file_size_bytes");
+      assetUrl.searchParams.set("product_id", "eq." + product.id);
+      assetUrl.searchParams.set("asset_kind", "eq.file");
+      assetUrl.searchParams.set("limit", "1");
+      const assetResponse = await fetch(assetUrl, { headers: { apikey: key, authorization: "Bearer " + key, accept: "application/json" } });
+      if (!assetResponse.ok) throw new Error("PRODUCT_FILE_LOOKUP_FAILED");
+      const assetRows = await assetResponse.json();
+      const asset = Array.isArray(assetRows) ? assetRows[0] : null;
+      if (!asset || typeof asset.storage_path !== "string" || !asset.storage_path.startsWith("marketplace/" + seller.id + "/")) {
+        await sendTelegramMessage(botToken, chatId, "ဒီ Product အတွက် မူရင်းဖိုင် မတွေ့ပါ။");
+        return new Response("OK", { status: 200 });
+      }
+      if (Number(asset.file_size_bytes || 0) <= 0 || Number(asset.file_size_bytes) > 20 * 1024 * 1024) throw new Error("PRODUCT_FILE_SIZE_INVALID");
+      const storageUrl = new URL("/storage/v1/object/thari-books-private/" + asset.storage_path.split("/").map(encodeURIComponent).join("/"), url);
+      const fileResponse = await fetch(storageUrl, { headers: { apikey: key, authorization: "Bearer " + key } });
+      if (!fileResponse.ok) throw new Error("PRODUCT_FILE_DOWNLOAD_FAILED");
+      const bytes = await fileResponse.arrayBuffer();
+      if (!bytes.byteLength || bytes.byteLength > 20 * 1024 * 1024) throw new Error("PRODUCT_FILE_SIZE_INVALID");
+      await sendTelegramDocument(botToken, chatId, bytes, String(asset.file_name || "product-file"), "📦 " + product.title + " — မူရင်း Product ဖိုင်", String(asset.mime_type || "application/octet-stream"));
+    } catch (error) {
+      console.error("THARI_PRODUCT_FILE_RETRIEVAL_FAILED", error instanceof Error ? error.name : "unknown");
+      await sendTelegramMessage(botToken, chatId, "Product ဖိုင်ကို ပြန်ပို့မရပါ။ Product ID နှင့် ဖိုင်အခြေအနေကို စစ်ဆေးပါ။");
+    }
+    return new Response("OK", { status: 200 });
+  }
+
   if (command === "/seller_help") {
     await sendTelegramMessage(botToken, chatId,
       "🛍 THARI BOOKS ရောင်းသူဝန်ဆောင်မှု\n\n" +
@@ -1910,7 +1981,7 @@ async function getPendingPayments() {
       "ဆိုင်စာရင်းသွင်းရန်:\n/seller_register | ဆိုင်အမည် | ဆက်သွယ်ရန် | WavePay ဖုန်း | YES\n\n" +
       "Admin အတည်ပြုပြီး ၇ ရက် Free Trial စတင်ပါမယ်။ Trial ပြီးပါက FREE Plan သို့ ပြောင်းနိုင်ပါတယ်။\n" +
       "Paid Package တိုးရန်: /subscribe vip | WavePay ငွေလွှဲအမှတ်အသား\n\n" +
-      "ပစ္စည်းတင်ရန် — PDF ဖိုင်ကို Caption ဖြင့်ပို့ပါ:\n/product ebook | 5000 | ပစ္စည်းအမည် | အကြောင်းအရာ\nသို့မဟုတ် Product ဓာတ်ပုံကို Caption ဖြင့်ပို့ပါ:\n/product design | 3000 | ပစ္စည်းအမည် | အကြောင်းအရာ\nPDF အများဆုံး 20 MB၊ ဓာတ်ပုံအများဆုံး 10 MB ဖြစ်ပါတယ်။ Admin စစ်ဆေးအတည်ပြုပြီးမှ Public ပြသပါမယ်။");
+      "ပစ္စည်းတင်ရန် — Supported file ကို Caption ဖြင့်ပို့ပါ:\n/product ebook | 5000 | ပစ္စည်းအမည် | အကြောင်းအရာ\nသို့မဟုတ် Product ဓာတ်ပုံကို Caption ဖြင့်ပို့ပါ:\n/product design | 3000 | ပစ္စည်းအမည် | အကြောင်းအရာ\nဖိုင်အမျိုးအစား: PDF, EPUB, DOCX, XLSX, PPTX, ZIP, RAR, MP3, M4A, WAV, MP4, TXT — 20 MB အထိ။ ဓာတ်ပုံ 10 MB အထိ။ Admin စစ်ဆေးအတည်ပြုပြီးမှ Public ပြသပါမယ်။\nမိမိတင်ထားသော ဖိုင်ပြန်ရယူရန်: /product_file PRODUCT_UUID");
     return new Response("OK", { status: 200 });
   }
   if (command === "/plans") {
@@ -1973,7 +2044,7 @@ async function getPendingPayments() {
       "ℹ️ ဝန်ဆောင်မှုအခြေအနေ\n" +
       "• BUSINESS Staff၊ Brand Profile၊ Advanced Report နှင့် AI Business Help ကို သက်တမ်းရှိသော BUSINESS Plan တွင် အသုံးပြုနိုင်ပါသည်။\n" +
       "• PREMIUM/BUSINESS Featured Request များကို Admin အတည်ပြုပြီးမှသာ ပြသပါမည်။ BUSINESS ကို PREMIUM ထက် ဦးစားပေးပါမည်။\n" +
-      "• PDF နှင့် Product ဓာတ်ပုံတင်သွင်းမှုကို ပံ့ပိုးထားပြီး Product တိုင်းကို Admin စစ်ဆေးအတည်ပြုပြီးမှ Public ပြသပါမည်။\n" +
+      "• PDF, EPUB, DOCX, XLSX, PPTX, ZIP, RAR, MP3, M4A, WAV, MP4, TXT နှင့် Product ဓာတ်ပုံတင်သွင်းမှုကို ပံ့ပိုးထားပြီး Product တိုင်းကို Admin စစ်ဆေးအတည်ပြုပြီးမှ Public ပြသပါမည်။\n" +
       "• Marketplace Sales ကို သီးခြားခွင့်ပြုချက်မရမချင်း ပိတ်ထားပါမည်။\n\n" +
       "🏪 THARI BOOKS — Your Business, Your Growth.\n\n" +
       "အသေးစိတ်/စာရင်းသွင်းရန်: /seller_help";
@@ -2862,8 +2933,8 @@ async function getPendingPayments() {
         NO_SELLER: "အရင်ဆုံး /seller_register ဖြင့် ရောင်းသူစာရင်းသွင်းပါ။",
         SELLER_NOT_APPROVED: "ရောင်းသူစာရင်းကို Admin အတည်ပြုပြီးမှ ပစ္စည်းတင်နိုင်ပါတယ်။",
         SUBSCRIPTION_EXPIRED: "Free Trial သို့မဟုတ် အခပေး Package သက်တမ်း မရှိတော့ပါ။ Admin ထံ Package သက်တမ်းတိုးရန် ဆက်သွယ်ပါ။",
-        PDF_ONLY: "လက်ရှိအဆင့်တွင် PDF ဖိုင်သာ လက်ခံနိုင်ပါတယ်။",
-        FILE_SIZE: "PDF ဖိုင်သည် 20 MB အောက် ဖြစ်ရပါမယ်။",
+        FILE_TYPE: "PDF, EPUB, DOCX, XLSX, PPTX, ZIP, RAR, MP3, M4A, WAV, MP4 နှင့် TXT ဖိုင်များကိုသာ လက်ခံနိုင်ပါတယ်။",
+        FILE_SIZE: "ပစ္စည်းဖိုင်သည် 20 MB အောက် ဖြစ်ရပါမယ်။",
         PRICE: "ဈေးနှုန်း မမှန်ပါ။",
         PRODUCT_LIMIT: "သင့် Package အတွက် ပစ္စည်းတင်ခွင့် ပြည့်သွားပါပြီ။ /plans ဖြင့် Package များကြည့်နိုင်ပါတယ်။",
         PLAN_UNAVAILABLE: "သင့် Package ကို လက်ရှိအသုံးမပြုနိုင်ပါ။ Admin ထံ ဆက်သွယ်ပါ။",
