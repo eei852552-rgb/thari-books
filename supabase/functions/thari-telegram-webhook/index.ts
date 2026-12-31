@@ -1940,7 +1940,10 @@ async function getPendingPayments() {
       "• တရားမဝင်၊ ခိုးယူထားသော၊ လိမ်လည်မှုပါဝင်သော သို့မဟုတ် မူပိုင်ခွင့်ချိုးဖောက်သော ပစ္စည်းများကို ခွင့်မပြုပါ။\n" +
       "• ငွေပေးချေမှုနှင့် ပစ္စည်းပို့ဆောင်မှုကို ဝယ်သူ/ရောင်းသူနှစ်ဖက်က တိုက်ရိုက်ညှိနှိုင်းဆောင်ရွက်ရပါမည်။\n\n" +
       "ℹ️ ဝန်ဆောင်မှုအခြေအနေ\n" +
-      "Package အကျိုးခံစားခွင့်အားလုံးကို ဖော်ပြထားသော်လည်း ကြော်ငြာ၊ AI၊ အဆင့်မြင့်အစီရင်ခံစာ၊ ဝန်ထမ်းအကောင့်နှင့် Featured Product စနစ်များမှာ အကောင်အထည်ဖော်ပြီး စမ်းသပ်အတည်ပြုသည့်အဆင့်ရောက်မှသာ အသုံးပြုနိုင်ပါမည်။ လက်ရှိ Seller Bot တွင် PDF ပစ္စည်းတင်သွင်းမှုကိုသာ ပံ့ပိုးထားပြီး အခြားပစ္စည်းအမျိုးအစားများ မပြည့်စုံသေးပါ။\n\n" +
+      "• BUSINESS Staff၊ Brand Profile၊ Advanced Report နှင့် AI Business Help ကို သက်တမ်းရှိသော BUSINESS Plan တွင် အသုံးပြုနိုင်ပါသည်။\n" +
+      "• PREMIUM/BUSINESS Featured Request များကို Admin အတည်ပြုပြီးမှသာ ပြသပါမည်။ BUSINESS ကို PREMIUM ထက် ဦးစားပေးပါမည်။\n" +
+      "• PDF နှင့် Product ဓာတ်ပုံတင်သွင်းမှုကို ပံ့ပိုးထားပြီး Product တိုင်းကို Admin စစ်ဆေးအတည်ပြုပြီးမှ Public ပြသပါမည်။\n" +
+      "• Marketplace Sales ကို သီးခြားခွင့်ပြုချက်မရမချင်း ပိတ်ထားပါမည်။\n\n" +
       "🏪 THARI BOOKS — Your Business, Your Growth.\n\n" +
       "အသေးစိတ်/စာရင်းသွင်းရန်: /seller_help";
     try {
@@ -3260,7 +3263,7 @@ async function getPendingPayments() {
     }
     if (command === "/admin") {
       await sendTelegramMessage(botToken, chatId,
-        "🔐 THARI BOOKS Admin Control\n\n/pending — စစ်ဆေးရန်စောင့်နေသော အော်ဒါများ\n/verify 1001 — WavePay ငွေဝင်မှုကို ကိုယ်တိုင်တိုက်စစ်ပြီးမှ အတည်ပြုရန်၊ PDF ကို ဝယ်သူထံ အလိုအလျောက်ပို့ရန်\n/reject 1001 အကြောင်းပြချက် — မမှန်သောငွေလွှဲမှတ်တမ်းကို ပယ်ချရန်\n/test_pdf — Admin Private Chat ထဲ PDF စမ်းပို့ရန် (ဝယ်သူထံမပို့၊ အော်ဒါ/ငွေပေးချေမှု မပြောင်း)\n/resend_pdf 1001 — ငွေပေးချေမှု အတည်ပြုပြီးသား အော်ဒါ၏ PDF ကို ဝယ်သူထံ ပြန်ပို့ရန်\n/ai_status — AI API Key ရှိ/မရှိ စစ်ရန်\n/ai_test — AI Provider များကို စမ်းသပ်ရန်\n/ai_admin_report — AI ဖြင့် လုပ်ငန်းအစီရင်ခံစာအကျဉ်းချုပ်\n/ai_help — AI Command များကြည့်ရန်\n\n⚠️ WavePay မှတ်တမ်းတွင် ငွေအမှန်တကယ်ဝင်ကြောင်း ကိုယ်တိုင်အတည်ပြုပြီးမှသာ /verify ကို အသုံးပြုပါ။ /verify အောင်မြင်ပါက PDF ကို ဝယ်သူထံ အလိုအလျောက်ပို့ရန် ကြိုးစားပါမည်။ ပို့မရပါက Bot က သတိပေးပါမည်။");
+        "🔐 THARI BOOKS Admin Control\n\n/pending — စစ်ဆေးရန်စောင့်နေသော အော်ဒါများ\n/verify 1001 — WavePay ငွေဝင်မှုကို ကိုယ်တိုင်တိုက်စစ်ပြီးမှ အတည်ပြုရန်၊ PDF ကို ဝယ်သူထံ အလိုအလျောက်ပို့ရန်\n/reject 1001 အကြောင်းပြချက် — မမှန်သောငွေလွှဲမှတ်တမ်းကို ပယ်ချရန်\n/test_pdf — Admin Private Chat ထဲ PDF စမ်းပို့ရန် (ဝယ်သူထံမပို့၊ အော်ဒါ/ငွေပေးချေမှု မပြောင်း)\n/resend_pdf 1001 — ငွေပေးချေမှု အတည်ပြုပြီးသား အော်ဒါ၏ PDF ကို ဝယ်သူထံ ပြန်ပို့ရန်\n/ai_status — AI API Key ရှိ/မရှိ စစ်ရန်\n/ai_test — AI Provider များကို စမ်းသပ်ရန်\n/ai_admin_report — AI ဖြင့် လုပ်ငန်းအစီရင်ခံစာအကျဉ်းချုပ်\n/ai_help — AI Command များကြည့်ရန်\n/featured_pending — Featured Request များစစ်ရန်\n/featured_approve UUID | 1-30 ရက် | မှတ်ချက် — Featured အတည်ပြုရန်\n/featured_reject UUID | အကြောင်းပြချက် — Featured ငြင်းပယ်ရန်\n\n⚠️ WavePay မှတ်တမ်းတွင် ငွေအမှန်တကယ်ဝင်ကြောင်း ကိုယ်တိုင်အတည်ပြုပြီးမှသာ /verify ကို အသုံးပြုပါ။ /verify အောင်မြင်ပါက PDF ကို ဝယ်သူထံ အလိုအလျောက်ပို့ရန် ကြိုးစားပါမည်။ ပို့မရပါက Bot က သတိပေးပါမည်။");
       return new Response("OK", { status: 200 });
     }
     if (command === "/pending") {
