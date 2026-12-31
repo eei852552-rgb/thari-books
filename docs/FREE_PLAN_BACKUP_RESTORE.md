@@ -36,11 +36,11 @@ Then open Actions → THARI BOOKS Free Plan Backup → Run workflow. Confirm the
 
 Never restore over the live THARI BOOKS project. Create a separate empty Supabase project first and verify its project reference. Do not pause, delete, or overwrite the production project. Ensure you have PostgreSQL client tools and OpenSSL installed.
 
-1. Download the encrypted artifact and checksum; verify with sha256sum -c <archive>.enc.sha256.
+1. Download the encrypted artifact and checksum; verify with sha256sum -c <archive>.enc.sha256. The restore script also requires the matching `.sha256` sidecar and verifies it before decryption.
 2. Create a separate, empty Supabase project on an allowed free slot. Note that the Free organization has a limit on active projects; do not create a paid project or exceed plan limits.
 3. Set environment variables locally: RESTORE_DATABASE_URL, RESTORE_SUPABASE_URL, RESTORE_SERVICE_ROLE_KEY, BACKUP_PASSPHRASE, and RESTORE_CONFIRM=RESTORE_TO_NEW_EMPTY_PROJECT. Never put these values in this repository or chat.
 4. Run: python3 scripts/free-plan-restore.py <archive>.enc
-5. The restore script decrypts, validates archive paths, refuses a target with existing public tables or bucket objects, restores the public schema and uploads files to a private bucket.
+5. The restore script verifies SHA-256 before decryption, rejects unsafe archive paths and links, refuses a target with existing public tables or bucket objects, restores the public schema and uploads files to a private bucket.
 6. Recreate Edge Functions, secrets, Vault values, cron jobs, Auth configuration/users, Telegram webhook and provider integrations from separately protected records.
 7. Verify RLS, bucket privacy, Admin access, order records, PDF downloads, webhook configuration and monitoring before considering recovery complete.
 
