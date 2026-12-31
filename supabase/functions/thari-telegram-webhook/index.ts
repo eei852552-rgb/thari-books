@@ -27,16 +27,37 @@ function getSupabaseSecret(): { url: string; key: string } {
   return { url, key };
 }
 
-async function sendTelegramMessage(botToken: string, chatId: number | string, message: string) {
+async function sendTelegramMessage(botToken: string, chatId: number | string, message: string, replyMarkup?: Record<string, unknown>) {
+  const payload: Record<string, unknown> = { chat_id: chatId, text: message.slice(0, 3900) };
+  if (replyMarkup) payload.reply_markup = replyMarkup;
   const response = await fetch(TELEGRAM_API + "/bot" + botToken + "/sendMessage", {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ chat_id: chatId, text: message.slice(0, 3900) }),
+    body: JSON.stringify(payload),
   });
   if (!response.ok) {
     console.error("THARI_TELEGRAM_SEND_FAILED", response.status);
     throw new Error("Telegram delivery failed");
   }
+}
+
+async function answerTelegramCallback(botToken: string, callbackQueryId: string, text?: string) {
+  const response = await fetch(TELEGRAM_API + "/bot" + botToken + "/answerCallbackQuery", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ callback_query_id: callbackQueryId, text: text?.slice(0, 180) }),
+  });
+  if (!response.ok) console.warn("THARI_SUPPORT_CALLBACK_ACK_FAILED", response.status);
+}
+
+function supportMenuKeyboard(isAdmin: boolean) {
+  const rows: unknown[] = [
+    [{ text: "🙋 အကူအညီတောင်းရန်", callback_data: "tb:support:category:help" }, { text: "⚠️ တိုင်ကြားရန်", callback_data: "tb:support:category:complaint" }],
+    [{ text: "💡 အကြံပြုရန်", callback_data: "tb:support:category:suggestion" }, { text: "🛠 နည်းပညာပြဿနာ", callback_data: "tb:support:category:technical" }],
+    [{ text: "📂 မိမိ Ticket များ", callback_data: "tb:support:my" }, { text: "📖 အသုံးပြုပုံ", callback_data: "tb:support:guide" }],
+  ];
+  if (isAdmin) rows.push([{ text: "🛡 Admin Support Center", callback_data: "tb:support:admin:home" }]);
+  return { inline_keyboard: rows };
 }
 
 async function sendTelegramLongMessage(botToken: string, chatId: number | string, message: string) {
@@ -1026,6 +1047,133 @@ Deno.serve(async (req: Request) => {
   let update: any;
   try { update = await req.json(); }
   catch { return new Response("Invalid JSON", { status: 400 }); }
+
+  const callbackQuery = update?.callback_query;
+  if (callbackQuery) {
+    const callbackUserId = Number(callbackQuery?.from?.id);
+    const callbackChatId = callbackQuery?.message?.chat?.id;
+    const callbackData = typeof callbackQuery?.data === "string" ? callbackQuery.data : "";
+    if (!Number.isSafeInteger(callbackUserId) || !callbackChatId || callbackQuery?.message?.chat?.type !== "private") {
+      await answerTelegramCallback(botToken, String(callbackQuery.id), "Private Chat မှာ အသုံးပြုပေးပါ။");
+      return new Response("OK", { status: 200 });
+    }
+    await answerTelegramCallback(botToken, String(callbackQuery.id));
+    const isAdmin = await isThariAdmin(callbackUserId).catch(() => false);
+    const parts = callbackData.split(":");
+    const action = parts[2] || "";
+    if (callbackData === "tb:support:home") {
+      await sendTelegramMessage(botToken, callbackChatId,
+        "🆘 THARI BOOKS — Support Center\n\nအကူအညီ၊ တိုင်ကြားချက်၊ အကြံပြုချက် သို့မဟုတ် Bot နည်းပညာပြဿနာကို အောက်ပါခလုတ်များမှ ရွေးချယ်နိုင်ပါတယ်။",
+        supportMenuKeyboard(isAdmin));
+    } else if (callbackData === "tb:support:guide") {
+      await sendTelegramMessage(botToken, callbackChatId,
+        "📖 Support တင်ပြနည်း\n\n၁။ အမျိုးအစားတစ်ခုကို ရွေးပါ။\n၂။ ပြဿနာကို အသေးစိတ်ရေးပါ။\n၃။ ဥပမာ — /support technical | Bot က /books ကို မတုံ့ပြန်ပါ။\n၄။ Ticket နံပါတ်နှင့် Reference ID ရရှိပါမယ်။\n၅။ အခြေအနေကို “မိမိ Ticket များ” မှာ ပြန်ကြည့်နိုင်ပါတယ်။\n\nPassword၊ OTP၊ PIN နှင့် ငွေကြေးအကောင့် လျှို့ဝှက်အချက်အလက် မပို့ပါနှင့်။",
+        { inline_keyboard: [[{ text: "⬅️ Support Menu", callback_data: "tb:support:home" }]] });
+    } else if (action === "category" && ["help","complaint","suggestion","technical"].includes(parts[3] || "")) {
+      const category = parts[3];
+      const labels: Record<string,string> = { help:"အကူအညီတောင်းရန်", complaint:"တိုင်ကြားရန်", suggestion:"အကြံပြုရန်", technical:"နည်းပညာပြဿနာတင်ပြရန်" };
+      const examples: Record<string,string> = {
+        help:"စာအုပ်ဝယ်ယူပုံကို ရှင်းပြပေးပါ။",
+        complaint:"ကျွန်ုပ်၏ အော်ဒါအခြေအနေ မပြောင်းသေးပါ။",
+        suggestion:"Bot မှာ စာအုပ်အမျိုးအစားအလိုက် ရှာဖွေမှု ထည့်ပေးပါ။",
+        technical:"/books ကို ပို့တဲ့အခါ Bot က ပြန်စာမပေးပါ။"
+      };
+      await sendTelegramMessage(botToken, callbackChatId,
+        "📝 " + labels[category] + "\n\nအောက်ပါပုံစံကို အသုံးပြုပြီး ပြဿနာကို ရှင်းပြပေးပါ။\n\n/support " + category + " | " + examples[category] +
+        "\n\nစာလုံး ၅ လုံးမှ ၃,၀၀၀ လုံးအထိ ရေးနိုင်ပါတယ်။ ပို့ပြီးပါက Ticket ဖွင့်လှစ်သွားပါမယ်။",
+        { inline_keyboard: [[{ text: "⬅️ Support Menu", callback_data: "tb:support:home" }]] });
+    } else if (callbackData === "tb:support:my") {
+      try {
+        const rows = await callRpc("thari_user_list_support_tickets", { p_user_id: callbackUserId });
+        const tickets = Array.isArray(rows) ? rows : [];
+        if (!tickets.length) {
+          await sendTelegramMessage(botToken, callbackChatId, "📂 သင့်အကောင့်တွင် Support Ticket မရှိသေးပါ။ အကူအညီလိုပါက အောက်က Menu မှ တင်ပြနိုင်ပါတယ်။",
+            { inline_keyboard: [[{ text: "🆘 Support Menu", callback_data: "tb:support:home" }]] });
+        } else {
+          const statusLabel: Record<string,string> = { open:"အသစ်လက်ခံရရှိ", in_progress:"ဆောင်ရွက်နေဆဲ", resolved:"ဖြေရှင်းပြီး" };
+          for (const t of tickets as any[]) {
+            const message = "🎫 Ticket #" + t.ticket_number + "\nအမျိုးအစား: " + t.category +
+              "\nအခြေအနေ: " + (statusLabel[String(t.status)] || t.status) +
+              "\nဦးစားပေး: " + t.priority +
+              "\nတင်ပြချက်: " + String(t.message || "").slice(0, 900) +
+              (t.admin_reply ? "\n\n📩 Admin အကြောင်းပြန်ချက်:\n" + String(t.admin_reply).slice(0, 900) : "\n\nAdmin အကြောင်းပြန်ချက် မရှိသေးပါ။") +
+              "\nတင်သွင်းချိန်: " + new Date(t.created_at).toLocaleString("en-GB", { timeZone: "Asia/Yangon" }) + " (မြန်မာစံတော်ချိန်)";
+            await sendTelegramMessage(botToken, callbackChatId, message);
+          }
+          await sendTelegramMessage(botToken, callbackChatId, "နောက်ဆုံး Ticket ၁၀ ခုအထိ ပြသထားပါတယ်။",
+            { inline_keyboard: [[{ text: "⬅️ Support Menu", callback_data: "tb:support:home" }]] });
+        }
+      } catch (error) {
+        console.error("THARI_USER_SUPPORT_LIST_FAILED", error instanceof Error ? error.name : "unknown");
+        await sendTelegramMessage(botToken, callbackChatId, "သင့် Ticket စာရင်းကို ယခုဖတ်မရသေးပါ။ ခဏအကြာ ပြန်စမ်းပေးပါ။");
+      }
+    } else if (action === "admin") {
+      if (!isAdmin) {
+        await sendTelegramMessage(botToken, callbackChatId, "⛔ Admin သာ အသုံးပြုနိုင်ပါတယ်။");
+      } else if (parts[3] === "home") {
+        await sendTelegramMessage(botToken, callbackChatId, "🛡 THARI BOOKS — Admin Support Center\n\nTicket များကို အခြေအနေအလိုက် စစ်ဆေးပြီး Reply၊ Resolve နှင့် Priority သတ်မှတ်နိုင်ပါတယ်။",
+          { inline_keyboard: [
+            [{ text: "🆕 ဖွင့်ထားသော Ticket", callback_data: "tb:support:admin:list:open" }],
+            [{ text: "📚 Ticket အားလုံး", callback_data: "tb:support:admin:list:all" }],
+            [{ text: "⬅️ Support Menu", callback_data: "tb:support:home" }]
+          ] });
+      } else if (parts[3] === "list" && ["open","all","in_progress","resolved"].includes(parts[4] || "")) {
+        try {
+          const rows = await callRpc("thari_admin_list_support_tickets", { p_admin_id: callbackUserId, p_status: parts[4] });
+          const tickets = Array.isArray(rows) ? rows : [];
+          if (!tickets.length) await sendTelegramMessage(botToken, callbackChatId, "📭 ရွေးချယ်ထားသော အခြေအနေတွင် Ticket မရှိပါ။");
+          for (const t of tickets as any[]) {
+            const statusLabel: Record<string,string> = { open:"အသစ်", in_progress:"ဆောင်ရွက်နေဆဲ", resolved:"ဖြေရှင်းပြီး" };
+            const msg = "🎫 Ticket #" + t.ticket_number + "\nအခြေအနေ: " + (statusLabel[String(t.status)] || t.status) +
+              "\nPriority: " + t.priority + "\nCategory: " + t.category + "\nRole: " + t.submitter_role +
+              "\nUser: " + (t.submitter_username ? "@" + t.submitter_username : t.submitter_telegram_user_id) +
+              "\nတင်ပြချက်: " + String(t.message || "").slice(0, 1000) + "\nUUID: " + t.id;
+            const buttons: unknown[] = [[{ text: "✍️ Reply ပုံစံ", callback_data: "tb:support:admin:reply:" + t.id }]];
+            if (t.status !== "resolved") buttons.push([{ text: "✅ ဖြေရှင်းပြီး", callback_data: "tb:support:admin:resolve:" + t.id }]);
+            buttons.push([
+              { text: "🟠 High", callback_data: "tb:support:admin:priority:" + t.id + ":high" },
+              { text: "🔴 Urgent", callback_data: "tb:support:admin:priority:" + t.id + ":urgent" }
+            ]);
+            await sendTelegramMessage(botToken, callbackChatId, msg, { inline_keyboard: buttons });
+          }
+        } catch (error) {
+          console.error("THARI_ADMIN_SUPPORT_LIST_FAILED", error instanceof Error ? error.name : "unknown");
+          await sendTelegramMessage(botToken, callbackChatId, "Support Ticket စာရင်းကို ယခုဖတ်မရသေးပါ။");
+        }
+      } else if (parts[3] === "reply") {
+        const id = parts[4] || "";
+        await sendTelegramMessage(botToken, callbackChatId,
+          "✍️ Admin Reply ပြန်ရန် ဒီပုံစံကို Copy လုပ်ပြီး အကြောင်းပြန်စာနေရာမှာ သင့်စာကို အစားထိုးပါ။\n\n/support_reply " + id + " | သင့်အကြောင်းပြန်စာ",
+          { inline_keyboard: [[{ text: "⬅️ Admin Support Center", callback_data: "tb:support:admin:home" }]] });
+      } else if (parts[3] === "resolve") {
+        const id = parts[4] || "";
+        try {
+          const t = await callRpc("thari_admin_support_action", { p_admin_id: callbackUserId, p_ticket_id: id, p_action: "resolve", p_reply: null });
+          await writeThariAdminAuditLog(callbackUserId, "support_resolve", "support_ticket", id, "success", "Admin resolved support ticket #" + t.ticket_number);
+          await sendTelegramMessage(botToken, callbackChatId, "✅ Ticket #" + t.ticket_number + " ကို ဖြေရှင်းပြီးပါပြီ။");
+          await sendTelegramMessage(botToken, Number(t.submitter_telegram_user_id), "✅ THARI BOOKS Support Ticket #" + t.ticket_number + " ကို ဖြေရှင်းပြီးပါပြီ။");
+        } catch (error) {
+          console.error("THARI_SUPPORT_RESOLVE_FAILED", error instanceof Error ? error.name : "unknown");
+          await sendTelegramMessage(botToken, callbackChatId, "Ticket ကို ဖြေရှင်းမရပါ။ Ticket UUID ကို စစ်ဆေးပါ။");
+        }
+      } else if (parts[3] === "priority") {
+        const id = parts[4] || "", priority = parts[5] || "";
+        try {
+          const t = await callRpc("thari_admin_set_support_priority", { p_admin_id: callbackUserId, p_ticket_id: id, p_priority: priority });
+          await writeThariAdminAuditLog(callbackUserId, "support_priority_set", "support_ticket", id, "success", "Priority changed to " + priority + " for ticket #" + t.ticket_number);
+          await sendTelegramMessage(botToken, callbackChatId, "✅ Ticket #" + t.ticket_number + " ဦးစားပေးအဆင့်ကို " + priority.toUpperCase() + " သတ်မှတ်ပြီးပါပြီ။");
+        } catch (error) {
+          console.error("THARI_SUPPORT_PRIORITY_FAILED", error instanceof Error ? error.name : "unknown");
+          await sendTelegramMessage(botToken, callbackChatId, "Priority သတ်မှတ်မှု မအောင်မြင်ပါ။");
+        }
+      } else {
+        await sendTelegramMessage(botToken, callbackChatId, "Admin Support လုပ်ဆောင်ချက်ကို နားမလည်ပါ။");
+      }
+    } else {
+      await sendTelegramMessage(botToken, callbackChatId, "ဒီခလုတ်ကို နားမလည်ပါ။ /support ကို ပြန်ဖွင့်ပေးပါ။");
+    }
+    return new Response("OK", { status: 200 });
+  }
 
   const message = update?.message;
   const chatId = message?.chat?.id;
@@ -3510,43 +3658,79 @@ async function getPendingPayments() {
 
 
   if (command === "/support") {
-    const raw=incomingText.replace(/^\/support(?:@\w+)?\s*/i,""); const parts=raw.split("|");
-    const category=(parts.shift()||"").trim().toLowerCase(); const body=parts.join("|").trim();
-    if(!["help","complaint","suggestion","technical"].includes(category)||body.length<5||body.length>3000){
-      await sendTelegramLongMessage(botToken,chatId,
-        "🆘 THARI BOOKS — အကူအညီ၊ တိုင်ကြားချက်နှင့် အကြံပြုချက်\n\n"+
-        "📌 တင်ပြရန် ပုံစံ\n"+
-        "/support အမျိုးအစား | အကြောင်းအရာအသေးစိတ်\n\n"+
-        "အမျိုးအစား ၄ မျိုးထဲမှ တစ်မျိုးကို ရွေးပါ —\n"+
-        "1. help — အသုံးပြုပုံ၊ စာအုပ်ဝယ်ယူပုံ စသည့် အကူအညီလိုပါက\n"+
-        "2. complaint — ဝန်ဆောင်မှု၊ အော်ဒါ သို့မဟုတ် အခြားကိစ္စတစ်ခုကို တိုင်ကြားလိုပါက\n"+
-        "3. suggestion — ဝန်ဆောင်မှု ပိုကောင်းလာစေရန် အကြံပြုလိုပါက\n"+
-        "4. technical — Bot အလုပ်မလုပ်ခြင်း၊ Error၊ ဖိုင်ဖွင့်/ဒေါင်းလုဒ် ပြဿနာရှိပါက\n\n"+
-        "📝 အသုံးပြုပုံ ဥပမာများ\n"+
-        "/support help | စာအုပ်ဝယ်ယူပုံကို ရှင်းပြပေးပါ။\n"+
-        "/support complaint | ငွေလွှဲပြီးနောက် အော်ဒါအခြေအနေ မပြောင်းသေးပါ။\n"+
-        "/support suggestion | စာအုပ်အမျိုးအစားအလိုက် ရှာဖွေနိုင်အောင် ထည့်ပေးပါ။\n"+
-        "/support technical | /books ကိုနှိပ်တဲ့အခါ Error ပြနေပါတယ်။\n\n"+
-        "⚠️ သတိပြုရန်\n"+
-        "• အမျိုးအစားနောက်မှာ | သင်္ကေတတစ်ခု ထည့်ပြီး ပြဿနာ/မေးခွန်းကို ရှင်းပြပါ။\n"+
-        "• အကြောင်းအရာသည် အနည်းဆုံး စာလုံး ၅ လုံး၊ အများဆုံး ၃,၀၀၀ လုံး ဖြစ်ရပါမယ်။\n"+
-        "• ဖြစ်ပွားသည့်အချိန်၊ သက်ဆိုင်ရာ Order နံပါတ်နှင့် Error စာသားရှိပါက ထည့်ရေးပါ။\n"+
-        "• Password၊ OTP၊ လျှို့ဝှက်ကုဒ် သို့မဟုတ် ငွေကြေးအကောင့် လျှို့ဝှက်အချက်အလက်များ မပို့ပါနှင့်။\n\n"+
-        "ပုံစံမှန်ကန်စွာ တင်ပြီးပါက Ticket နံပါတ်နှင့် Reference ID ရရှိပါမယ်။ Admin ထံလည်း အကြောင်းကြားပေးပါမယ်။\n"+
-        "ဤအကူအညီစာမျက်နှာကို ကြည့်ရုံဖြင့် Ticket မတင်သေးပါ။");
-      return new Response("OK",{status:200});
+    const raw = incomingText.replace(/^\\/support(?:@\\w+)?\\s*/i, "").trim();
+    if (!raw) {
+      const admin = await isThariAdmin(telegramUserId).catch(() => false);
+      await sendTelegramMessage(botToken, chatId,
+        "🆘 THARI BOOKS — Professional Support Center\\n\\nပြဿနာ၊ မေးခွန်း သို့မဟုတ် အကြံပြုချက်ကို အောက်ပါ Menu မှ ရွေးချယ်နိုင်ပါတယ်။ Ticket တင်ပြီးနောက် အခြေအနေကိုလည်း ပြန်စစ်နိုင်ပါတယ်။",
+        supportMenuKeyboard(admin));
+      return new Response("OK", { status: 200 });
+    }
+    if (raw.toLowerCase() === "help") {
+      await sendTelegramMessage(botToken, chatId,
+        "🆘 THARI BOOKS — Support အသုံးပြုပုံ\\n\\n" +
+        "၁။ /support ကိုဖွင့်ပြီး အမျိုးအစားရွေးပါ။\\n" +
+        "၂။ ပြဿနာကို အသေးစိတ်ရေးပြီး ပို့ပါ။\\n" +
+        "၃။ Ticket နံပါတ်နှင့် Reference ID ရရှိပါမယ်။\\n" +
+        "၄။ /support_my သို့မဟုတ် Support Menu ရှိ “မိမိ Ticket များ” ကိုနှိပ်ပြီး အခြေအနေစစ်နိုင်ပါတယ်။\\n\\n" +
+        "အမျိုးအစားများ — help (အကူအညီ), complaint (တိုင်ကြားချက်), suggestion (အကြံပြုချက်), technical (Bot/နည်းပညာပြဿနာ)။\\n" +
+        "ဥပမာ: /support technical | Bot က /books ကို မတုံ့ပြန်ပါ။\\n\\n" +
+        "စာလုံး ၅ မှ ၃,၀၀၀ အထိ။ Password၊ OTP၊ PIN သို့မဟုတ် ငွေကြေးအကောင့် လျှို့ဝှက်အချက်အလက် မပို့ပါနှင့်။",
+        { inline_keyboard: [[{ text: "🆘 Support Menu ဖွင့်ရန်", callback_data: "tb:support:home" }]] });
+      return new Response("OK", { status: 200 });
+    }
+    const parts = raw.split("|");
+    const category = (parts.shift() || "").trim().toLowerCase();
+    const body = parts.join("|").trim();
+    if (!["help","complaint","suggestion","technical"].includes(category) || body.length < 5 || body.length > 3000) {
+      await sendTelegramMessage(botToken, chatId,
+        "⚠️ Support တင်ပြပုံ မမှန်သေးပါ။\\n\\nပုံစံ: /support အမျိုးအစား | အကြောင်းအရာအသေးစိတ်\\nဥပမာ: /support technical | Bot က /books ကို မတုံ့ပြန်ပါ။\\n\\nအမျိုးအစား: help / complaint / suggestion / technical\\nစာလုံး ၅ မှ ၃,၀၀၀ အထိ ရေးပါ။",
+        { inline_keyboard: [[{ text: "🆘 Support Menu", callback_data: "tb:support:home" }]] });
+      return new Response("OK", { status: 200 });
     }
     try {
-      const t=await callRpc("thari_create_support_ticket",{p_user_id:telegramUserId,p_username:typeof from.username==="string"?from.username:null,p_display_name:[from.first_name,from.last_name].filter(Boolean).join(" "),p_category:category,p_message:body});
-      await sendTelegramMessage(botToken,chatId,"✅ Support တင်ပြီးပါပြီ။ Ticket #"+t.ticket_number+"\nReference: "+t.id+"\nအခြေအနေ: "+t.status);
-      await notifyEnabledThariAdmins(botToken,"📩 THARI BOOKS Support အသစ်\nTicket #"+t.ticket_number+"\nRole: "+t.role+"\nCategory: "+category+"\nUser: "+(from.username?"@"+from.username:telegramUserId)+"\nMessage: "+body.slice(0,1000)+"\nUUID: "+t.id+"\n/support_pending");
-    } catch(e) {
-      console.error("THARI_SUPPORT_SUBMIT_FAILED",e instanceof Error?e.name:"unknown");
-      await reportThariOperationalIssue(botToken,"support_submission_failed","Support ticket could not be stored","update:"+updateId,"error");
-      await sendTelegramMessage(botToken,chatId,"Support တင်ရာတွင် အမှားရှိပါတယ်။ နောက်မှပြန်စမ်းပါ။");
-      await notifyEnabledThariAdmins(botToken,"⚠️ THARI BOOKS Support submission failed. Update: "+updateId);
+      const t = await callRpc("thari_create_support_ticket", {
+        p_user_id: telegramUserId, p_username: typeof from.username === "string" ? from.username : null,
+        p_display_name: [from.first_name, from.last_name].filter(Boolean).join(" "),
+        p_category: category, p_message: body
+      });
+      await sendTelegramMessage(botToken, chatId,
+        "✅ Support တင်ပြချက်ကို လက်ခံရရှိပါပြီ။\\n\\n🎫 Ticket #" + t.ticket_number +
+        "\\nReference ID: " + t.id + "\\nအခြေအနေ: လက်ခံရရှိ (အသစ်)\\nဦးစားပေး: NORMAL\\n\\nAdmin ထံ အသိပေးပြီးပါပြီ။ အကြောင်းပြန်ချက်ရရှိပါက ဒီ Bot မှတစ်ဆင့် ပို့ပေးပါမယ်။",
+        { inline_keyboard: [[{ text: "📂 မိမိ Ticket များကြည့်ရန်", callback_data: "tb:support:my" }], [{ text: "🆘 Support Menu", callback_data: "tb:support:home" }]] });
+      await notifyEnabledThariAdmins(botToken,
+        "📩 THARI BOOKS Support အသစ်\\nTicket #" + t.ticket_number + "\\nRole: " + t.role +
+        "\\nCategory: " + category + "\\nUser: " + (from.username ? "@" + from.username : telegramUserId) +
+        "\\nMessage: " + body.slice(0, 1000) + "\\nUUID: " + t.id + "\\n/support_pending");
+    } catch (e) {
+      console.error("THARI_SUPPORT_SUBMIT_FAILED", e instanceof Error ? e.name : "unknown");
+      await reportThariOperationalIssue(botToken, "support_submission_failed", "Support ticket could not be stored", "update:" + updateId, "error");
+      await sendTelegramMessage(botToken, chatId, "Support တင်ပြမှု မအောင်မြင်ပါ။ ခဏအကြာ ပြန်စမ်းပေးပါ။");
+      await notifyEnabledThariAdmins(botToken, "⚠️ THARI BOOKS Support submission failed. Update: " + updateId);
     }
-    return new Response("OK",{status:200});
+    return new Response("OK", { status: 200 });
+  }
+
+  if (command === "/support_my") {
+    try {
+      const rows = await callRpc("thari_user_list_support_tickets", { p_user_id: telegramUserId });
+      const tickets = Array.isArray(rows) ? rows : [];
+      if (!tickets.length) await sendTelegramMessage(botToken, chatId, "သင့် Support Ticket မရှိသေးပါ။ /support ဖြင့် တင်ပြနိုင်ပါတယ်။");
+      else {
+        const statusLabel: Record<string,string> = { open:"အသစ်လက်ခံရရှိ", in_progress:"ဆောင်ရွက်နေဆဲ", resolved:"ဖြေရှင်းပြီး" };
+        for (const t of tickets as any[]) {
+          await sendTelegramMessage(botToken, chatId,
+            "🎫 Ticket #" + t.ticket_number + "\\nအမျိုးအစား: " + t.category +
+            "\\nအခြေအနေ: " + (statusLabel[String(t.status)] || t.status) +
+            "\\nဦးစားပေး: " + t.priority + "\\nတင်ပြချက်: " + String(t.message || "").slice(0, 800) +
+            (t.admin_reply ? "\\n\\n📩 Admin အကြောင်းပြန်ချက်:\\n" + String(t.admin_reply).slice(0, 800) : "\\n\\nAdmin အကြောင်းပြန်ချက် မရှိသေးပါ။"));
+        }
+      }
+    } catch (error) {
+      console.error("THARI_USER_SUPPORT_LIST_FAILED", error instanceof Error ? error.name : "unknown");
+      await sendTelegramMessage(botToken, chatId, "သင့် Ticket စာရင်းကို ယခုဖတ်မရသေးပါ။");
+    }
+    return new Response("OK", { status: 200 });
   }
 
   if (command === "/support_pending" || command === "/support_all") {
