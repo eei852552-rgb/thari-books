@@ -909,6 +909,26 @@ function formatThariBusinessAnalyticsReport(r: any): string {
     "\n\nမှတ်ချက်: Seller Package Verified ကြေးသာ Marketplace လုပ်ငန်းဝင်ငွေဖြစ်သည်။ Buyer ငွေသည် Seller ထံ တိုက်ရိုက်ပေးချေသောကြောင့် THARI ဝင်ငွေမဟုတ်ပါ။ E-book Verified Payment သည် အမှန်တကယ်အတည်ပြုပြီးငွေဝင်မှုသာဖြစ်ပြီး အမြတ်ငွေမဟုတ်ပါ။";
 }
 
+let botRegistryCache: { botCode: string; enabled: boolean; expiresAt: number } | null = null;
+async function isBotExecutionEnabled(base: string, serviceRoleKey: string, botCode: string): Promise<boolean> {
+  if (botRegistryCache && botRegistryCache.botCode === botCode && botRegistryCache.expiresAt > Date.now()) {
+    return botRegistryCache.enabled;
+  }
+  const endpoint = new URL("/rest/v1/thari_bot_registry", base);
+  endpoint.searchParams.set("select", "access_scope");
+  endpoint.searchParams.set("bot_code", "eq." + botCode);
+  endpoint.searchParams.set("limit", "1");
+  const response = await fetch(endpoint, {
+    headers: { apikey: serviceRoleKey, authorization: "Bearer " + serviceRoleKey, accept: "application/json" },
+    signal: AbortSignal.timeout(4000)
+  });
+  if (!response.ok) throw new Error("BOT_REGISTRY_LOOKUP_FAILED");
+  const rows = await response.json();
+  const enabled = Array.isArray(rows) && rows[0]?.access_scope?.execution_enabled === true;
+  botRegistryCache = { botCode, enabled, expiresAt: Date.now() + 30000 };
+  return enabled;
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method !== "POST") return new Response("THARI BOOKS Telegram webhook is running.", { status: 200 });
 
@@ -924,11 +944,22 @@ Deno.serve(async (req: Request) => {
     return new Response("Bot configuration missing.", { status: 500 });
   }
 
+  const { url, key } = getSupabaseSecret();
   const suppliedSecret = req.headers.get("x-telegram-bot-api-secret-token");
   if (!suppliedSecret || suppliedSecret !== webhookSecret) {
     console.warn("THARI_WEBHOOK_AUTH_FAILED");
     return new Response("Unauthorized", { status: 401 });
   }
+  try {
+    if (!(await isBotExecutionEnabled(url, key, "store_bot"))) {
+      console.info("STORE_BOT_EXECUTION_DISABLED");
+      return new Response("Bot disabled", { status: 200 });
+    }
+  } catch (error) {
+    console.error("STORE_BOT_REGISTRY_GUARD_FAILED", error instanceof Error ? error.message : "unknown");
+    return new Response("Bot registry unavailable", { status: 503 });
+  }
+
 
   // Heartbeat is sent only on /ping so routine store replies stay fast.
 
