@@ -21,6 +21,7 @@
 - [x] Support requests, complaints, suggestions, Admin replies and resolution tracking.
 - [x] Incident reporting, emergency controls and system-health notifications.
 - [x] Encrypted backup/restore scripts and GitHub Actions workflow code.
+- [x] AI E-book worker hard-disabled and daily E-book scheduler converted to a no-op; existing queue records retained.
 - [x] Operational documentation and source tracking under \`supabase/\` and \`docs/\`.
 
 ## Phase 2 — Test and fix (pending)
