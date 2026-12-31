@@ -3658,23 +3658,23 @@ async function getPendingPayments() {
 
 
   if (command === "/support") {
-    const raw = incomingText.replace(/^\\/support(?:@\\w+)?\\s*/i, "").trim();
+    const raw = incomingText.replace(/^\/support(?:@\w+)?\s*/i, "").trim();
     if (!raw) {
       const admin = await isThariAdmin(telegramUserId).catch(() => false);
       await sendTelegramMessage(botToken, chatId,
-        "🆘 THARI BOOKS — Professional Support Center\\n\\nပြဿနာ၊ မေးခွန်း သို့မဟုတ် အကြံပြုချက်ကို အောက်ပါ Menu မှ ရွေးချယ်နိုင်ပါတယ်။ Ticket တင်ပြီးနောက် အခြေအနေကိုလည်း ပြန်စစ်နိုင်ပါတယ်။",
+        "🆘 THARI BOOKS — Professional Support Center\n\nပြဿနာ၊ မေးခွန်း သို့မဟုတ် အကြံပြုချက်ကို အောက်ပါ Menu မှ ရွေးချယ်နိုင်ပါတယ်။ Ticket တင်ပြီးနောက် အခြေအနေကိုလည်း ပြန်စစ်နိုင်ပါတယ်။",
         supportMenuKeyboard(admin));
       return new Response("OK", { status: 200 });
     }
     if (raw.toLowerCase() === "help") {
       await sendTelegramMessage(botToken, chatId,
-        "🆘 THARI BOOKS — Support အသုံးပြုပုံ\\n\\n" +
-        "၁။ /support ကိုဖွင့်ပြီး အမျိုးအစားရွေးပါ။\\n" +
-        "၂။ ပြဿနာကို အသေးစိတ်ရေးပြီး ပို့ပါ။\\n" +
-        "၃။ Ticket နံပါတ်နှင့် Reference ID ရရှိပါမယ်။\\n" +
-        "၄။ /support_my သို့မဟုတ် Support Menu ရှိ “မိမိ Ticket များ” ကိုနှိပ်ပြီး အခြေအနေစစ်နိုင်ပါတယ်။\\n\\n" +
-        "အမျိုးအစားများ — help (အကူအညီ), complaint (တိုင်ကြားချက်), suggestion (အကြံပြုချက်), technical (Bot/နည်းပညာပြဿနာ)။\\n" +
-        "ဥပမာ: /support technical | Bot က /books ကို မတုံ့ပြန်ပါ။\\n\\n" +
+        "🆘 THARI BOOKS — Support အသုံးပြုပုံ\n\n" +
+        "၁။ /support ကိုဖွင့်ပြီး အမျိုးအစားရွေးပါ။\n" +
+        "၂။ ပြဿနာကို အသေးစိတ်ရေးပြီး ပို့ပါ။\n" +
+        "၃။ Ticket နံပါတ်နှင့် Reference ID ရရှိပါမယ်။\n" +
+        "၄။ /support_my သို့မဟုတ် Support Menu ရှိ “မိမိ Ticket များ” ကိုနှိပ်ပြီး အခြေအနေစစ်နိုင်ပါတယ်။\n\n" +
+        "အမျိုးအစားများ — help (အကူအညီ), complaint (တိုင်ကြားချက်), suggestion (အကြံပြုချက်), technical (Bot/နည်းပညာပြဿနာ)။\n" +
+        "ဥပမာ: /support technical | Bot က /books ကို မတုံ့ပြန်ပါ။\n\n" +
         "စာလုံး ၅ မှ ၃,၀၀၀ အထိ။ Password၊ OTP၊ PIN သို့မဟုတ် ငွေကြေးအကောင့် လျှို့ဝှက်အချက်အလက် မပို့ပါနှင့်။",
         { inline_keyboard: [[{ text: "🆘 Support Menu ဖွင့်ရန်", callback_data: "tb:support:home" }]] });
       return new Response("OK", { status: 200 });
@@ -3684,7 +3684,7 @@ async function getPendingPayments() {
     const body = parts.join("|").trim();
     if (!["help","complaint","suggestion","technical"].includes(category) || body.length < 5 || body.length > 3000) {
       await sendTelegramMessage(botToken, chatId,
-        "⚠️ Support တင်ပြပုံ မမှန်သေးပါ။\\n\\nပုံစံ: /support အမျိုးအစား | အကြောင်းအရာအသေးစိတ်\\nဥပမာ: /support technical | Bot က /books ကို မတုံ့ပြန်ပါ။\\n\\nအမျိုးအစား: help / complaint / suggestion / technical\\nစာလုံး ၅ မှ ၃,၀၀၀ အထိ ရေးပါ။",
+        "⚠️ Support တင်ပြပုံ မမှန်သေးပါ။\n\nပုံစံ: /support အမျိုးအစား | အကြောင်းအရာအသေးစိတ်\nဥပမာ: /support technical | Bot က /books ကို မတုံ့ပြန်ပါ။\n\nအမျိုးအစား: help / complaint / suggestion / technical\nစာလုံး ၅ မှ ၃,၀၀၀ အထိ ရေးပါ။",
         { inline_keyboard: [[{ text: "🆘 Support Menu", callback_data: "tb:support:home" }]] });
       return new Response("OK", { status: 200 });
     }
@@ -3695,13 +3695,13 @@ async function getPendingPayments() {
         p_category: category, p_message: body
       });
       await sendTelegramMessage(botToken, chatId,
-        "✅ Support တင်ပြချက်ကို လက်ခံရရှိပါပြီ။\\n\\n🎫 Ticket #" + t.ticket_number +
-        "\\nReference ID: " + t.id + "\\nအခြေအနေ: လက်ခံရရှိ (အသစ်)\\nဦးစားပေး: NORMAL\\n\\nAdmin ထံ အသိပေးပြီးပါပြီ။ အကြောင်းပြန်ချက်ရရှိပါက ဒီ Bot မှတစ်ဆင့် ပို့ပေးပါမယ်။",
+        "✅ Support တင်ပြချက်ကို လက်ခံရရှိပါပြီ။\n\n🎫 Ticket #" + t.ticket_number +
+        "\nReference ID: " + t.id + "\nအခြေအနေ: လက်ခံရရှိ (အသစ်)\nဦးစားပေး: NORMAL\n\nAdmin ထံ အသိပေးပြီးပါပြီ။ အကြောင်းပြန်ချက်ရရှိပါက ဒီ Bot မှတစ်ဆင့် ပို့ပေးပါမယ်။",
         { inline_keyboard: [[{ text: "📂 မိမိ Ticket များကြည့်ရန်", callback_data: "tb:support:my" }], [{ text: "🆘 Support Menu", callback_data: "tb:support:home" }]] });
       await notifyEnabledThariAdmins(botToken,
-        "📩 THARI BOOKS Support အသစ်\\nTicket #" + t.ticket_number + "\\nRole: " + t.role +
-        "\\nCategory: " + category + "\\nUser: " + (from.username ? "@" + from.username : telegramUserId) +
-        "\\nMessage: " + body.slice(0, 1000) + "\\nUUID: " + t.id + "\\n/support_pending");
+        "📩 THARI BOOKS Support အသစ်\nTicket #" + t.ticket_number + "\nRole: " + t.role +
+        "\nCategory: " + category + "\nUser: " + (from.username ? "@" + from.username : telegramUserId) +
+        "\nMessage: " + body.slice(0, 1000) + "\nUUID: " + t.id + "\n/support_pending");
     } catch (e) {
       console.error("THARI_SUPPORT_SUBMIT_FAILED", e instanceof Error ? e.name : "unknown");
       await reportThariOperationalIssue(botToken, "support_submission_failed", "Support ticket could not be stored", "update:" + updateId, "error");
@@ -3720,10 +3720,10 @@ async function getPendingPayments() {
         const statusLabel: Record<string,string> = { open:"အသစ်လက်ခံရရှိ", in_progress:"ဆောင်ရွက်နေဆဲ", resolved:"ဖြေရှင်းပြီး" };
         for (const t of tickets as any[]) {
           await sendTelegramMessage(botToken, chatId,
-            "🎫 Ticket #" + t.ticket_number + "\\nအမျိုးအစား: " + t.category +
-            "\\nအခြေအနေ: " + (statusLabel[String(t.status)] || t.status) +
-            "\\nဦးစားပေး: " + t.priority + "\\nတင်ပြချက်: " + String(t.message || "").slice(0, 800) +
-            (t.admin_reply ? "\\n\\n📩 Admin အကြောင်းပြန်ချက်:\\n" + String(t.admin_reply).slice(0, 800) : "\\n\\nAdmin အကြောင်းပြန်ချက် မရှိသေးပါ။"));
+            "🎫 Ticket #" + t.ticket_number + "\nအမျိုးအစား: " + t.category +
+            "\nအခြေအနေ: " + (statusLabel[String(t.status)] || t.status) +
+            "\nဦးစားပေး: " + t.priority + "\nတင်ပြချက်: " + String(t.message || "").slice(0, 800) +
+            (t.admin_reply ? "\n\n📩 Admin အကြောင်းပြန်ချက်:\n" + String(t.admin_reply).slice(0, 800) : "\n\nAdmin အကြောင်းပြန်ချက် မရှိသေးပါ။"));
         }
       }
     } catch (error) {
