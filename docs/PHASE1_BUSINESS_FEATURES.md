@@ -55,3 +55,11 @@ This document records the additive Telegram-first implementation. All seller and
 - Seller command: \`/product_file PRODUCT_UUID\` sends the original private file back to the verified shop owner.
 - Uploaded files stay in the private storage bucket. Buyers do not receive automatic downloads; the seller handles delivery directly after receiving payment.
 - The supported extension/MIME allowlist is enforced in the Store Bot upload handler.
+
+
+## Manual E-book production safeguard
+
+- The AI E-book worker is hard-disabled and returns \`AI_EBOOK_GENERATION_DISABLED\`.
+- The daily E-book scheduler function is a no-op; its cron job is inactive.
+- Existing queued/reviewing project records are retained without being processed or deleted.
+- The owner creates and uploads E-book files manually. No automated E-book writing, editing, formatting or publishing is enabled.
