@@ -47,3 +47,11 @@ This document records the additive Telegram-first implementation. All seller and
 - Other previously registered Admin/Catalog/Marketing/Quality/Nova bot webhooks now check their \`execution_enabled\` registry flag and return without replying while disabled. Their tokens and registry records are retained; nothing is deleted or rotated.
 - The existing PDF OCR bot remains an internal monitor/worker, not a customer-facing marketplace bot, and it also checks its registry flag.
 - Enabling any additional bot requires an explicit owner decision and an enabled registry entry.
+
+
+## Supported digital product files
+
+- Sellers may attach PDF, EPUB, DOCX, XLSX, PPTX, ZIP, RAR, MP3, M4A, WAV, MP4 or TXT files (maximum 20 MB each), or upload a separate product image.
+- Seller command: \`/product_file PRODUCT_UUID\` sends the original private file back to the verified shop owner.
+- Uploaded files stay in the private storage bucket. Buyers do not receive automatic downloads; the seller handles delivery directly after receiving payment.
+- The supported extension/MIME allowlist is enforced in the Store Bot upload handler.
