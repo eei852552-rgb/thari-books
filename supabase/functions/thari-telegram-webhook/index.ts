@@ -688,11 +688,11 @@ async function getThariPreflightReport(): Promise<string> {
   const missingBucketMimes = requiredBucketMimes.filter((mime) => !allowedBucketMimes.includes(mime));
   const bucketOk = Boolean(bucket && bucket.public === false &&
     Number(bucket.file_size_limit) >= 52428800 && missingBucketMimes.length === 0);
-  const bucketSummary = !bucket ? "Bucket unavailable" :
-    bucket.public !== false ? "Bucket must remain private" :
-    missingBucketMimes.length ? "Missing MIME types: " + missingBucketMimes.join(", ") :
-    Number(bucket.file_size_limit) < 52428800 ? "Storage limit below required 50 MB" :
-    "Private bucket / 50 MB limit / Marketplace MIME allowlist correct";
+  const bucketSummary = !bucket ? "ဖိုင်သိမ်းဆည်းရာနေရာကို မစစ်နိုင်ပါ။" :
+    bucket.public !== false ? "ဖိုင်သိမ်းဆည်းရာနေရာကို အများမြင်နိုင်သည့်ပုံစံ မဖြစ်ရပါ။" :
+    missingBucketMimes.length ? "ခွင့်ပြုထားသည့် ဖိုင်အမျိုးအစား " + missingBucketMimes.length + " မျိုး လိုနေပါသေးတယ်။" :
+    Number(bucket.file_size_limit) < 52428800 ? "ဖိုင်အရွယ်အစားကန့်သတ်ချက် 50 MB ထက်နည်းနေပါတယ်။" :
+    "သီးသန့်သိမ်းဆည်းထားပြီး 50 MB အထိ ခွင့်ပြုထားပါတယ်။ လိုအပ်တဲ့ ဖိုင်အမျိုးအစား 15 မျိုးလုံး ပါဝင်ပါတယ်။";
   const launchRows = launchResponse.ok ? await launchResponse.json() : [];
   const salesEnabled = Array.isArray(launchRows) && launchRows[0]?.sales_enabled === true;
   const dailyRows = dailyResponse.ok ? await dailyResponse.json() : [];
@@ -701,17 +701,60 @@ async function getThariPreflightReport(): Promise<string> {
   const tablesOk = tableResults.every(x => x.ok);
   const monitorOk = Boolean(snapshot && snapshot.database?.ok && snapshot.storage?.ok && Number(snapshot.autopost?.active_jobs) >= 3 && Number(snapshot.promotion_scheduler?.active_jobs) >= 1);
   const aiConfigured = ["GROQ_API_KEY","OPENROUTER_API_KEY","GEMINI_API_KEY"].filter(x => Boolean(Deno.env.get(x))).length;
-  const rows = [
-    ["Database / Marketplace Tables", tablesOk ? "PASS" : "CHECK", tableResults.map(x => x.count === null ? "?" : String(x.count)).join("/")],
-    ["Private Storage", bucketOk ? "PASS" : "CHECK", bucketSummary],
-    ["Seller Packages & Prices", planIssues.length === 0 ? "PASS" : "CHECK", planIssues.length ? "Mismatch: " + planIssues.join(", ") : "FREE/VIP/PREMIUM/BUSINESS correct"],
-    ["System Monitor / Cron", monitorOk ? "PASS" : "CHECK", monitorOk ? "3 Auto Post + Promotion Scheduler active" : "Cron/Snapshot needs review"],
-    ["AI Provider Keys", aiConfigured > 0 ? "CONFIGURED" : "CHECK", aiConfigured + "/3 keys present; live response not tested"],
-    ["Daily Report", daily?.status === "sent" ? "PASS" : daily?.status === "failed" ? "FAILED" : "PENDING", daily ? String(daily.report_date) + " / " + String(daily.status) : "No report record yet"],
-    ["Sales Gate", salesEnabled ? "OPEN" : "CLOSED", salesEnabled ? "⚠️ Sales is open" : "Safely closed"]
-  ];
-  return "🧪 THARI BOOKS — READ-ONLY PREFLIGHT\n\n" + rows.map(x => (x[1] === "PASS" ? "✅ " : x[1] === "FAILED" ? "❌ " : "⚠️ ") + x[0] + ": " + x[1] + "\n" + x[2]).join("\n\n") +
-    "\n\nမှတ်ချက်: ဤစစ်ဆေးမှုသည် Database/Configuration အခြေအနေကိုသာ ဖတ်ရှုခြင်းဖြစ်ပြီး Telegram Buyer/Seller E2E၊ WavePay လက်ခံရရှိမှုနှင့် AI Live API ကို အစားမထိုးပါ။ Sales Gate ကို မပြောင်းလဲပါ။";
+  const dailyState = daily?.status === "sent" ? "ပို့ပြီး" :
+    daily?.status === "failed" ? "ပို့မရခဲ့" :
+    daily?.status === "ready" ? "ပြင်ဆင်ပြီး၊ မပို့ရသေး" :
+    daily ? "စောင့်ဆိုင်းနေ" : "မှတ်တမ်းမရှိသေး";
+  const dailyIcon = daily?.status === "sent" ? "✅" : daily?.status === "failed" ? "❌" : "⚠️";
+  const countText = (x: {count:number|null}) => x.count === null ? "မသိနိုင်" : String(x.count);
+  const coreOk = tablesOk && bucketOk && planIssues.length === 0 && monitorOk;
+  const lines = [
+    "🧪 THARI BOOKS — စနစ်အခြေအနေ စစ်ဆေးချက်",
+    "",
+    "ဒီစစ်ဆေးမှုက လက်ရှိစနစ်အခြေအနေကို ကြည့်ရှုတာပါ။ အော်ဒါ၊ ငွေပေးချေမှုနဲ့ အရောင်းဖွင့်/ပိတ် အခြေအနေကို မပြောင်းလဲပါ။",
+    "",
+    (tablesOk ? "✅" : "❌") + " ၁။ အချက်အလက်သိမ်းဆည်းမှု — " + (tablesOk ? "အဆင်ပြေ" : "စစ်ဆေးရန်လို"),
+    "Seller " + countText(sellers) + " ယောက် | ပစ္စည်း " + countText(products) + " ခု",
+    "Order " + countText(orders) + " ခု | Package ငွေပေးချေမှု " + countText(payments) + " ခု",
+    "အကူအညီတောင်းခံမှု " + countText(support) + " ခု",
+    tablesOk ? "အချက်အလက်သိမ်းဆည်းရာနေရာတွေကို ဖတ်ရှုနိုင်ပါတယ်။" : "အချို့ဇယားတွေကို ဖတ်မရပါ။ Admin က ထပ်စစ်ဖို့လိုပါတယ်။",
+    "",
+    (bucketOk ? "✅" : "❌") + " ၂။ စာအုပ်/ဖိုင် သိမ်းဆည်းမှု — " + (bucketOk ? "အဆင်ပြေ" : "စစ်ဆေးရန်လို"),
+    bucketSummary,
+    "",
+    (planIssues.length === 0 ? "✅" : "❌") + " ၃။ Seller Package နဲ့ ဈေးနှုန်း — " + (planIssues.length === 0 ? "မှန်ကန်" : "စစ်ဆေးရန်လို"),
+    planIssues.length ? "မကိုက်ညီတဲ့ Package: " + planIssues.join(", ") : "FREE 0 ကျပ် / 3 ခု / ကြော်ငြာ 0 ခု",
+    planIssues.length ? "" : "VIP 10,000 ကျပ် / 10 ခု / ကြော်ငြာ 0 ခု",
+    planIssues.length ? "" : "PREMIUM 20,000 ကျပ် / 50 ခု / ကြော်ငြာ 4 ခု",
+    planIssues.length ? "" : "BUSINESS 35,000 ကျပ် / 200 ခု / ကြော်ငြာ 12 ခု",
+    "",
+    (monitorOk ? "✅" : "❌") + " ၄။ အလိုအလျောက် လုပ်ဆောင်မှု — " + (monitorOk ? "အလုပ်လုပ်ရန် အသင့်" : "စစ်ဆေးရန်လို"),
+    monitorOk ? "အလိုအလျောက်တင်စနစ် 3 ခုနဲ့ Promotion အချိန်ဇယားစနစ် အသက်ဝင်နေပါတယ်။" : "အလိုအလျောက်တင်စနစ် သို့မဟုတ် စောင့်ကြည့်စနစ်ကို ထပ်စစ်ဖို့လိုပါတယ်။",
+    "",
+    (aiConfigured === 3 ? "✅" : "⚠️") + " ၅။ AI ချိတ်ဆက်ရန် ပြင်ဆင်မှု — " + aiConfigured + "/3 ခု",
+    aiConfigured === 3 ? "AI ဝန်ဆောင်မှု 3 ခုရဲ့ ချိတ်ဆက်ရန်သော့တွေ ရှိပါတယ်။ AI ကို တကယ်မေးပြီး အဖြေရမရတော့ မစမ်းရသေးပါ။" :
+      aiConfigured > 0 ? "AI ချိတ်ဆက်ရန်သော့ အချို့သာ ရှိပါတယ်။ AI အဖြေထုတ်နိုင်မှုကို မစမ်းရသေးပါ။" :
+      "AI ချိတ်ဆက်ရန်သော့ မတွေ့ပါ။",
+    "",
+    dailyIcon + " ၆။ နေ့စဉ်အစီရင်ခံစာ — " + dailyState,
+    daily ? "နောက်ဆုံးမှတ်တမ်းရက်စွဲ: " + String(daily.report_date) : "နေ့စဉ်အစီရင်ခံစာ မှတ်တမ်း မတွေ့သေးပါ။",
+    daily?.status === "ready" ? "အစီရင်ခံစာ ပြင်ဆင်ပြီးပါပြီ။ ပို့ပြီးကြောင်းတော့ မဆိုလိုသေးပါ။" :
+      daily?.status === "sent" ? "အစီရင်ခံစာ ပို့ပြီးကြောင်း မှတ်တမ်းရှိပါတယ်။" :
+      daily?.status === "failed" ? "အစီရင်ခံစာ ပို့ရာမှာ အမှားရှိခဲ့ပါတယ်။" :
+      "အစီရင်ခံစာအခြေအနေကို Admin က ထပ်စစ်သင့်ပါတယ်။",
+    "",
+    (salesEnabled ? "⚠️" : "🔒") + " ၇။ အရောင်းစနစ် — " + (salesEnabled ? "ဖွင့်ထားသည်" : "ပိတ်ထားသည်"),
+    salesEnabled ? "အရောင်းဖွင့်ထားပါတယ်။ လက်ရှိစမ်းသပ်မှုအတွင်း Admin ခွင့်ပြုချက်မရှိဘဲ မပြောင်းပါနဲ့။" :
+      "အရောင်းကို လုံခြုံစွာ ပိတ်ထားပါတယ်။ စမ်းသပ်နေစဉ် ဒီအတိုင်းထားပါမယ်။",
+    "",
+    "📌 အကျဉ်းချုပ်",
+    coreOk ? "အဓိကစနစ်ပြင်ဆင်မှုတွေ အဆင်ပြေပါတယ်။ အောက်မှာ ဖော်ပြထားတဲ့ AI၊ Report နဲ့ လက်တွေ့အသုံးပြုမှုတွေကို သီးခြားစမ်းသပ်ဖို့ ကျန်ပါသေးတယ်။" :
+      "အဓိကစနစ်အချို့မှာ စစ်ဆေးရန်လိုနေပါတယ်။ အမှားပြထားတဲ့အပိုင်းတွေကို အရင်ပြင်ဆင်ပါ။",
+    "",
+    "မစမ်းရသေးတဲ့အရာများ: ဝယ်သူ/ရောင်းသူ လုပ်ငန်းစဉ်အပြည့်အစုံ၊ WavePay ငွေလက်ခံမှု၊ AI တကယ်အဖြေထုတ်မှုနဲ့ Backup ဖိုင်ပြန်ယူနိုင်မှု။",
+    "သတိ: ဒီစစ်ဆေးမှုက ဖတ်ရှုစစ်ဆေးခြင်းသာဖြစ်ပြီး Sales Gate ကို မဖွင့်ပါ။"
+  ].filter((line, index, all) => line !== "" || (index > 0 && all[index - 1] !== "")).join("\n");
+  return lines;
 }
 
 async function getThariAdminDashboard(botToken:string):Promise<string> {
