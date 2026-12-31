@@ -60,11 +60,11 @@ allowed_mime_types=[
     "image/webp",
 ]
 status,body=api("/storage/v1/bucket/"+bucket)
-bucket_config={"public":False,"fileSizeLimit":52428800,"allowedMimeTypes":allowed_mime_types}
+bucket_config={"public":False,"file_size_limit":52428800,"allowed_mime_types":allowed_mime_types}
 if status==404:
     status,body=api("/storage/v1/bucket","POST",{"id":bucket,"name":bucket,**bucket_config})
 elif status==200:
-    status,body=api("/storage/v1/bucket/"+bucket,"PUT",bucket_config)
+    status,body=api("/storage/v1/bucket/"+bucket,"PUT",{"id":bucket,"name":bucket,**bucket_config})
 if status not in (200,201): raise SystemExit("Could not ensure private marketplace-compatible bucket exists: HTTP "+str(status))
 # Refuse to mix a restore with existing objects.
 status,body=api("/storage/v1/object/list/"+bucket,"POST",{"prefix":"","limit":1,"offset":0})
