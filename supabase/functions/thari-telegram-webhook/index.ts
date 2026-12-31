@@ -3513,7 +3513,28 @@ async function getPendingPayments() {
     const raw=incomingText.replace(/^\/support(?:@\w+)?\s*/i,""); const parts=raw.split("|");
     const category=(parts.shift()||"").trim().toLowerCase(); const body=parts.join("|").trim();
     if(!["help","complaint","suggestion","technical"].includes(category)||body.length<5||body.length>3000){
-      await sendTelegramMessage(botToken,chatId,"ပုံစံ: /support help | အကြောင်းအရာ\nအမျိုးအစား: help / complaint / suggestion / technical"); return new Response("OK",{status:200});
+      await sendTelegramLongMessage(botToken,chatId,
+        "🆘 THARI BOOKS — အကူအညီ၊ တိုင်ကြားချက်နှင့် အကြံပြုချက်\n\n"+
+        "📌 တင်ပြရန် ပုံစံ\n"+
+        "/support အမျိုးအစား | အကြောင်းအရာအသေးစိတ်\n\n"+
+        "အမျိုးအစား ၄ မျိုးထဲမှ တစ်မျိုးကို ရွေးပါ —\n"+
+        "1. help — အသုံးပြုပုံ၊ စာအုပ်ဝယ်ယူပုံ စသည့် အကူအညီလိုပါက\n"+
+        "2. complaint — ဝန်ဆောင်မှု၊ အော်ဒါ သို့မဟုတ် အခြားကိစ္စတစ်ခုကို တိုင်ကြားလိုပါက\n"+
+        "3. suggestion — ဝန်ဆောင်မှု ပိုကောင်းလာစေရန် အကြံပြုလိုပါက\n"+
+        "4. technical — Bot အလုပ်မလုပ်ခြင်း၊ Error၊ ဖိုင်ဖွင့်/ဒေါင်းလုဒ် ပြဿနာရှိပါက\n\n"+
+        "📝 အသုံးပြုပုံ ဥပမာများ\n"+
+        "/support help | စာအုပ်ဝယ်ယူပုံကို ရှင်းပြပေးပါ။\n"+
+        "/support complaint | ငွေလွှဲပြီးနောက် အော်ဒါအခြေအနေ မပြောင်းသေးပါ။\n"+
+        "/support suggestion | စာအုပ်အမျိုးအစားအလိုက် ရှာဖွေနိုင်အောင် ထည့်ပေးပါ။\n"+
+        "/support technical | /books ကိုနှိပ်တဲ့အခါ Error ပြနေပါတယ်။\n\n"+
+        "⚠️ သတိပြုရန်\n"+
+        "• အမျိုးအစားနောက်မှာ | သင်္ကေတတစ်ခု ထည့်ပြီး ပြဿနာ/မေးခွန်းကို ရှင်းပြပါ။\n"+
+        "• အကြောင်းအရာသည် အနည်းဆုံး စာလုံး ၅ လုံး၊ အများဆုံး ၃,၀၀၀ လုံး ဖြစ်ရပါမယ်။\n"+
+        "• ဖြစ်ပွားသည့်အချိန်၊ သက်ဆိုင်ရာ Order နံပါတ်နှင့် Error စာသားရှိပါက ထည့်ရေးပါ။\n"+
+        "• Password၊ OTP၊ လျှို့ဝှက်ကုဒ် သို့မဟုတ် ငွေကြေးအကောင့် လျှို့ဝှက်အချက်အလက်များ မပို့ပါနှင့်။\n\n"+
+        "ပုံစံမှန်ကန်စွာ တင်ပြီးပါက Ticket နံပါတ်နှင့် Reference ID ရရှိပါမယ်။ Admin ထံလည်း အကြောင်းကြားပေးပါမယ်။\n"+
+        "ဤအကူအညီစာမျက်နှာကို ကြည့်ရုံဖြင့် Ticket မတင်သေးပါ။");
+      return new Response("OK",{status:200});
     }
     try {
       const t=await callRpc("thari_create_support_ticket",{p_user_id:telegramUserId,p_username:typeof from.username==="string"?from.username:null,p_display_name:[from.first_name,from.last_name].filter(Boolean).join(" "),p_category:category,p_message:body});
@@ -3792,31 +3813,63 @@ async function getPendingPayments() {
   }
 
   if(command==="/system_events") {
-    if(!(await isThariAdmin(telegramUserId).catch(()=>false))) {
+    if(!(await isThariAdmin(telegramUserId).catch(() => false))) {
       await sendTelegramMessage(botToken,chatId,"⛔ Admin သာ အသုံးပြုနိုင်ပါတယ်။");
       return new Response("OK",{status:200});
     }
     try {
       const report=await getThariOperationalEvents();
-      const lines=report.rows.map((x:any)=>
-        "• ["+String(x.severity||"info").toUpperCase()+"] "+String(x.event_type||"event")+
-        "\\n"+String(x.summary||"-").slice(0,260)+
-        "\\nအချိန်: "+String(x.occurred_at||x.created_at||"-")+
-        (x.source_reference?"\\nRef: "+String(x.source_reference):"")
-      );
+      const cleanText=(value:unknown)=>String(value??"-")
+        .replace(/&#91;/g,"[").replace(/&#93;/g,"]")
+        .replace(/&amp;/g,"&").replace(/&quot;/g,'"').replace(/&#39;/g,"'")
+        .replace(/\\_/g,"_").replace(/\\\\/g,"");
+      const formatTime=(value:unknown)=>{
+        const date=new Date(String(value??""));
+        if(Number.isNaN(date.getTime())) return "အချိန် မသိရသေးပါ";
+        return new Intl.DateTimeFormat("en-GB",{
+          timeZone:"Asia/Yangon",year:"numeric",month:"2-digit",day:"2-digit",
+          hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false
+        }).format(date)+" (မြန်မာစံတော်ချိန်)";
+      };
+      const severityText=(value:unknown)=>{
+        const level=String(value||"info").toLowerCase();
+        if(level==="error"||level==="critical"||level==="fatal") return "အမှား";
+        if(level==="warning"||level==="warn") return "သတိပေးချက်";
+        return "အချက်အလက်";
+      };
+      const lines=report.rows.map((x:any,i:number)=>{
+        const eventName=cleanText(x.event_type||"အမည်မသိ Event").replace(/[_-]+/g," ");
+        return (i+1)+". "+severityText(x.severity)+" — "+eventName+
+          "\nအသေးစိတ်: "+cleanText(x.summary).slice(0,240)+
+          "\nဖြစ်ပွားချိန်: "+formatTime(x.occurred_at||x.created_at)+
+          (x.source_reference?"\nကိုးကားအမှတ်: "+cleanText(x.source_reference):"");
+      });
+      const recentSummary=report.last24h===0
+        ? "နောက်ဆုံး ၂၄ နာရီအတွင်း Event အသစ် မရှိပါ။"
+        : "နောက်ဆုံး ၂၄ နာရီအတွင်း Event "+report.last24h+" ခု ရှိပါတယ်။";
+      const errorSummary=report.errors24h===0
+        ? "အမှားမှတ်တမ်း မတွေ့ပါ။"
+        : "အမှားမှတ်တမ်း "+report.errors24h+" ခု ရှိပါတယ်။";
       await sendTelegramLongMessage(botToken,chatId,
-        "🧾 THARI BOOKS — Operational Event Log"+
-        "\\nနောက်ဆုံး ၂၄ နာရီ Events: "+report.last24h+
-        "\\nError Events: "+report.errors24h+
-        "\\n\\nနောက်ဆုံးမှတ်တမ်း ၁၂ ခု:\\n"+
-        (lines.join("\\n\\n")||"မှတ်တမ်းမရှိသေးပါ။")+
-        "\\n\\nမှတ်ချက်: ဤစာရင်းသည် system operational events သာဖြစ်ပြီး Admin action အားလုံး၏ audit trail မဟုတ်သေးပါ။"
+        "🧾 THARI BOOKS — စနစ်လုပ်ဆောင်မှုမှတ်တမ်း"+
+        "\n\n📊 နောက်ဆုံး ၂၄ နာရီ အခြေအနေ"+
+        "\n• Event စုစုပေါင်း: "+report.last24h+" ခု"+
+        "\n• အမှားမှတ်တမ်း: "+report.errors24h+" ခု"+
+        "\n"+recentSummary+
+        "\n"+errorSummary+
+        "\n\n📚 နောက်ဆုံးရရှိထားသော မှတ်တမ်း (၁၂ ခုအထိ)"+
+        "\nမှတ်ချက် — အောက်ပါမှတ်တမ်းများတွင် ၂၄ နာရီကျော်ခဲ့သော မှတ်တမ်းဟောင်းများလည်း ပါဝင်နိုင်ပါတယ်။"+
+        "\n\n"+(lines.join("\n\n")||"ပြသရန် မှတ်တမ်း မရှိသေးပါ။")+
+        "\n\n🔎 သိထားရန်"+
+        "\nဤစာရင်းသည် စနစ်၏ လုပ်ဆောင်မှုမှတ်တမ်းများကိုသာ ပြသပါသည်။ Admin ၏ လုပ်ဆောင်ချက်အားလုံးကို မပြသသေးပါ။"+
+        "\nAdmin လုပ်ဆောင်ချက်များကို သီးခြားကြည့်ရန် /admin_audit ကို အသုံးပြုပါ။"+
+        "\n\n🔒 ဤ Command သည် ကြည့်ရှုရန်သာဖြစ်ပြီး အရောင်း၊ Order သို့မဟုတ် Payment အခြေအနေကို မပြောင်းလဲပါ။"
       );
     } catch(e) {
       console.error("THARI_SYSTEM_EVENTS_READ_FAILED",e instanceof Error?e.name:"unknown");
-      await sendTelegramMessage(botToken,chatId,"Operational Log ကို ယခုဖတ်မရပါ။ /system_health ဖြင့် စစ်ဆေးပါ။");
+      await sendTelegramMessage(botToken,chatId,"စနစ်လုပ်ဆောင်မှုမှတ်တမ်းကို ယခုဖတ်မရပါ။ /system_health ဖြင့် စစ်ဆေးပြီး နောက်မှ ထပ်စမ်းပါ။");
     }
-    return new Response("OK",{status:200});
+    return new Response("OK", {status:200});
   }
 
   if (command === "/order_admin_history") {
