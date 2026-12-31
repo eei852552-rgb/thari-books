@@ -643,7 +643,7 @@ async function notifyEnabledThariAdmins(botToken: string, message: string) {
 }
 
 async function reportThariOperationalIssue(botToken:string,eventType:string,summary:string,sourceRef:string,severity:string="warning") {
- try { const {url,key}=getSupabaseSecret(); const response=await fetch(new URL("/rest/v1/thari_operational_events",url),{method:"POST",headers:{apikey:key,authorization:"Bearer "+key,"content-type":"application/json","Prefer":"return=minimal"},body:JSON.stringify({department_id:"marketplace",bot_code:"THARIBOOKS_StoreBot",severity,event_type:eventType,summary:summary.slice(0,500),details:{source:"telegram_webhook",safe:true},source_reference:sourceRef.slice(0,120)})}); if(!response.ok)console.error("THARI_OPERATIONAL_EVENT_WRITE_FAILED",response.status); } catch { console.error("THARI_OPERATIONAL_EVENT_WRITE_FAILED"); }
+ try { const {url,key}=getSupabaseSecret(); const response=await fetch(new URL("/rest/v1/thari_operational_events",url),{method:"POST",headers:{apikey:key,authorization:"Bearer "+key,"content-type":"application/json","Prefer":"return=minimal"},body:JSON.stringify({department_id:"security_tech",bot_code:"store_bot",severity,event_type:eventType,summary:summary.slice(0,500),details:{source:"telegram_webhook",safe:true},source_reference:sourceRef.slice(0,120)})}); if(!response.ok)console.error("THARI_OPERATIONAL_EVENT_WRITE_FAILED",response.status); } catch { console.error("THARI_OPERATIONAL_EVENT_WRITE_FAILED"); }
  await notifyEnabledThariAdmins(botToken,"⚠️ THARI BOOKS System Alert\nSeverity: "+severity.toUpperCase()+"\nComponent: "+eventType+"\nSummary: "+summary.slice(0,500)+"\nReference: "+sourceRef+"\n/system_health ဖြင့် စစ်ဆေးပါ။");
 }
 
@@ -669,13 +669,30 @@ async function getThariPreflightReport(): Promise<string> {
     callRpc("thari_monitor_snapshot", {}).catch(() => null)
   ]);
   const plans = plansResponse.ok ? await plansResponse.json() : [];
-  const expected = { free: [0,3,0], vip: [10000,10,1], premium: [20000,50,4], business: [35000,200,12] } as Record<string,number[]>;
+  const expected = { free: [0,3,0], vip: [10000,10,0], premium: [20000,50,4], business: [35000,200,12] } as Record<string,number[]>;
   const planIssues: string[] = [];
   for (const [code, values] of Object.entries(expected)) {
     const plan = Array.isArray(plans) ? plans.find((x: any) => x.plan_code === code) : null;
     if (!plan || plan.is_active !== true || Number(plan.monthly_price_mmk) !== values[0] || Number(plan.max_products) !== values[1] || Number(plan.feature_matrix?.monthly_ads || 0) !== values[2]) planIssues.push(code.toUpperCase());
   }
   const bucket = bucketResponse.ok ? await bucketResponse.json() : null;
+  const requiredBucketMimes = [
+    "application/pdf", "application/epub+zip",
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+    "application/zip", "application/vnd.rar", "audio/mpeg", "audio/mp4",
+    "audio/wav", "video/mp4", "text/plain", "image/jpeg", "image/png", "image/webp"
+  ];
+  const allowedBucketMimes = Array.isArray(bucket?.allowed_mime_types) ? bucket.allowed_mime_types : [];
+  const missingBucketMimes = requiredBucketMimes.filter((mime) => !allowedBucketMimes.includes(mime));
+  const bucketOk = Boolean(bucket && bucket.public === false &&
+    Number(bucket.file_size_limit) >= 52428800 && missingBucketMimes.length === 0);
+  const bucketSummary = !bucket ? "Bucket unavailable" :
+    bucket.public !== false ? "Bucket must remain private" :
+    missingBucketMimes.length ? "Missing MIME types: " + missingBucketMimes.join(", ") :
+    Number(bucket.file_size_limit) < 52428800 ? "Storage limit below required 50 MB" :
+    "Private bucket / 50 MB limit / Marketplace MIME allowlist correct";
   const launchRows = launchResponse.ok ? await launchResponse.json() : [];
   const salesEnabled = Array.isArray(launchRows) && launchRows[0]?.sales_enabled === true;
   const dailyRows = dailyResponse.ok ? await dailyResponse.json() : [];
@@ -686,7 +703,7 @@ async function getThariPreflightReport(): Promise<string> {
   const aiConfigured = ["GROQ_API_KEY","OPENROUTER_API_KEY","GEMINI_API_KEY"].filter(x => Boolean(Deno.env.get(x))).length;
   const rows = [
     ["Database / Marketplace Tables", tablesOk ? "PASS" : "CHECK", tableResults.map(x => x.count === null ? "?" : String(x.count)).join("/")],
-    ["Private Storage", bucket && bucket.public === false ? "PASS" : "CHECK", bucket ? "Private bucket" : "Bucket unavailable"],
+    ["Private Storage", bucketOk ? "PASS" : "CHECK", bucketSummary],
     ["Seller Packages & Prices", planIssues.length === 0 ? "PASS" : "CHECK", planIssues.length ? "Mismatch: " + planIssues.join(", ") : "FREE/VIP/PREMIUM/BUSINESS correct"],
     ["System Monitor / Cron", monitorOk ? "PASS" : "CHECK", monitorOk ? "3 Auto Post + Promotion Scheduler active" : "Cron/Snapshot needs review"],
     ["AI Provider Keys", aiConfigured > 0 ? "CONFIGURED" : "CHECK", aiConfigured + "/3 keys present; live response not tested"],
