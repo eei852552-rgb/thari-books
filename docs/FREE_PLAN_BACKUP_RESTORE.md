@@ -34,21 +34,18 @@ Then open Actions → THARI BOOKS Free Plan Backup → Run workflow. Confirm the
 
 ## Restore procedure — NEW EMPTY PROJECT ONLY
 
-Never restore over the live THARI BOOKS project. Create a separate empty Supabase project first and verify its project reference. Ensure the private bucket thari-books-private exists there with the same 50 MB limit and PDF/JPEG/PNG/WebP MIME allowlist.
+Never restore over the live THARI BOOKS project. Create a separate empty Supabase project first and verify its project reference. Do not pause, delete, or overwrite the production project. Ensure you have PostgreSQL client tools and OpenSSL installed.
 
-On a trusted computer with PostgreSQL client tools and OpenSSL:
-
-1. Verify checksum: sha256sum -c <archive>.enc.sha256.
-2. Decrypt: openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 -in <archive>.enc -out restore.tar.gz (OpenSSL prompts for passphrase).
-3. Extract: mkdir restore && tar -xzf restore.tar.gz -C restore.
-4. Inspect restore/manifest.json and confirm the project and backup date.
-5. Restore public schema into the new empty project's database: pg_restore --no-owner --no-acl --clean --if-exists --dbname="$NEW_DATABASE_URL" restore/public-schema.dump.
-6. Upload every file under restore/storage/ to the new project's private thari-books-private bucket, preserving relative paths. Use the Supabase Storage dashboard or a trusted script with the new project's service key; never make the bucket public.
-7. Recreate Edge Functions, secrets, Vault values, cron jobs, Auth configuration/users, Telegram webhook and provider integrations from separately protected records. Do not copy old secrets into GitHub.
-8. Verify RLS, bucket privacy, Admin access, order records, PDF downloads, webhook configuration and monitoring before considering recovery complete.
+1. Download the encrypted artifact and checksum; verify with sha256sum -c <archive>.enc.sha256.
+2. Create a separate, empty Supabase project on an allowed free slot. Note that the Free organization has a limit on active projects; do not create a paid project or exceed plan limits.
+3. Set environment variables locally: RESTORE_DATABASE_URL, RESTORE_SUPABASE_URL, RESTORE_SERVICE_ROLE_KEY, BACKUP_PASSPHRASE, and RESTORE_CONFIRM=RESTORE_TO_NEW_EMPTY_PROJECT. Never put these values in this repository or chat.
+4. Run: python3 scripts/free-plan-restore.py <archive>.enc
+5. The restore script decrypts, validates archive paths, refuses a target with existing public tables or bucket objects, restores the public schema and uploads files to a private bucket.
+6. Recreate Edge Functions, secrets, Vault values, cron jobs, Auth configuration/users, Telegram webhook and provider integrations from separately protected records.
+7. Verify RLS, bucket privacy, Admin access, order records, PDF downloads, webhook configuration and monitoring before considering recovery complete.
 
 Do not enable Sales on the restored project until a full test and explicit owner approval. Keep the original production project untouched during the restore drill.
 
 ## Important
 
-A database dump does not include Storage object bytes. This workflow exports the private bucket separately. Supabase Free does not provide automatic daily database backups; use this export workflow and retain independent copies.
+A database dump does not include Storage object bytes. This workflow exports the private bucket separately. Supabase Free does not provide automatic daily database backups; use this export workflow and retain independent copies. This is not a tested recovery until a restore drill succeeds.
