@@ -71,11 +71,29 @@ status,body=api("/storage/v1/object/list/"+bucket,"POST",{"prefix":"","limit":1,
 if status!=200: raise SystemExit("Could not inspect target bucket: "+str(status))
 if json.loads(body): raise SystemExit("Target bucket is not empty. Refusing to mix restored files with existing objects.")
 storage=root/"storage"
+mime_by_suffix={
+    ".pdf":"application/pdf",
+    ".epub":"application/epub+zip",
+    ".docx":"application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    ".xlsx":"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    ".pptx":"application/vnd.openxmlformats-officedocument.presentationml.presentation",
+    ".zip":"application/zip",
+    ".rar":"application/vnd.rar",
+    ".mp3":"audio/mpeg",
+    ".m4a":"audio/mp4",
+    ".wav":"audio/wav",
+    ".mp4":"video/mp4",
+    ".txt":"text/plain",
+    ".jpg":"image/jpeg",
+    ".jpeg":"image/jpeg",
+    ".png":"image/png",
+    ".webp":"image/webp",
+}
 for file in storage.rglob("*"):
     if not file.is_file(): continue
     rel=file.relative_to(storage).as_posix()
     encoded=urllib.parse.quote(rel,safe="/")
-    mime=mimetypes.guess_type(rel)[0] or "application/octet-stream"
+    mime=mime_by_suffix.get(file.suffix.lower()) or mimetypes.guess_type(rel)[0] or "application/octet-stream"
     status,body=api("/storage/v1/object/"+bucket+"/"+encoded,"POST",file.read_bytes(),mime)
     if status not in (200,201): raise SystemExit(f"Upload failed for {rel}: HTTP {status}")
     print("Restored Storage object:",rel)
