@@ -89,7 +89,7 @@ Deno.serve(async (req: Request) => {
       const priorRows = await prior.json(); if (Array.isArray(priorRows) && priorRows.length) continue;
       await rest(url, key, "/rest/v1/thari_operational_events", { method: "POST",
         headers: { "content-type": "application/json", prefer: "return=minimal" },
-        body: JSON.stringify({ department_id: "marketplace", bot_code: "THARIBOOKS_StoreBot", severity: issue.severity,
+        body: JSON.stringify({ department_id: "security_tech", bot_code: "store_bot", severity: issue.severity,
           event_type: issue.type, summary: issue.summary, details: { source: "scheduled_system_monitor", safe: true },
           source_reference: "system-monitor-" + new Date().toISOString() }) });
       const adminsResponse = await rest(url, key, "/rest/v1/thari_admins?select=telegram_user_id&enabled=eq.true");
