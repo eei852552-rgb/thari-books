@@ -45,6 +45,9 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Validate backup and restore scripts
+        run: python3 -m py_compile scripts/free-plan-backup.py scripts/free-plan-restore.py
+
       - name: TypeScript check
         run: pnpm check
 
