@@ -1,18 +1,50 @@
-# THARi BOOKS — ဆက်လက်တည်ဆောက်မှု TODO
+# THARI BOOKS — Phase Checklist
 
-## ပြီးစီးရန် ရည်မှန်းချက်များ
+## Phase 1 — Build
 
-- [x] **Professional homepage နှင့် mobile-first shell** — THARi BOOKS ပင်မစာမျက်နှာတွင် header, brand, navigation, search, hero, category/library sections, book grid, about/footer, mobile menu နှင့် responsive touch targets ပါဝင်သည်။
-- [x] **Category browsing** — အမျိုးအစားခလုတ်များမှ ချက်ချင်း filter လုပ်နိုင်သည်။ School textbook inventory အသစ် မထည့်ထားပါ။
-- [x] **Search** — စာအုပ်အမည်၊ စာရေးသူအမည် (မြန်မာ/အင်္ဂလိပ်)၊ အမျိုးအစားနှင့် description တွင် live search လုပ်နိုင်ပြီး empty state ပါရှိသည်။
-- [x] **Book detail and reading links** — စာအုပ်တိုင်းတွင် local cover asset, title, author, summary, THARi reader action နှင့် Project Gutenberg original link သီးခြားပြထားသည်။ ရှိပြီးသားစာအုပ်/အခန်း data ကို preserve လုပ်ထားသည်။
-- [x] **Chapter-level illustration system** — Chapter record တွင် optional `illustration` metadata (`src`, alt text, caption) ထည့်နိုင်ပြီး reader တွင် သီးခြား original SVG panel အဖြစ် ပြသည်။ Page scan မသုံးပါ။
-- [x] **Burmese/English switching** — Homepage UI နှင့် reader content ကို မြန်မာ/English ပြောင်းနိုင်သည်။ Chapter II ၏ `summary`/abridged label ကို ထိန်းသိမ်းထားသည်။
-- [x] **Last-read resume** — စာအုပ်၊ အခန်း၊ page နှင့် reader language ကို browser `localStorage` တွင် အခမဲ့သိမ်းပြီး reader ပြန်ဖွင့်ရာတွင် ဆက်ဖတ်နိုင်သည်။ Storage မရလျှင် reader ဆက်အလုပ်လုပ်သည်။
-- [x] **Rights and paid-service constraints** — Paid service/backend/login/payment မထည့်ပါ။ Full-book file များကို re-host မလုပ်ဘဲ original source links နှင့် rights notes ကို ဆက်လက်ဖော်ပြထားသည်။
-- [x] **Validation and handoff** — `pnpm check`, `pnpm build:static`, `pnpm test`, preview HTTP/asset checks နှင့် browser click-through စမ်းသပ်ပြီးပါပြီ။ Production deploy မလုပ်ထားပါ။
+- [x] Telegram-first operating model using the existing \`@THARIBOOKS_StoreBot\`.
+- [x] Bot registry aligned: Store Bot execution enabled; dormant Admin/Catalog/Marketing/Quality/Nova webhooks fail closed when registry execution is disabled.
+- [x] Seller registration, rights confirmation, Admin approval and seller package state.
+- [x] FREE/VIP/PREMIUM/BUSINESS package limits and 7-day post-approval trial.
+- [x] WavePay-only seller subscription payment workflow with manual Admin receipt verification.
+- [x] 0% Marketplace commission; buyer payments go directly to sellers.
+- [x] Product listing, cover images and private file storage for PDF, EPUB, DOCX, XLSX, PPTX, ZIP, RAR, MP3, M4A, WAV, MP4 and TXT (20 MB maximum per file).
+- [x] Seller-only original file retrieval using \`/product_file PRODUCT_UUID\`.
+- [x] Admin product approval before public visibility.
+- [x] Approved-product channel autopost and Telegram Marketplace listing.
+- [x] Marketplace order lifecycle, seller notifications and order event history.
+- [x] BUSINESS staff management (maximum 3; order-manager permissions only).
+- [x] BUSINESS brand profile fields and public product-detail display.
+- [x] BUSINESS advanced reports; PREMIUM/BUSINESS seller reports and customer records.
+- [x] PREMIUM/BUSINESS featured requests, Admin approval/rejection and plan priority.
+- [x] Seller promotion quotas and AI assistance.
+- [x] Support requests, complaints, suggestions, Admin replies and resolution tracking.
+- [x] Incident reporting, emergency controls and system-health notifications.
+- [x] Encrypted backup/restore scripts and GitHub Actions workflow code.
+- [x] Operational documentation and source tracking under \`supabase/\` and \`docs/\`.
 
-## Status notes
+## Phase 2 — Test and fix (pending)
 
-- ရှိပြီးသား bilingual reader, public-domain source links, rights notes နှင့် curriculum data များကို preserve လုပ်ထားသည်။
-- ဤအဆင့်တွင် backend/database/login/payment/membership/upload flow မထည့်ပါ။
+- [ ] Confirm latest GitHub CI and deployment workflows pass.
+- [ ] Verify Telegram seller registration, approval, plan expiry and package limits.
+- [ ] Verify all supported file formats, 20 MB limits, private storage and seller-only file retrieval.
+- [ ] Verify Admin product approval, public Marketplace visibility and channel autopost.
+- [ ] Verify buyer/seller order transitions and audit events.
+- [ ] Verify staff access, three-person limit, expiry guard and inability to verify payments.
+- [ ] Verify branded store details, advanced reports and featured-product priority.
+- [ ] Verify support, Admin replies, incidents, emergency controls and system-health notifications.
+- [ ] Add the four required GitHub Actions secrets directly in GitHub (never share values in chat).
+- [ ] Run the encrypted backup workflow and verify the encrypted artifact and SHA-256 sidecar.
+- [ ] Complete a restore drill into a new empty Supabase project only.
+- [ ] Record outcomes and fix any failures before Phase 3.
+
+## Phase 3 — Operate and launch (not approved yet)
+
+- [ ] Keep \`sales_enabled=false\` until the owner explicitly approves launch.
+- [ ] Confirm seller readiness, payment instructions and Admin review coverage.
+- [ ] Obtain explicit owner approval before enabling sales.
+- [ ] Begin operations only after Phase 2 passes.
+
+## Important status
+
+Phase 1 feature code has been implemented and deployed, but Phase 2 verification is not complete. No live backup artifact or restore drill is currently confirmed. Sales remain closed.
