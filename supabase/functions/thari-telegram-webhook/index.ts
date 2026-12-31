@@ -1067,21 +1067,14 @@ Deno.serve(async (req: Request) => {
         supportMenuKeyboard(isAdmin));
     } else if (callbackData === "tb:support:guide") {
       await sendTelegramMessage(botToken, callbackChatId,
-        "📖 Support တင်ပြနည်း\n\n၁။ အမျိုးအစားတစ်ခုကို ရွေးပါ။\n၂။ ပြဿနာကို အသေးစိတ်ရေးပါ။\n၃။ ဥပမာ — /support technical | Bot က /books ကို မတုံ့ပြန်ပါ။\n၄။ Ticket နံပါတ်နှင့် Reference ID ရရှိပါမယ်။\n၅။ အခြေအနေကို “မိမိ Ticket များ” မှာ ပြန်ကြည့်နိုင်ပါတယ်။\n\nPassword၊ OTP၊ PIN နှင့် ငွေကြေးအကောင့် လျှို့ဝှက်အချက်အလက် မပို့ပါနှင့်။",
+        "📖 Support တင်ပြနည်း\n\n၁။ အမျိုးအစားတစ်ခုကို ရွေးပါ။\n၂။ ပြဿနာကို အသေးစိတ်ရေးပါ။\n၃။ Bot က စာရေးရန်နေရာ ဖွင့်ပေးပါမယ်။ ရိုးရိုးစာသားနဲ့ပဲ ရေးပို့ပါ။\n၄။ Ticket နံပါတ်နှင့် Reference ID ရရှိပါမယ်။\n၅။ အခြေအနေကို “မိမိ Ticket များ” မှာ ပြန်ကြည့်နိုင်ပါတယ်။\n\nPassword၊ OTP၊ PIN နှင့် ငွေကြေးအကောင့် လျှို့ဝှက်အချက်အလက် မပို့ပါနှင့်။",
         { inline_keyboard: [[{ text: "⬅️ Support Menu", callback_data: "tb:support:home" }]] });
     } else if (action === "category" && ["help","complaint","suggestion","technical"].includes(parts[3] || "")) {
       const category = parts[3];
-      const labels: Record<string,string> = { help:"အကူအညီတောင်းရန်", complaint:"တိုင်ကြားရန်", suggestion:"အကြံပြုရန်", technical:"နည်းပညာပြဿနာတင်ပြရန်" };
-      const examples: Record<string,string> = {
-        help:"စာအုပ်ဝယ်ယူပုံကို ရှင်းပြပေးပါ။",
-        complaint:"ကျွန်ုပ်၏ အော်ဒါအခြေအနေ မပြောင်းသေးပါ။",
-        suggestion:"Bot မှာ စာအုပ်အမျိုးအစားအလိုက် ရှာဖွေမှု ထည့်ပေးပါ။",
-        technical:"/books ကို ပို့တဲ့အခါ Bot က ပြန်စာမပေးပါ။"
-      };
+      const labels: Record<string,string> = { help:"အကူအညီတောင်းရန်", complaint:"တိုင်ကြားရန်", suggestion:"အကြံပြုရန်", technical:"နည်းပညာပြဿနာ" };
       await sendTelegramMessage(botToken, callbackChatId,
-        "📝 " + labels[category] + "\n\nအောက်ပါပုံစံကို အသုံးပြုပြီး ပြဿနာကို ရှင်းပြပေးပါ။\n\n/support " + category + " | " + examples[category] +
-        "\n\nစာလုံး ၅ လုံးမှ ၃,၀၀၀ လုံးအထိ ရေးနိုင်ပါတယ်။ ပို့ပြီးပါက Ticket ဖွင့်လှစ်သွားပါမယ်။",
-        { inline_keyboard: [[{ text: "⬅️ Support Menu", callback_data: "tb:support:home" }]] });
+        "📝 " + labels[category] + "\n\nပြဿနာ၊ မေးခွန်း သို့မဟုတ် အကြံပြုချက်ကို ရိုးရိုးစာသားနဲ့ပဲ ရေးပို့ပါ။ Command ထည့်ရေးစရာ မလိုပါ။\n\nစာလုံး ၅ မှ ၃,၀၀၀ အထိ ရေးနိုင်ပါတယ်။ ပို့ပြီးပါက Ticket အလိုအလျောက် ဖွင့်ပေးပါမယ်။\n\nအမျိုးအစားပြောင်းလိုပါက /support ကို ပြန်ဖွင့်ပါ။",
+        { force_reply: true, input_field_placeholder: "ဒီနေရာမှာ စာရေးပြီး ပို့ပါ…", selective: true });
     } else if (callbackData === "tb:support:my") {
       try {
         const rows = await callRpc("thari_user_list_support_tickets", { p_user_id: callbackUserId });
@@ -1192,7 +1185,7 @@ Deno.serve(async (req: Request) => {
     await sendTelegramMessage(botToken, chatId, "ကိုယ်ရေးကိုယ်တာအော်ဒါလုံခြုံရေးအတွက် Bot ကို Private Chat မှာ အသုံးပြုပေးပါနော်။");
     return new Response("OK", { status: 200 });
   }
-  if (incomingText.length > 2000) {
+  if (incomingText.length > 3000) {
     await sendTelegramMessage(botToken, chatId, "စာတိုကို အနည်းငယ်တိုအောင် ပြန်ပို့ပေးပါနော်။");
     return new Response("OK", { status: 200 });
   }
@@ -1200,6 +1193,43 @@ Deno.serve(async (req: Request) => {
   const updateId = Number(update?.update_id);
   if (!Number.isSafeInteger(updateId) || updateId <= 0) return new Response("OK", { status: 200 });
   const command = incomingText.split(/\s+/, 1)[0].split("@", 1)[0].toLowerCase();
+  // A user's plain-text reply to a ForceReply support prompt creates the ticket.
+  const supportPromptText = typeof message?.reply_to_message?.text === "string" ? message.reply_to_message.text : "";
+  const repliedToBot = message?.reply_to_message?.from?.is_bot === true;
+  const supportReplyCategory =
+    supportPromptText.startsWith("📝 အကူအညီတောင်းရန်") ? "help" :
+    supportPromptText.startsWith("📝 တိုင်ကြားရန်") ? "complaint" :
+    supportPromptText.startsWith("📝 အကြံပြုရန်") ? "suggestion" :
+    supportPromptText.startsWith("📝 နည်းပညာပြဿနာ") ? "technical" : "";
+  if (repliedToBot && supportReplyCategory) {
+    const body = incomingText.trim();
+    if (body.length < 5 || body.length > 3000) {
+      await sendTelegramMessage(botToken, chatId, "စာလုံး ၅ မှ ၃,၀၀၀ အထိ ရေးပေးပါ။ ထပ်ပြီး ရိုးရိုးစာသားနဲ့ ပြန်ပို့နိုင်ပါတယ်။");
+      return new Response("OK", { status: 200 });
+    }
+    try {
+      const t = await callRpc("thari_create_support_ticket", {
+        p_user_id: telegramUserId, p_username: typeof from.username === "string" ? from.username : null,
+        p_display_name: [from.first_name, from.last_name].filter(Boolean).join(" "),
+        p_category: supportReplyCategory, p_message: body
+      });
+      await sendTelegramMessage(botToken, chatId,
+        "✅ Support တင်ပြချက်ကို လက်ခံရရှိပါပြီ။\n\n🎫 Ticket #" + t.ticket_number +
+        "\nReference ID: " + t.id + "\nအခြေအနေ: လက်ခံရရှိ (အသစ်)\nဦးစားပေး: NORMAL\n\nAdmin ထံ အသိပေးပြီးပါပြီ။ အကြောင်းပြန်ချက်ရရှိပါက ဒီ Bot မှတစ်ဆင့် ပို့ပေးပါမယ်။",
+        { inline_keyboard: [[{ text: "📂 မိမိ Ticket များကြည့်ရန်", callback_data: "tb:support:my" }], [{ text: "🆘 Support Menu", callback_data: "tb:support:home" }]] });
+      await notifyEnabledThariAdmins(botToken,
+        "📩 THARI BOOKS Support အသစ်\nTicket #" + t.ticket_number + "\nRole: " + t.role +
+        "\nCategory: " + supportReplyCategory + "\nUser: " + (from.username ? "@" + from.username : telegramUserId) +
+        "\nMessage: " + body.slice(0, 1000) + "\nUUID: " + t.id + "\n/support_pending");
+    } catch (e) {
+      console.error("THARI_SUPPORT_SUBMIT_FAILED", e instanceof Error ? e.name : "unknown");
+      await reportThariOperationalIssue(botToken, "support_submission_failed", "Support ticket could not be stored", "update:" + updateId, "error");
+      await sendTelegramMessage(botToken, chatId, "Support တင်ပြမှု မအောင်မြင်ပါ။ ခဏအကြာ ပြန်စမ်းပေးပါ။");
+      await notifyEnabledThariAdmins(botToken, "⚠️ THARI BOOKS Support submission failed. Update: " + updateId);
+    }
+    return new Response("OK", { status: 200 });
+  }
+
 
   console.log("THARI_INCOMING_UPDATE", JSON.stringify({
     updateId,
@@ -3727,7 +3757,7 @@ async function getPendingPayments() {
         "၃။ Ticket နံပါတ်နှင့် Reference ID ရရှိပါမယ်။\n" +
         "၄။ /support_my သို့မဟုတ် Support Menu ရှိ “မိမိ Ticket များ” ကိုနှိပ်ပြီး အခြေအနေစစ်နိုင်ပါတယ်။\n\n" +
         "အမျိုးအစားများ — help (အကူအညီ), complaint (တိုင်ကြားချက်), suggestion (အကြံပြုချက်), technical (Bot/နည်းပညာပြဿနာ)။\n" +
-        "ဥပမာ: /support technical | Bot က /books ကို မတုံ့ပြန်ပါ။\n\n" +
+        "Command ထည့်ရေးစရာ မလိုပါ။\n\n" +
         "စာလုံး ၅ မှ ၃,၀၀၀ အထိ။ Password၊ OTP၊ PIN သို့မဟုတ် ငွေကြေးအကောင့် လျှို့ဝှက်အချက်အလက် မပို့ပါနှင့်။",
         { inline_keyboard: [[{ text: "🆘 Support Menu ဖွင့်ရန်", callback_data: "tb:support:home" }]] });
       return new Response("OK", { status: 200 });
@@ -4265,7 +4295,7 @@ async function getPendingPayments() {
 
   if (command === "/help") {
     await sendTelegramMessage(botToken, chatId,
-      "🆘 /support — Support Menu ဖွင့်ရန်\n/support help — အသုံးပြုပုံကြည့်ရန်\n🛍 /marketplace — Marketplace ပစ္စည်းများကြည့်ရန်\n/product_info UUID — ပစ္စည်းအသေးစိတ်ကြည့်ရန်\n📚 /books — စာအုပ်စာရင်းကြည့်ရန်\n/buy 1 — စာရင်းထဲက နံပါတ် ၁ စာအုပ်ဝယ်ရန်\n/pay 1001 ABC123 — အော်ဒါ 1001 အတွက် WavePay ငွေလွှဲအမှတ်အသားတင်ရန်\n\nငွေလွှဲ screenshot သို့မဟုတ် အမှတ်အသားတင်ခြင်းသည် ငွေလက်ခံပြီးကြောင်း အတည်ပြုချက် မဟုတ်ပါ။ ပိုင်ရှင်က ငွေအမှန်တကယ်ဝင်ကြောင်း စစ်ဆေးအတည်ပြုပြီးပါက PDF ကို အလိုအလျောက် ပို့ပေးပါမယ်။");
+      "🆘 /support — Support Menu ဖွင့်ရန် (အမျိုးအစားရွေးပြီး စာကို ရိုးရိုးပို့ပါ)\n🛍 /marketplace — Marketplace ပစ္စည်းများကြည့်ရန်\n/product_info UUID — ပစ္စည်းအသေးစိတ်ကြည့်ရန်\n📚 /books — စာအုပ်စာရင်းကြည့်ရန်\n/buy 1 — စာရင်းထဲက နံပါတ် ၁ စာအုပ်ဝယ်ရန်\n/pay 1001 ABC123 — အော်ဒါ 1001 အတွက် WavePay ငွေလွှဲအမှတ်အသားတင်ရန်\n\nငွေလွှဲ screenshot သို့မဟုတ် အမှတ်အသားတင်ခြင်းသည် ငွေလက်ခံပြီးကြောင်း အတည်ပြုချက် မဟုတ်ပါ။ ပိုင်ရှင်က ငွေအမှန်တကယ်ဝင်ကြောင်း စစ်ဆေးအတည်ပြုပြီးပါက PDF ကို အလိုအလျောက် ပို့ပေးပါမယ်။");
     return new Response("OK", { status: 200 });
   }
 
