@@ -3663,6 +3663,53 @@ async function getPendingPayments() {
   }
 
 
+  if (command === "/support_webhook_fix") {
+    if (!(await isThariAdmin(telegramUserId).catch(() => false))) {
+      await sendTelegramMessage(botToken, chatId, "⛔ Admin သာ အသုံးပြုနိုင်ပါတယ်။");
+      return new Response("OK", { status: 200 });
+    }
+    try {
+      const webhookUrl = new URL("/functions/v1/thari-telegram-webhook", url).toString();
+      const setResponse = await fetch(TELEGRAM_API + "/bot" + botToken + "/setWebhook", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          url: webhookUrl,
+          secret_token: webhookSecret,
+          allowed_updates: ["message", "callback_query"],
+          drop_pending_updates: false
+        })
+      });
+      const setResult = await setResponse.json().catch(() => ({}));
+      if (!setResponse.ok || setResult?.ok !== true) {
+        console.error("THARI_SUPPORT_WEBHOOK_SET_FAILED", setResponse.status, setResult?.error_code ?? "unknown");
+        throw new Error("Telegram webhook update failed");
+      }
+      const infoResponse = await fetch(TELEGRAM_API + "/bot" + botToken + "/getWebhookInfo");
+      const infoResult = await infoResponse.json().catch(() => ({}));
+      if (!infoResponse.ok || infoResult?.ok !== true) throw new Error("Webhook verification failed");
+      const info = infoResult.result ?? {};
+      const updates = Array.isArray(info.allowed_updates) ? info.allowed_updates : [];
+      const verified = updates.includes("callback_query") && updates.includes("message") &&
+        String(info.url || "") === webhookUrl;
+      await writeThariAdminAuditLog(telegramUserId, "support_webhook_configured", "telegram_webhook", null,
+        verified ? "success" : "failed", "Configured message and callback_query updates; verified=" + verified);
+      if (!verified) throw new Error("Webhook callback update verification failed");
+      console.log("THARI_SUPPORT_WEBHOOK_CONFIGURED", JSON.stringify({
+        callbackQueryEnabled: true,
+        messageEnabled: true,
+        pendingUpdateCount: Number(info.pending_update_count || 0)
+      }));
+      await sendTelegramMessage(botToken, chatId,
+        "✅ Support Button ချိတ်ဆက်မှုကို ပြင်ဆင်ပြီးပါပြီ။\n\nTelegram Webhook က message နှင့် callback_query နှစ်မျိုးလုံးကို လက်ခံနေကြောင်း အတည်ပြုပြီးပါပြီ။\nPending Updates: " + Number(info.pending_update_count || 0) + "\n\nယခု /support ကို ပြန်ဖွင့်ပြီး HELP ခလုတ်ကို စမ်းနိုင်ပါပြီ။");
+    } catch (error) {
+      console.error("THARI_SUPPORT_WEBHOOK_FIX_FAILED", error instanceof Error ? error.name : "unknown");
+      await sendTelegramMessage(botToken, chatId,
+        "⚠️ Telegram Webhook ကို အလိုအလျောက်ပြင်ဆင်မရသေးပါ။ Token သို့မဟုတ် လျှို့ဝှက်အချက်အလက် မပေါ်စေဘဲ Admin စနစ်မှ ထပ်စစ်ဆေးရန်လိုပါတယ်။");
+    }
+    return new Response("OK", { status: 200 });
+  }
+
   if (command === "/support") {
     const raw = incomingText.replace(/^\/support(?:@\w+)?\s*/i, "").trim();
     if (!raw) {
