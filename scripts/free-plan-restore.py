@@ -42,10 +42,30 @@ count=int(subprocess.check_output(["psql",DB,"-v","ON_ERROR_STOP=1","-Atc","sele
 if count: raise SystemExit(f"Target has {count} public tables. Refusing to overwrite; use a new empty project.")
 subprocess.run(["pg_restore","--no-owner","--no-acl","--clean","--if-exists","--dbname="+DB,str(root/"public-schema.dump")],check=True)
 bucket="thari-books-private"
+allowed_mime_types=[
+    "application/pdf",
+    "application/epub+zip",
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+    "application/zip",
+    "application/vnd.rar",
+    "audio/mpeg",
+    "audio/mp4",
+    "audio/wav",
+    "video/mp4",
+    "text/plain",
+    "image/jpeg",
+    "image/png",
+    "image/webp",
+]
 status,body=api("/storage/v1/bucket/"+bucket)
+bucket_config={"public":False,"fileSizeLimit":52428800,"allowedMimeTypes":allowed_mime_types}
 if status==404:
-    status,body=api("/storage/v1/bucket","POST",{"id":bucket,"name":bucket,"public":False,"fileSizeLimit":52428800,"allowedMimeTypes":["application/pdf","image/jpeg","image/png","image/webp"]})
-if status not in (200,201): raise SystemExit("Could not ensure private bucket exists: "+str(status))
+    status,body=api("/storage/v1/bucket","POST",{"id":bucket,"name":bucket,**bucket_config})
+elif status==200:
+    status,body=api("/storage/v1/bucket/"+bucket,"PUT",bucket_config)
+if status not in (200,201): raise SystemExit("Could not ensure private marketplace-compatible bucket exists: HTTP "+str(status))
 # Refuse to mix a restore with existing objects.
 status,body=api("/storage/v1/object/list/"+bucket,"POST",{"prefix":"","limit":1,"offset":0})
 if status!=200: raise SystemExit("Could not inspect target bucket: "+str(status))
