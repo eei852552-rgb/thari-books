@@ -1114,6 +1114,8 @@ Deno.serve(async (req: Request) => {
         await sendTelegramMessage(botToken, callbackChatId, "🛡 THARI BOOKS — Admin Support Center\n\nTicket များကို အခြေအနေအလိုက် စစ်ဆေးပြီး Reply၊ Resolve နှင့် Priority သတ်မှတ်နိုင်ပါတယ်။",
           { inline_keyboard: [
             [{ text: "🆕 ဖွင့်ထားသော Ticket", callback_data: "tb:support:admin:list:open" }],
+            [{ text: "⏳ ဆောင်ရွက်နေဆဲ", callback_data: "tb:support:admin:list:in_progress" }],
+            [{ text: "✅ ဖြေရှင်းပြီး", callback_data: "tb:support:admin:list:resolved" }],
             [{ text: "📚 Ticket အားလုံး", callback_data: "tb:support:admin:list:all" }],
             [{ text: "⬅️ Support Menu", callback_data: "tb:support:home" }]
           ] });
@@ -1130,6 +1132,10 @@ Deno.serve(async (req: Request) => {
               "\nတင်ပြချက်: " + String(t.message || "").slice(0, 1000) + "\nUUID: " + t.id;
             const buttons: unknown[] = [[{ text: "✍️ Reply ပုံစံ", callback_data: "tb:support:admin:reply:" + t.id }]];
             if (t.status !== "resolved") buttons.push([{ text: "✅ ဖြေရှင်းပြီး", callback_data: "tb:support:admin:resolve:" + t.id }]);
+            buttons.push([
+              { text: "⚪ Low", callback_data: "tb:support:admin:priority:" + t.id + ":low" },
+              { text: "🔵 Normal", callback_data: "tb:support:admin:priority:" + t.id + ":normal" }
+            ]);
             buttons.push([
               { text: "🟠 High", callback_data: "tb:support:admin:priority:" + t.id + ":high" },
               { text: "🔴 Urgent", callback_data: "tb:support:admin:priority:" + t.id + ":urgent" }
@@ -4206,13 +4212,13 @@ async function getPendingPayments() {
   }
   if (command === "/start") {
     await sendTelegramMessage(botToken, chatId,
-      "မင်္ဂလာပါ။ THARI BOOKS မှ ကြိုဆိုပါတယ်။ 📚\n\nအကူအညီ/တိုင်ကြားရန် — /support help | အကြောင်းအရာ\nMarketplace ပစ္စည်းများ — /marketplace\nစာအုပ်စာရင်း — /books\nစာအုပ်ဝယ်ရန် — /buy 1\nအော်ဒါအတွက် WavePay လွှဲပြီးနောက် — /pay အော်ဒါနံပါတ် ငွေလွှဲအမှတ်အသား\n\nငွေလွှဲကို ပိုင်ရှင်က ငွေအမှန်တကယ်ဝင်ကြောင်း စစ်ဆေးအတည်ပြုပြီးပါက PDF ကို အလိုအလျောက် ပို့ပေးပါမယ်။");
+      "မင်္ဂလာပါ။ THARI BOOKS မှ ကြိုဆိုပါတယ်။ 📚\n\nအကူအညီ/တိုင်ကြားရန် — /support (Menu ဖွင့်ရန်)\nMarketplace ပစ္စည်းများ — /marketplace\nစာအုပ်စာရင်း — /books\nစာအုပ်ဝယ်ရန် — /buy 1\nအော်ဒါအတွက် WavePay လွှဲပြီးနောက် — /pay အော်ဒါနံပါတ် ငွေလွှဲအမှတ်အသား\n\nငွေလွှဲကို ပိုင်ရှင်က ငွေအမှန်တကယ်ဝင်ကြောင်း စစ်ဆေးအတည်ပြုပြီးပါက PDF ကို အလိုအလျောက် ပို့ပေးပါမယ်။");
     return new Response("OK", { status: 200 });
   }
 
   if (command === "/help") {
     await sendTelegramMessage(botToken, chatId,
-      "🆘 /support help | အကြောင်းအရာ — အကူအညီ/တိုင်ကြားချက်/အကြံပြုချက်\n🛍 /marketplace — Marketplace ပစ္စည်းများကြည့်ရန်\n/product_info UUID — ပစ္စည်းအသေးစိတ်ကြည့်ရန်\n📚 /books — စာအုပ်စာရင်းကြည့်ရန်\n/buy 1 — စာရင်းထဲက နံပါတ် ၁ စာအုပ်ဝယ်ရန်\n/pay 1001 ABC123 — အော်ဒါ 1001 အတွက် WavePay ငွေလွှဲအမှတ်အသားတင်ရန်\n\nငွေလွှဲ screenshot သို့မဟုတ် အမှတ်အသားတင်ခြင်းသည် ငွေလက်ခံပြီးကြောင်း အတည်ပြုချက် မဟုတ်ပါ။ ပိုင်ရှင်က ငွေအမှန်တကယ်ဝင်ကြောင်း စစ်ဆေးအတည်ပြုပြီးပါက PDF ကို အလိုအလျောက် ပို့ပေးပါမယ်။");
+      "🆘 /support — Support Menu ဖွင့်ရန်\n/support help — အသုံးပြုပုံကြည့်ရန်\n🛍 /marketplace — Marketplace ပစ္စည်းများကြည့်ရန်\n/product_info UUID — ပစ္စည်းအသေးစိတ်ကြည့်ရန်\n📚 /books — စာအုပ်စာရင်းကြည့်ရန်\n/buy 1 — စာရင်းထဲက နံပါတ် ၁ စာအုပ်ဝယ်ရန်\n/pay 1001 ABC123 — အော်ဒါ 1001 အတွက် WavePay ငွေလွှဲအမှတ်အသားတင်ရန်\n\nငွေလွှဲ screenshot သို့မဟုတ် အမှတ်အသားတင်ခြင်းသည် ငွေလက်ခံပြီးကြောင်း အတည်ပြုချက် မဟုတ်ပါ။ ပိုင်ရှင်က ငွေအမှန်တကယ်ဝင်ကြောင်း စစ်ဆေးအတည်ပြုပြီးပါက PDF ကို အလိုအလျောက် ပို့ပေးပါမယ်။");
     return new Response("OK", { status: 200 });
   }
 
