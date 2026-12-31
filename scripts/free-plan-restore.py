@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Restore an encrypted THARI BOOKS Free Plan backup to a NEW EMPTY Supabase project only."""
-import json, os, pathlib, subprocess, tarfile, tempfile, urllib.parse, urllib.request, mimetypes, sys
+import hashlib, json, os, pathlib, subprocess, tarfile, tempfile, urllib.parse, urllib.request, mimetypes, sys
 CONFIRM="RESTORE_TO_NEW_EMPTY_PROJECT"
 if os.environ.get("RESTORE_CONFIRM") != CONFIRM:
     raise SystemExit("Refusing restore. Set RESTORE_CONFIRM=RESTORE_TO_NEW_EMPTY_PROJECT only after verifying this is a separate empty project.")
@@ -10,16 +10,25 @@ KEY=os.environ["RESTORE_SERVICE_ROLE_KEY"]
 PASSPHRASE=os.environ["BACKUP_PASSPHRASE"]
 archive=pathlib.Path(sys.argv[1] if len(sys.argv)>1 else "")
 if not archive.is_file(): raise SystemExit("Usage: python free-plan-restore.py <backup.tar.gz.enc>")
+checksum_file=pathlib.Path(str(archive)+".sha256")
+if not checksum_file.is_file(): raise SystemExit("Missing checksum sidecar (.sha256). Refusing to restore.")
+expected=checksum_file.read_text().strip().split()[0].lower()
+actual=hashlib.sha256(archive.read_bytes()).hexdigest()
+if len(expected)!=64 or expected!=actual: raise SystemExit("Backup SHA-256 verification failed. Refusing to restore.")
+print("Backup SHA-256 verified.")
 work=pathlib.Path(tempfile.mkdtemp(prefix="thari-restore-"))
 plain=work/"backup.tar.gz"
 subprocess.run(["openssl","enc","-d","-aes-256-cbc","-pbkdf2","-iter","600000","-in",str(archive),"-out",str(plain),"-pass","env:BACKUP_PASSPHRASE"],check=True,env={**os.environ,"BACKUP_PASSPHRASE":PASSPHRASE})
 root=work/"unpacked"; root.mkdir()
 with tarfile.open(plain,"r:gz") as tar:
     base=root.resolve()
-    for member in tar.getmembers():
+    members=tar.getmembers()
+    for member in members:
         dest=(root/member.name).resolve()
         if base not in dest.parents and dest != base: raise SystemExit("Unsafe path in archive")
-    tar.extractall(root)
+        if member.issym() or member.islnk() or not (member.isfile() or member.isdir()):
+            raise SystemExit("Unsupported link or special file in archive")
+    tar.extractall(root, members=members)
 manifest=json.loads((root/"manifest.json").read_text())
 print("Backup manifest:",json.dumps(manifest,indent=2))
 def api(path,method="GET",body=None,content_type="application/json"):
@@ -29,7 +38,6 @@ def api(path,method="GET",body=None,content_type="application/json"):
         with urllib.request.urlopen(req,timeout=120) as res: return res.status,res.read()
     except urllib.error.HTTPError as e: return e.code,e.read()
 # Fail closed unless the target public schema is empty.
-subprocess.run(["psql",DB,"-v","ON_ERROR_STOP=1","-Atc","select count(*) from pg_tables where schemaname='public'"],check=True,stdout=subprocess.PIPE,text=True)
 count=int(subprocess.check_output(["psql",DB,"-v","ON_ERROR_STOP=1","-Atc","select count(*) from pg_tables where schemaname='public'"],text=True).strip() or "0")
 if count: raise SystemExit(f"Target has {count} public tables. Refusing to overwrite; use a new empty project.")
 subprocess.run(["pg_restore","--no-owner","--no-acl","--clean","--if-exists","--dbname="+DB,str(root/"public-schema.dump")],check=True)
