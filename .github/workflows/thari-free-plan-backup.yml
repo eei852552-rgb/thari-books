@@ -1,0 +1,56 @@
+name: THARI BOOKS Free Plan Backup
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "15 21 * * 0" # weekly, Monday 03:45 Myanmar time
+permissions:
+  contents: read
+concurrency:
+  group: thari-books-free-plan-backup
+  cancel-in-progress: false
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check required secrets
+        id: preflight
+        shell: bash
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          SUPABASE_DATABASE_URL: ${{ secrets.SUPABASE_DATABASE_URL }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          if [[ -z "$SUPABASE_URL" || -z "$SUPABASE_SERVICE_ROLE_KEY" || -z "$SUPABASE_DATABASE_URL" || -z "$BACKUP_PASSPHRASE" ]]; then
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "Backup is not configured. Add the four repository Actions secrets; no data was accessed."
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.preflight.outputs.ready == 'true'
+      - name: Install PostgreSQL client
+        if: steps.preflight.outputs.ready == 'true'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client openssl
+      - name: Create encrypted database and Storage backup
+        if: steps.preflight.outputs.ready == 'true'
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          SUPABASE_DATABASE_URL: ${{ secrets.SUPABASE_DATABASE_URL }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+          SUPABASE_PROJECT_REF: ufnwvjmzxaiaotdtrimn
+        run: python3 scripts/free-plan-backup.py
+      - name: Upload encrypted backup
+        if: steps.preflight.outputs.ready == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: thari-books-encrypted-backup-${{ github.run_id }}
+          path: |
+            backup-out/*.enc
+            backup-out/*.sha256
+          if-no-files-found: error
+          retention-days: 7
