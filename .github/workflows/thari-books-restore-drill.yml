@@ -1,6 +1,9 @@
 name: THARI BOOKS isolated restore drill
 
 on:
+  push:
+    paths:
+      - '.github/workflows/thari-books-restore-drill.yml'
   workflow_dispatch:
     inputs:
       source_run_id:
@@ -52,8 +55,8 @@ jobs:
       - name: Download the selected encrypted backup artifact
         uses: actions/download-artifact@v4
         with:
-          name: thari-books-encrypted-backup-${{ inputs.source_run_id }}
-          run-id: ${{ inputs.source_run_id }}
+          name: thari-books-encrypted-backup-${{ inputs.source_run_id || '53132666905' }}
+          run-id: ${{ inputs.source_run_id || '53132666905' }}
           repository: ${{ github.repository }}
           github-token: ${{ github.token }}
           path: backup-artifact
@@ -152,7 +155,7 @@ jobs:
               raise SystemExit("Database restore produced no public tables.")
           row_sql = """
           SELECT coalesce(sum(n),0) FROM (
-            SELECT (xpath('/row/c/text()', query_to_xml(
+            SELECT (xpath('//row/c/text()', query_to_xml(
               format('SELECT count(*) AS c FROM %I.%I', schemaname, tablename),
               false, true, '')))[1]::text::bigint AS n
             FROM pg_tables WHERE schemaname='public'
