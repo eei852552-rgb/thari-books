@@ -252,7 +252,7 @@ async function clearPendingUpload(userId: number) {
 }
 async function publishUploadedBook(botToken: string, doc: any, match: RegExpMatchArray) {
   if (doc.mime_type !== "application/pdf" || !String(doc.file_name || "").toLowerCase().endsWith(".pdf")) throw new Error("PDF ဖိုင်သာ လက်ခံနိုင်ပါတယ်။");
-  if (Number(doc.file_size || 0) <= 0 || Number(doc.file_size) > 52428800) throw new Error("ဖိုင်အရွယ်အစား 50 MB အောက် ဖြစ်ရပါမယ်။");
+  if (Number(doc.file_size || 0) <= 0 || Number(doc.file_size) > 20971520) throw new Error("ဖိုင်အရွယ်အစား 20 MB အောက် ဖြစ်ရပါမယ်။");
   const price = Number(match[1]), title = match[2].trim(), description = match[3].trim();
   if (!Number.isSafeInteger(price) || price <= 0) throw new Error("ဈေးနှုန်း မမှန်ပါ။");
   const fileId = doc.telegram_file_id || doc.file_id;
