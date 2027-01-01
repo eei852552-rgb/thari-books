@@ -89,6 +89,28 @@ Deno.serve(async (req) => {
     const slot = body?.slot;
     if (!["morning", "noon", "evening"].includes(slot)) return Response.json({ error: "Invalid slot" }, { status: 400 });
 
+    if (body?.test === true) {
+      const testBookUrl = new URL("/rest/v1/books", url);
+      testBookUrl.searchParams.set("select", "title,description,price_mmk,authors(display_name)");
+      testBookUrl.searchParams.set("status", "eq.published");
+      testBookUrl.searchParams.set("order", "created_at.asc");
+      testBookUrl.searchParams.set("limit", "1");
+      const testBookResponse = await fetch(testBookUrl, { headers: { apikey: key, authorization: "Bearer " + key, accept: "application/json" } });
+      if (!testBookResponse.ok) throw new Error("Test book lookup failed");
+      const testBooks = await testBookResponse.json();
+      const testBook = Array.isArray(testBooks) ? testBooks[0] : null;
+      if (!testBook) throw new Error("No published book found");
+      const testTitle = String(testBook.title || "THARI BOOKS");
+      const testAuthor = String(testBook.authors?.display_name || "စာရေးသူ မဖော်ပြထားပါ");
+      const testDescription = String(testBook.description || "ဖတ်ရှုလေ့လာနိုင်သော E-book").slice(0, 1600);
+      const testAmount = Number(testBook.price_mmk || 0);
+      const testPrice = testAmount > 0 ? testAmount.toLocaleString("en-US") + " ကျပ်" : "အခမဲ့";
+      const testText = "🧪 စမ်းသပ်ပို့စ် — THARI BOOKS နေ့စဉ်စာအုပ်အကြံပြုချက်\\n\\n📖 စာအုပ်အမည် — 「" + testTitle + "」\\n✍️ စာရေးသူ — " + testAuthor + "\\n💰 ဈေးနှုန်း — " + testPrice + "\\n\\n📝 စာအုပ်အကြောင်း\\n" + testDescription + "\\n\\n📌 စာအုပ်စာရင်းကြည့်ရန် / ဝယ်ယူရန် အောက်ကခလုတ်ကိုနှိပ်ပါ။";
+      const testKeyboard = { inline_keyboard: [[{ text: "📚 စာအုပ်စာရင်းကြည့်ရန် / ဝယ်ယူရန်", url: "https://t.me/THARIBOOKS_StoreBot" }], [{ text: "📢 THARI BOOKS Channel", url: "https://t.me/THARIBOOKS_MM" }]] };
+      const testMessageId = await sendText(token, testText, testKeyboard);
+      return Response.json({ ok: true, test: true, slot, message_id: testMessageId });
+    }
+
     const date = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Yangon", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
     const claim = await fetch(new URL("/rest/v1/thari_channel_post_logs", url), {
       method: "POST",
