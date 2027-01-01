@@ -242,25 +242,17 @@ async function answerTelegramCallback(botToken: string, callbackQueryId: string,
   if (!response.ok) console.warn("THARI_SUPPORT_CALLBACK_ACK_FAILED", response.status);
 }
 
-function thariMainMenuKeyboard(isAdmin: boolean, isSeller: boolean) {
+function thariMainMenuKeyboard(isAdmin: boolean, _isSeller: boolean) {
+  // V1 is a single-owner E-book shop. Marketplace and seller tools remain in source for V2.
   const rows: unknown[][] = [
-    [{ text: "📚 စာအုပ်များ" }, { text: "🛍 ပစ္စည်းများ" }],
+    [{ text: "📚 စာအုပ်များ" }],
     [{ text: "🆘 အကူအညီ" }, { text: "🎫 မိမိတင်ပြချက်များ" }],
   ];
-  if (isSeller) {
-    rows.push(
-      [{ text: "🏪 Seller Center" }, { text: "📦 မိမိပစ္စည်းများ" }],
-      [{ text: "📊 ရောင်းအားအစီရင်ခံစာ" }],
-      [{ text: "🛒 Package ရွေးချယ်/ဝယ်ယူရန်" }],
-      [{ text: "🧾 ငွေလွှဲအမှတ်အသားတင်ရန်" }, { text: "💳 Package အခြေအနေ" }],
-    );
-  }
   if (isAdmin) {
     rows.push(
       [{ text: "🛡 Admin Dashboard" }, { text: "📚 စာအုပ်စစ်ရန်" }],
-      [{ text: "🧾 Marketplace Order" }, { text: "💸 ငွေလွှဲစစ်ရန်" }],
-      [{ text: "💳 Package ငွေလွှဲစစ်ရန်" }],
-      [{ text: "🆘 Support စစ်ရန်" }, { text: "⭐ Featured စစ်ရန်" }],
+      [{ text: "💸 ငွေလွှဲစစ်ရန်" }],
+      [{ text: "🆘 Support စစ်ရန်" }],
       [{ text: "🩺 စနစ်ကျန်းမာရေး" }],
     );
   }
@@ -1688,6 +1680,21 @@ Deno.serve(async (req: Request) => {
   if (!Number.isSafeInteger(updateId) || updateId <= 0) return new Response("OK", { status: 200 });
   const routedText = THARI_MENU_ALIASES[incomingText] || incomingText;
   const command = routedText.split(/\s+/, 1)[0].split("@", 1)[0].toLowerCase();
+  const V1_DISABLED_COMMANDS = new Set([
+    "/marketplace", "/product_info", "/staff_add", "/staff_list", "/featured_request",
+    "/product_file", "/seller_help", "/plans", "/subscribe", "/my_plan", "/shop_profile",
+    "/shop_branding", "/my_shop", "/seller_register", "/product_edit", "/product_archive",
+    "/promotion_request", "/seller_ad_quota", "/seller_customers", "/seller_report",
+    "/my_products", "/subscription_list", "/subscription_detail", "/subscription_pending",
+    "/subscription_reject", "/promotion_scheduled", "/promotion_cancel_schedule",
+    "/promotion_pending", "/product_retry", "/seller_list", "/seller_pending",
+    "/ai_product_desc", "/featured_pending", "/featured_approve", "/order_admin_pending",
+  ]);
+  if (V1_DISABLED_COMMANDS.has(command)) {
+    await sendTelegramMessage(botToken, chatId,
+      "ဤ Marketplace / Seller ဝန်ဆောင်မှုကို THARI BOOKS V1 တွင် ယာယီမဖွင့်ထားသေးပါ။ V2 တွင် ပြန်လည်အသုံးပြုနိုင်ရန် မူရင်းစနစ်ကို ထိန်းသိမ်းထားပါတယ်။\\n\\nE-book ဝယ်ယူရန် /books ကို အသုံးပြုပါ။");
+    return new Response("OK", { status: 200 });
+  }
   // A user's plain-text reply to a ForceReply support prompt creates the ticket.
   const supportPromptText = typeof message?.reply_to_message?.text === "string" ? message.reply_to_message.text : "";
   const repliedToBot = message?.reply_to_message?.from?.is_bot === true;
