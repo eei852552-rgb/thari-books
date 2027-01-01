@@ -1688,7 +1688,10 @@ Deno.serve(async (req: Request) => {
     "/my_products", "/subscription_list", "/subscription_detail", "/subscription_pending",
     "/subscription_reject", "/promotion_scheduled", "/promotion_cancel_schedule",
     "/promotion_pending", "/product_retry", "/seller_list", "/seller_pending",
-    "/ai_product_desc", "/featured_pending", "/featured_approve", "/order_admin_pending",
+    "/ai_product_desc", "/ai_business_help", "/ai_ad_copy", "/ai_category_help", "/ai_admin_report",
+    "/featured_pending", "/featured_approve", "/place_order", "/order_deliver", "/order_accept",
+    "/order_reject", "/order_payment", "/order_verify", "/order_ship", "/order_admin_pending",
+    "/order_admin_detail", "/order_admin_history", "/order_admin_list", "/order_admin_stuck",
   ]);
   if (V1_DISABLED_COMMANDS.has(command)) {
     await sendTelegramMessage(botToken, chatId,
