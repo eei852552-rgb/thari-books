@@ -263,7 +263,9 @@ async function publishUploadedBook(botToken: string, doc: any, match: RegExpMatc
   const fileResponse = await fetch(TELEGRAM_API + "/file/bot" + botToken + "/" + filePath);
   if (!fileResponse.ok) throw new Error("PDF download မအောင်မြင်ပါ။");
   const bytes = await fileResponse.arrayBuffer();
-  if (!bytes.byteLength || bytes.byteLength > 52428800) throw new Error("PDF size မမှန်ပါ။");
+  if (!bytes.byteLength || bytes.byteLength > 20971520) throw new Error("PDF size မမှန်ပါ။");
+  const pdfHeader = new TextDecoder().decode(new Uint8Array(bytes.slice(0, 1024)));
+  if (!pdfHeader.includes("%PDF-")) throw new Error("PDF signature မမှန်ပါ။");
   const { url, key } = getSupabaseSecret();
   const safeName = String(doc.file_name || "book.pdf").replace(/[^\p{L}\p{N}._-]+/gu, "_").slice(-100) || "book.pdf";
   const storagePath = "books/" + Date.now() + "_" + safeName;
