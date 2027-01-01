@@ -5,7 +5,7 @@
 **Current phase:** Phase 1 feature build implemented; Phase 2 verification remains pending.  
 **Sales state:** Closed. \`sales_enabled=false\`.
 
-> The old React/Vite e-book catalogue in this repository is legacy code retained for reference. It is not the current customer-facing product and is not part of the active operating workflow. THARI BOOKS is currently operated through Telegram.
+> Telegram remains the primary operating channel. A read-only public book catalogue is being added to the GitHub Pages frontend; it reads published book records from Supabase. The website is for discovery only — it does not provide login, checkout, payment, order submission, or PDF downloads. The website change is tracked in PR #60 and is not publicly deployed by this branch.
 
 ## Operating model
 
@@ -47,9 +47,20 @@ BUSINESS includes up to three order-manager staff accounts, brand profile fields
 
 - Supabase PostgreSQL for Marketplace data and workflow state.
 - Supabase Edge Functions for the existing Store Bot and scheduled operations.
-- Private Supabase Storage bucket for seller product files.
+- Private Supabase Storage bucket for seller product files and book PDFs; a separate public-only bucket stores approved book cover images.
 - RLS default-deny for private tables; service-role-only server operations.
 - GitHub repository source under \`supabase/functions/\`, migrations under \`supabase/migrations/\`, and operational notes under \`docs/\`.
+
+## Book publishing from Telegram
+
+Use the existing private chat with `@THARIBOOKS_StoreBot` as an enabled Admin:
+
+1. Send the original PDF as a file (up to 50 MB), then send `/addbook PRICE | TITLE | DESCRIPTION` if the PDF was sent separately. New books are stored as drafts.
+2. Use `/book_pending` to review draft books.
+3. Use `/book_publish BOOK_UUID` to publish an approved draft. The website catalogue refreshes from Supabase and displays it automatically.
+4. Send the original cover image as a Telegram File with caption `/bookcover BOOK_UUID` (JPEG, PNG or WEBP, up to 5 MB). The cover is stored separately in the public cover bucket; the PDF remains private.
+
+Only enabled Admins can upload or publish. Publishing a catalogue entry does not enable sales. See [Telegram book publishing guide](docs/telegram-book-publishing.md).
 
 ## Phase status
 
@@ -72,6 +83,6 @@ The backup workflow requires these GitHub Actions repository secrets to be enter
 
 Not started. Sales remain disabled until the owner explicitly approves launch after Phase 2.
 
-## Legacy frontend
+## Public catalogue scope
 
-The former static React/Vite reader and GitHub Pages workflow are retained in the repository but are not the current Marketplace channel. Do not add new website checkout, login, payment, or customer workflows unless the owner changes the Telegram-only decision.
+The new React/Vite homepage is a read-only public catalogue backed by Supabase. It is separate from Telegram operations: sellers, Admin review, order/payment management and support continue through the existing Store Bot. Do not add website checkout, login, payment, order submission, or private PDF access unless the owner explicitly changes this scope.
