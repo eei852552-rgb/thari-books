@@ -49,7 +49,7 @@ HTTP_CODE="$(curl -sS -o "$RESPONSE_FILE" -w '%{http_code}' \
   -H 'Content-Type: application/json' \
   -H "x-goog-api-key: ${GEMINI_API_KEY}" \
   "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent" \
-  --data-binary @request.json)"
+  --data-binary @"$REQUEST_FILE")"
 if [[ "$HTTP_CODE" != "200" ]]; then
   echo "::error::Gemini diagnostic request failed with HTTP $HTTP_CODE. No source changes were made."
   exit 1
