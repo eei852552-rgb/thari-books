@@ -88,6 +88,8 @@ export async function analyzeTelegramPdfWithGemini(
   if (!fileResponse.ok) throw new Error("TELEGRAM_PDF_DOWNLOAD_FAILED");
   const pdfBytes = await fileResponse.arrayBuffer();
   if (!pdfBytes.byteLength || pdfBytes.byteLength > 20971520) throw new Error("PDF_SIZE_INVALID");
+  const pdfHeader = new TextDecoder().decode(new Uint8Array(pdfBytes.slice(0, 1024)));
+  if (!pdfHeader.includes("%PDF-")) throw new Error("PDF_SIGNATURE_INVALID");
 
   const startUrl = new URL(GEMINI_UPLOAD_URL);
   startUrl.searchParams.set("key", apiKey);
