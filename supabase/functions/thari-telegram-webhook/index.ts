@@ -3443,7 +3443,7 @@ async function getPendingPayments() {
       }
     } else {
       try {
-        if (doc.mime_type !== "application/pdf" || !String(doc.file_name || "").toLowerCase().endsWith(".pdf") || Number(doc.file_size || 0) <= 0 || Number(doc.file_size) > 52428800) throw new Error("PDF ဖိုင်သာ လက်ခံနိုင်ပြီး 50 MB အောက် ဖြစ်ရပါမယ်။");
+        if (doc.mime_type !== "application/pdf" || !String(doc.file_name || "").toLowerCase().endsWith(".pdf") || Number(doc.file_size || 0) <= 0 || Number(doc.file_size) > 20971520) throw new Error("PDF ဖိုင်သာ လက်ခံနိုင်ပြီး 20 MB အောက် ဖြစ်ရပါမယ်။");
         await savePendingUpload(telegramUserId, chatId, doc);
         let analysisMessage = "";
         try {
