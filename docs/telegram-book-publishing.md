@@ -5,7 +5,7 @@ The public catalogue reads only books with `status = published` from the Supabas
 ## Add a book from the existing Telegram bot
 
 1. Open the existing private chat with `@THARIBOOKS_StoreBot` as an enabled Admin.
-2. Send the book PDF as a file. PDF files up to 50 MB are accepted.
+2. Send the book PDF as a file. PDF files up to 20 MB are accepted.
 3. The bot temporarily stores the upload reference and asks the configured Gemini document model to read the PDF, including visual/scanned pages when supported. It suggests the title, author, language, page count, short catalogue description, and visible chapter headings.
 4. Review the extracted suggestions. They are not trusted as facts until Admin checks them against the original PDF. Then send:
 
