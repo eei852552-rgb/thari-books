@@ -242,7 +242,9 @@ function thariMainMenuKeyboard(isAdmin: boolean, isSeller: boolean) {
   if (isSeller) {
     rows.push(
       [{ text: "🏪 Seller Center" }, { text: "📦 မိမိပစ္စည်းများ" }],
-      [{ text: "📊 ရောင်းအားအစီရင်ခံစာ" }, { text: "💳 Package အခြေအနေ" }],
+      [{ text: "📊 ရောင်းအားအစီရင်ခံစာ" }],
+      [{ text: "🛒 Package ရွေးချယ်/ဝယ်ယူရန်" }],
+      [{ text: "🧾 ငွေလွှဲအမှတ်အသားတင်ရန်" }, { text: "💳 Package အခြေအနေ" }],
     );
   }
   if (isAdmin) {
@@ -265,6 +267,8 @@ const THARI_MENU_ALIASES: Record<string, string> = {
   "🏪 Seller Center": "/seller_help",
   "📦 မိမိပစ္စည်းများ": "/my_products",
   "📊 ရောင်းအားအစီရင်ခံစာ": "/seller_report",
+  "🛒 Package ရွေးချယ်/ဝယ်ယူရန်": "/plans",
+  "🧾 ငွေလွှဲအမှတ်အသားတင်ရန်": "/subscribe",
   "💳 Package အခြေအနေ": "/my_plan",
   "🛡 Admin Dashboard": "/admin",
   "📚 စာအုပ်စစ်ရန်": "/book_pending",
@@ -1355,7 +1359,46 @@ Deno.serve(async (req: Request) => {
     const isAdmin = await isThariAdmin(callbackUserId).catch(() => false);
     const parts = callbackData.split(":");
     const action = parts[2] || "";
-    if (callbackData === "tb:support:home") {
+    if (parts[0] === "tb" && parts[1] === "plan" && action === "select") {
+      const planCode = parts[3] || "";
+      if (!["vip", "premium", "business"].includes(planCode)) {
+        await sendTelegramMessage(botToken, callbackChatId, "ရွေးချယ်ထားသော Package မမှန်ကန်ပါ။ /plans ဖြင့် ပြန်ရွေးပါ။");
+      } else {
+        try {
+          const seller = await getMarketplaceSeller(callbackUserId);
+          if (!seller || seller.status !== "approved" || seller.rights_confirmed !== true) {
+            await sendTelegramMessage(botToken, callbackChatId,
+              "⛔ Package ဝယ်ယူရန် Admin အတည်ပြုထားသော Seller အကောင့် လိုအပ်ပါတယ်။\n\nSeller အဖြစ် စာရင်းသွင်းရန် /seller_help ကိုနှိပ်ပါ။");
+          } else {
+            const plan = await getMarketplacePlan(planCode);
+            if (!plan || plan.plan_code !== planCode) throw new Error("PLAN_NOT_AVAILABLE");
+            await sendTelegramMessage(botToken, callbackChatId,
+              "✅ သင်ရွေးချယ်ထားသော Package\n\n" +
+              "Package: " + plan.display_name + "\n" +
+              "လစဉ်ကြေး: " + formatPrice(Number(plan.monthly_price_mmk)) + "\n" +
+              "ပစ္စည်းတင်နိုင်မှု: " + Number(plan.max_products) + " မျိုး\n" +
+              "သက်တမ်း: ရက် ၃၀\n\n" +
+              "၁။ ငွေလွှဲမလုပ်မီ THARI BOOKS Admin ထံမှ လက်ရှိ WavePay လက်ခံအကောင့်ကို အတည်ပြုရယူပါ။\n" +
+              "၂။ WavePay ဖြင့် အထက်ပါပမာဏကို ပေးချေပါ။\n" +
+              "၃။ ငွေလွှဲအမှတ်အသားရရှိပါက အောက်ပါပုံစံကို ပို့ပါ။\n\n" +
+              "/subscribe " + planCode + " | ငွေလွှဲအမှတ်အသား\n\n" +
+              "⚠️ ဤတင်သွင်းမှုသည် ငွေပေးချေမှု အတည်ပြုချက်မဟုတ်ပါ။ Admin က WavePay မှတ်တမ်းနှင့် တိုက်စစ်ပြီးမှသာ Package အသက်ဝင်ပါမည်။",
+              { inline_keyboard: [[{ text: "🧾 ငွေလွှဲအမှတ်အသားတင်ရန်", callback_data: "tb:plan:submit:" + planCode }]] });
+          }
+        } catch (error) {
+          console.error("THARI_PACKAGE_SELECTION_FAILED", error instanceof Error ? error.name : "unknown");
+          await sendTelegramMessage(botToken, callbackChatId, "Package အချက်အလက်ကို ယခုဖတ်မရပါ။ /plans ဖြင့် နောက်မှ ထပ်စမ်းပါ။");
+        }
+      }
+    } else if (parts[0] === "tb" && parts[1] === "plan" && action === "submit") {
+      const planCode = parts[3] || "";
+      if (!["vip", "premium", "business"].includes(planCode)) {
+        await sendTelegramMessage(botToken, callbackChatId, "Package မမှန်ကန်ပါ။ /plans ဖြင့် ပြန်ရွေးပါ။");
+      } else {
+        await sendTelegramMessage(botToken, callbackChatId,
+          "ငွေလွှဲအမှတ်အသားကို အောက်ပါပုံစံအတိုင်း ပို့ပါ။\n\n/subscribe " + planCode + " | ငွေလွှဲအမှတ်အသား\n\nဥပမာ: /subscribe " + planCode + " | ABC123XYZ\n\nငွေလွှဲမလုပ်မီ Admin ထံမှ WavePay လက်ခံအကောင့်ကို အတည်ပြုပါ။");
+      }
+    } else if (callbackData === "tb:support:home") {
       await sendTelegramMessage(botToken, callbackChatId,
         "🆘 THARI BOOKS — Support Center\n\nအကူအညီ၊ တိုင်ကြားချက်၊ အကြံပြုချက် သို့မဟုတ် Bot နည်းပညာပြဿနာကို အောက်ပါခလုတ်များမှ ရွေးချယ်နိုင်ပါတယ်။",
         supportMenuKeyboard(isAdmin));
@@ -2657,6 +2700,13 @@ async function getPendingPayments() {
       "အသေးစိတ်/စာရင်းသွင်းရန်: /seller_help";
     try {
       await sendTelegramLongMessage(botToken, chatId, message);
+      await sendTelegramMessage(botToken, chatId,
+        "👇 ဝယ်ယူလိုသော Paid Package ကို ရွေးချယ်ပါ။ FREE Plan သို့မဟုတ် ၇ ရက် Trial အကြောင်း သိလိုပါက Seller Center မှ စာရင်းသွင်းနိုင်ပါတယ်။",
+        { inline_keyboard: [
+          [{ text: "🔵 VIP — 10,000 ကျပ်", callback_data: "tb:plan:select:vip" }],
+          [{ text: "🟣 PREMIUM — 20,000 ကျပ်", callback_data: "tb:plan:select:premium" }],
+          [{ text: "🟠 BUSINESS — 35,000 ကျပ်", callback_data: "tb:plan:select:business" }]
+        ] });
     } catch {
       await sendTelegramMessage(botToken, chatId, "Package အသေးစိတ်ကို ပို့မရသေးပါ။ ခဏနေရင် ထပ်စမ်းပေးပါ။");
     }
