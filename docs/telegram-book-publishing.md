@@ -5,12 +5,15 @@ The public catalogue reads only books with `status = published` from the Supabas
 ## Add a book from the existing Telegram bot
 
 1. Open the existing private chat with `@THARIBOOKS_StoreBot` as an enabled Admin.
-2. Send the book PDF as a file. PDF files up to 50 MB are accepted.
-3. In the next message, send:
+2. Send the book PDF as a file. PDF files up to 20 MB are accepted.
+3. The bot temporarily stores the upload reference and asks the configured Gemini document model to read the PDF, including visual/scanned pages when supported. It suggests the title, author, language, page count, short catalogue description, and visible chapter headings.
+4. Review the extracted suggestions. They are not trusted as facts until Admin checks them against the original PDF. Then send:
 
    `/addbook 5000 | စာအုပ်အမည် | စာအုပ်အကြောင်းအရာ`
 
-   Replace the price, title, and description with the correct book details. The original PDF is stored in the private book bucket and the book record is created as `draft`.
+   Replace the price and correct any inaccurate or missing metadata. The original PDF is downloaded again from Telegram, stored unchanged in the private book bucket, and the book record is created as `draft`.
+
+If Gemini analysis is unavailable or cannot read a page, the PDF remains pending and the bot asks Admin to enter the metadata manually. AI never publishes a book or changes its PDF.
 
 ## Review and publish
 

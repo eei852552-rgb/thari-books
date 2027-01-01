@@ -1,4 +1,5 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import { analyzeTelegramPdfWithGemini } from "../_shared/pdf-analysis.ts";
 
 const TELEGRAM_API = "https://api.telegram.org";
 const GROQ_API = "https://api.groq.com/openai/v1/chat/completions";
@@ -251,7 +252,7 @@ async function clearPendingUpload(userId: number) {
 }
 async function publishUploadedBook(botToken: string, doc: any, match: RegExpMatchArray) {
   if (doc.mime_type !== "application/pdf" || !String(doc.file_name || "").toLowerCase().endsWith(".pdf")) throw new Error("PDF ဖိုင်သာ လက်ခံနိုင်ပါတယ်။");
-  if (Number(doc.file_size || 0) <= 0 || Number(doc.file_size) > 52428800) throw new Error("ဖိုင်အရွယ်အစား 50 MB အောက် ဖြစ်ရပါမယ်။");
+  if (Number(doc.file_size || 0) <= 0 || Number(doc.file_size) > 20971520) throw new Error("ဖိုင်အရွယ်အစား 20 MB အောက် ဖြစ်ရပါမယ်။");
   const price = Number(match[1]), title = match[2].trim(), description = match[3].trim();
   if (!Number.isSafeInteger(price) || price <= 0) throw new Error("ဈေးနှုန်း မမှန်ပါ။");
   const fileId = doc.telegram_file_id || doc.file_id;
@@ -262,7 +263,9 @@ async function publishUploadedBook(botToken: string, doc: any, match: RegExpMatc
   const fileResponse = await fetch(TELEGRAM_API + "/file/bot" + botToken + "/" + filePath);
   if (!fileResponse.ok) throw new Error("PDF download မအောင်မြင်ပါ။");
   const bytes = await fileResponse.arrayBuffer();
-  if (!bytes.byteLength || bytes.byteLength > 52428800) throw new Error("PDF size မမှန်ပါ။");
+  if (!bytes.byteLength || bytes.byteLength > 20971520) throw new Error("PDF size မမှန်ပါ။");
+  const pdfHeader = new TextDecoder().decode(new Uint8Array(bytes.slice(0, 1024)));
+  if (!pdfHeader.includes("%PDF-")) throw new Error("PDF signature မမှန်ပါ။");
   const { url, key } = getSupabaseSecret();
   const safeName = String(doc.file_name || "book.pdf").replace(/[^\p{L}\p{N}._-]+/gu, "_").slice(-100) || "book.pdf";
   const storagePath = "books/" + Date.now() + "_" + safeName;
@@ -779,13 +782,14 @@ async function getThariPreflightReport(): Promise<string> {
     missingBucketMimes.length ? "ခွင့်ပြုထားသည့် ဖိုင်အမျိုးအစား " + missingBucketMimes.length + " မျိုး လိုနေပါသေးတယ်။" :
     Number(bucket.file_size_limit) < 52428800 ? "ဖိုင်အရွယ်အစားကန့်သတ်ချက် 50 MB ထက်နည်းနေပါတယ်။" :
     "သီးသန့်သိမ်းဆည်းထားပြီး 50 MB အထိ ခွင့်ပြုထားပါတယ်။ လိုအပ်တဲ့ ဖိုင်အမျိုးအစား 15 မျိုးလုံး ပါဝင်ပါတယ်။";
-  const launchRows = launchResponse.ok ? await launchResponse.json() : [];
+  const launchRows: any = launchResponse.ok ? await launchResponse.json() : [];
   const salesEnabled = Array.isArray(launchRows) && launchRows[0]?.sales_enabled === true;
-  const dailyRows = dailyResponse.ok ? await dailyResponse.json() : [];
+  const dailyRows: any = dailyResponse.ok ? await dailyResponse.json() : [];
   const daily = Array.isArray(dailyRows) ? dailyRows[0] : null;
   const tableResults = [sellers, products, orders, payments, support];
   const tablesOk = tableResults.every(x => x.ok);
-  const monitorOk = Boolean(snapshot && snapshot.database?.ok && snapshot.storage?.ok && Number(snapshot.autopost?.active_jobs) >= 3 && Number(snapshot.promotion_scheduler?.active_jobs) >= 1);
+  const monitorSnapshot = snapshot as Record<string, any> | null;
+  const monitorOk = Boolean(monitorSnapshot && monitorSnapshot.database?.ok && monitorSnapshot.storage?.ok && Number(monitorSnapshot.autopost?.active_jobs) >= 3 && Number(monitorSnapshot.promotion_scheduler?.active_jobs) >= 1);
   const aiConfigured = ["GROQ_API_KEY","OPENROUTER_API_KEY","GEMINI_API_KEY"].filter(x => Boolean(Deno.env.get(x))).length;
   const dailyState = daily?.status === "sent" ? "ပို့ပြီး" :
     daily?.status === "failed" ? "ပို့မရခဲ့" :
@@ -872,7 +876,7 @@ async function getThariAdminDashboard(botToken:string):Promise<string> {
   count("/rest/v1/marketplace_product_promo_logs?select=product_id&status=eq.pending_approval"),
   count("/rest/v1/marketplace_product_promo_logs?select=product_id&status=eq.scheduled"),
   salesState(),
-  callRpc("thari_monitor_snapshot", {}).catch(() => null),
+  callRpc("thari_monitor_snapshot", {}).catch(() => null) as Promise<any>,
   (async()=>{const r=await fetch(new URL("/rest/v1/thari_daily_reports?select=report_date,status,sent_at&order=report_date.desc&limit=1",url),{headers:{apikey:key,authorization:"Bearer "+key,accept:"application/json"}});if(!r.ok)return null;const rows=await r.json();return Array.isArray(rows)?rows[0]??null:null;})(),
   ["GROQ_API_KEY","OPENROUTER_API_KEY","GEMINI_API_KEY"].filter(x=>Boolean(Deno.env.get(x))).length
  ]);
@@ -1159,7 +1163,7 @@ Deno.serve(async (req: Request) => {
             [{ text: "⬅️ Menu", callback_data: "tb:support:home" }]
           ] });
       } else if (category === "technical") {
-        await sendTelegramLongMessage(botToken, callbackChatId,
+        await sendTelegramMessage(botToken, callbackChatId,
           "🛠 THARI BOOKS — နည်းပညာပြဿနာ ဖြေရှင်းရေးလမ်းညွှန်\n" +
           "အောက်ပါအဆင့်များကို တစ်ခုချင်းစီ စမ်းကြည့်ပါ။\n\n" +
           "၁။ 🌐 Telegram ချိတ်ဆက်မှု ပြဿနာ\n" +
@@ -3442,9 +3446,33 @@ async function getPendingPayments() {
       }
     } else {
       try {
-        if (doc.mime_type !== "application/pdf" || !String(doc.file_name || "").toLowerCase().endsWith(".pdf") || Number(doc.file_size || 0) <= 0 || Number(doc.file_size) > 52428800) throw new Error("PDF ဖိုင်သာ လက်ခံနိုင်ပြီး 50 MB အောက် ဖြစ်ရပါမယ်။");
+        if (doc.mime_type !== "application/pdf" || !String(doc.file_name || "").toLowerCase().endsWith(".pdf") || Number(doc.file_size || 0) <= 0 || Number(doc.file_size) > 20971520) throw new Error("PDF ဖိုင်သာ လက်ခံနိုင်ပြီး 20 MB အောက် ဖြစ်ရပါမယ်။");
         await savePendingUpload(telegramUserId, chatId, doc);
-        await sendTelegramMessage(botToken, chatId, "📎 PDF ဖိုင်ကို ယာယီလက်ခံထားပါတယ်။ ယခု နောက်ထပ်စာတစ်စောင်အဖြစ် ဒီပုံစံပို့ပါ:\n/addbook 5000 | စာအုပ်အမည် | စာအုပ်အကြောင်းအရာ\n(30 မိနစ်အတွင်း ပို့ပေးပါ။)");
+        let analysisMessage = "";
+        try {
+          const extracted = await analyzeTelegramPdfWithGemini(botToken, doc);
+          const chapterLines = extracted.chapter_titles.length
+            ? "\nအခန်းခေါင်းစဉ်များ: " + extracted.chapter_titles.slice(0, 12).join("၊ ")
+            : "";
+          analysisMessage =
+            "\n\n🤖 PDF ဖတ်ယူမှု အကြံပြုချက် (Admin စစ်ဆေးရန်)" +
+            "\nစာအုပ်အမည်: " + (extracted.title || "မတွေ့ရှိ — ကိုယ်တိုင်ဖြည့်ရန်") +
+            "\nစာရေးသူ: " + (extracted.author || "မတွေ့ရှိ — ကိုယ်တိုင်ဖြည့်ရန်") +
+            "\nဘာသာစကား: " + (extracted.language || "မသေချာ") +
+            "\nစာမျက်နှာ: " + (extracted.page_count ?? "မသိရှိ") +
+            "\nအကျဉ်းချုပ်: " + (extracted.short_description || "မထုတ်ယူနိုင် — ကိုယ်တိုင်ဖြည့်ရန်") +
+            chapterLines +
+            (extracted.cover_present === true ? "\nအဖုံးပုံ: PDF ထဲတွင် တွေ့ရှိနိုင်ပါတယ်။" : "") +
+            (extracted.confidence_note ? "\nမှတ်ချက်: " + extracted.confidence_note : "");
+        } catch (analysisError) {
+          console.error("THARI_PDF_AI_ANALYSIS_FAILED", analysisError instanceof Error ? analysisError.message : "unknown");
+          analysisMessage = "\n\n⚠️ PDF ကို လက်ခံသိမ်းထားပါတယ်၊ ဒါပေမဲ့ AI ဖတ်ယူမှု မအောင်မြင်ပါ။ စာအုပ်အမည်နဲ့ အကြောင်းအရာကို ကိုယ်တိုင်ထည့်ပေးပါ။";
+        }
+        await sendTelegramLongMessage(botToken, chatId,
+          "📎 PDF ဖိုင်ကို ယာယီလက်ခံထားပါတယ်။ မူရင်း PDF ကို မပြင်ဘဲ သိမ်းမယ်။" + analysisMessage +
+          "\n\nဈေးနှုန်းကို သတ်မှတ်ပြီး အောက်ပါပုံစံနဲ့ ပို့ပါ:" +
+          "\n/addbook 5000 | စာအုပ်အမည် | စာအုပ်အကြောင်းအရာ" +
+          "\n(30 မိနစ်အတွင်း ပို့ပေးပါ။ AI ထုတ်ယူထားတဲ့အချက်အလက်ကို Admin က စစ်ပြီးမှ အသုံးပြုပါ။)");
       } catch (error) {
         await sendTelegramMessage(botToken, chatId, "ဖိုင်လက်ခံမရပါ။ PDF ဖိုင်နှင့် Upload အခြေအနေကို ပြန်စစ်ပေးပါ။");
       }
@@ -3620,7 +3648,7 @@ async function getPendingPayments() {
           (approve ? "Approved featured placement for " : "Rejected featured placement for ") + String(result.product_title || ""));
         await sendTelegramMessage(botToken, chatId, approve
           ? "✅ Featured Product အတည်ပြုပြီးပါပြီ။\nProduct: " + result.product_title +
-            "\nPriority: " + result.priority + "\nသက်တမ်းကုန်ဆုံး: " + new Date(result.active_until).toLocaleString("en-GB", { timeZone: "Asia/Yangon" })
+            "\nPriority: " + result.priority + "\nသက်တမ်းကုန်ဆုံး: " + new Date(String(result.active_until)).toLocaleString("en-GB", { timeZone: "Asia/Yangon" })
           : "Featured Request ကို ငြင်းပယ်ပြီးပါပြီ။\nProduct: " + result.product_title);
       } catch (error) {
         const code = error instanceof Error ? error.message : "UNKNOWN";
