@@ -106,6 +106,10 @@ export async function analyzeTelegramPdfWithGemini(
   if (!startResponse.ok) throw new Error("GEMINI_PDF_UPLOAD_START_FAILED");
   const uploadUrl = startResponse.headers.get("x-goog-upload-url");
   if (!uploadUrl) throw new Error("GEMINI_PDF_UPLOAD_URL_MISSING");
+  const parsedUploadUrl = new URL(uploadUrl);
+  if (parsedUploadUrl.protocol !== "https:" || parsedUploadUrl.hostname !== "generativelanguage.googleapis.com") {
+    throw new Error("GEMINI_PDF_UPLOAD_URL_INVALID");
+  }
 
   const uploadResponse = await fetch(uploadUrl, {
     method: "POST",
@@ -124,20 +128,20 @@ export async function analyzeTelegramPdfWithGemini(
   }
 
   const fileName = uploaded.file.name as string;
-  let fileState = String(uploaded.file.state || "PROCESSING");
-  for (let attempt = 0; fileState === "PROCESSING" && attempt < 8; attempt++) {
-    await new Promise((resolve) => setTimeout(resolve, 1500));
-    const statusUrl = new URL(GEMINI_API_URL + "/" + fileName);
-    statusUrl.searchParams.set("key", apiKey);
-    const statusResponse = await fetch(statusUrl, { signal: AbortSignal.timeout(10000) });
-    const statusBody = await statusResponse.json().catch(() => ({}));
-    if (!statusResponse.ok) throw new Error("GEMINI_PDF_STATUS_FAILED");
-    fileState = String(statusBody.state || "");
-  }
-  if (fileState !== "ACTIVE") throw new Error("GEMINI_PDF_PROCESSING_FAILED");
-
-  let raw = "";
+  if (!/^files\/[A-Za-z0-9_-]+$/.test(fileName)) throw new Error("GEMINI_PDF_FILE_NAME_INVALID");
   try {
+    let fileState = String(uploaded.file.state || "PROCESSING");
+    for (let attempt = 0; fileState === "PROCESSING" && attempt < 8; attempt++) {
+      await new Promise((resolve) => setTimeout(resolve, 1500));
+      const statusUrl = new URL(GEMINI_API_URL + "/" + fileName);
+      statusUrl.searchParams.set("key", apiKey);
+      const statusResponse = await fetch(statusUrl, { signal: AbortSignal.timeout(10000) });
+      const statusBody = await statusResponse.json().catch(() => ({}));
+      if (!statusResponse.ok) throw new Error("GEMINI_PDF_STATUS_FAILED");
+      fileState = String(statusBody.state || "");
+    }
+    if (fileState !== "ACTIVE") throw new Error("GEMINI_PDF_PROCESSING_FAILED");
+
     const interactionResponse = await fetch(GEMINI_API_URL + "/interactions", {
       method: "POST",
       headers: {
@@ -167,7 +171,7 @@ export async function analyzeTelegramPdfWithGemini(
       }),
       signal: AbortSignal.timeout(60000),
     });
-    raw = await readGeminiText(interactionResponse);
+    const raw = await readGeminiText(interactionResponse);
     return parseAnalysis(raw);
   } finally {
     const deleteUrl = new URL(GEMINI_API_URL + "/" + fileName);
