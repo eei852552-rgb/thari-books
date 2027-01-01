@@ -782,9 +782,9 @@ async function getThariPreflightReport(): Promise<string> {
     missingBucketMimes.length ? "ခွင့်ပြုထားသည့် ဖိုင်အမျိုးအစား " + missingBucketMimes.length + " မျိုး လိုနေပါသေးတယ်။" :
     Number(bucket.file_size_limit) < 52428800 ? "ဖိုင်အရွယ်အစားကန့်သတ်ချက် 50 MB ထက်နည်းနေပါတယ်။" :
     "သီးသန့်သိမ်းဆည်းထားပြီး 50 MB အထိ ခွင့်ပြုထားပါတယ်။ လိုအပ်တဲ့ ဖိုင်အမျိုးအစား 15 မျိုးလုံး ပါဝင်ပါတယ်။";
-  const launchRows = launchResponse.ok ? await launchResponse.json() : [];
+  const launchRows: any = launchResponse.ok ? await launchResponse.json() : [];
   const salesEnabled = Array.isArray(launchRows) && launchRows[0]?.sales_enabled === true;
-  const dailyRows = dailyResponse.ok ? await dailyResponse.json() : [];
+  const dailyRows: any = dailyResponse.ok ? await dailyResponse.json() : [];
   const daily = Array.isArray(dailyRows) ? dailyRows[0] : null;
   const tableResults = [sellers, products, orders, payments, support];
   const tablesOk = tableResults.every(x => x.ok);
@@ -875,7 +875,7 @@ async function getThariAdminDashboard(botToken:string):Promise<string> {
   count("/rest/v1/marketplace_product_promo_logs?select=product_id&status=eq.pending_approval"),
   count("/rest/v1/marketplace_product_promo_logs?select=product_id&status=eq.scheduled"),
   salesState(),
-  callRpc("thari_monitor_snapshot", {}).catch(() => null),
+  callRpc("thari_monitor_snapshot", {}).catch(() => null) as Promise<any>,
   (async()=>{const r=await fetch(new URL("/rest/v1/thari_daily_reports?select=report_date,status,sent_at&order=report_date.desc&limit=1",url),{headers:{apikey:key,authorization:"Bearer "+key,accept:"application/json"}});if(!r.ok)return null;const rows=await r.json();return Array.isArray(rows)?rows[0]??null:null;})(),
   ["GROQ_API_KEY","OPENROUTER_API_KEY","GEMINI_API_KEY"].filter(x=>Boolean(Deno.env.get(x))).length
  ]);
@@ -1162,7 +1162,7 @@ Deno.serve(async (req: Request) => {
             [{ text: "⬅️ Menu", callback_data: "tb:support:home" }]
           ] });
       } else if (category === "technical") {
-        await sendTelegramLongMessage(botToken, callbackChatId,
+        await sendTelegramMessage(botToken, callbackChatId,
           "🛠 THARI BOOKS — နည်းပညာပြဿနာ ဖြေရှင်းရေးလမ်းညွှန်\n" +
           "အောက်ပါအဆင့်များကို တစ်ခုချင်းစီ စမ်းကြည့်ပါ။\n\n" +
           "၁။ 🌐 Telegram ချိတ်ဆက်မှု ပြဿနာ\n" +
@@ -3647,7 +3647,7 @@ async function getPendingPayments() {
           (approve ? "Approved featured placement for " : "Rejected featured placement for ") + String(result.product_title || ""));
         await sendTelegramMessage(botToken, chatId, approve
           ? "✅ Featured Product အတည်ပြုပြီးပါပြီ။\nProduct: " + result.product_title +
-            "\nPriority: " + result.priority + "\nသက်တမ်းကုန်ဆုံး: " + new Date(result.active_until).toLocaleString("en-GB", { timeZone: "Asia/Yangon" })
+            "\nPriority: " + result.priority + "\nသက်တမ်းကုန်ဆုံး: " + new Date(String(result.active_until)).toLocaleString("en-GB", { timeZone: "Asia/Yangon" })
           : "Featured Request ကို ငြင်းပယ်ပြီးပါပြီ။\nProduct: " + result.product_title);
       } catch (error) {
         const code = error instanceof Error ? error.message : "UNKNOWN";
