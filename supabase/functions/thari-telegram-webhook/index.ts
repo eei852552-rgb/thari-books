@@ -1,4 +1,5 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import { analyzeTelegramPdfWithGemini } from "../_shared/pdf-analysis.ts";
 
 const TELEGRAM_API = "https://api.telegram.org";
 const GROQ_API = "https://api.groq.com/openai/v1/chat/completions";
@@ -3444,7 +3445,31 @@ async function getPendingPayments() {
       try {
         if (doc.mime_type !== "application/pdf" || !String(doc.file_name || "").toLowerCase().endsWith(".pdf") || Number(doc.file_size || 0) <= 0 || Number(doc.file_size) > 52428800) throw new Error("PDF ဖိုင်သာ လက်ခံနိုင်ပြီး 50 MB အောက် ဖြစ်ရပါမယ်။");
         await savePendingUpload(telegramUserId, chatId, doc);
-        await sendTelegramMessage(botToken, chatId, "📎 PDF ဖိုင်ကို ယာယီလက်ခံထားပါတယ်။ ယခု နောက်ထပ်စာတစ်စောင်အဖြစ် ဒီပုံစံပို့ပါ:\n/addbook 5000 | စာအုပ်အမည် | စာအုပ်အကြောင်းအရာ\n(30 မိနစ်အတွင်း ပို့ပေးပါ။)");
+        let analysisMessage = "";
+        try {
+          const extracted = await analyzeTelegramPdfWithGemini(botToken, doc);
+          const chapterLines = extracted.chapter_titles.length
+            ? "\nအခန်းခေါင်းစဉ်များ: " + extracted.chapter_titles.slice(0, 12).join("၊ ")
+            : "";
+          analysisMessage =
+            "\n\n🤖 PDF ဖတ်ယူမှု အကြံပြုချက် (Admin စစ်ဆေးရန်)" +
+            "\nစာအုပ်အမည်: " + (extracted.title || "မတွေ့ရှိ — ကိုယ်တိုင်ဖြည့်ရန်") +
+            "\nစာရေးသူ: " + (extracted.author || "မတွေ့ရှိ — ကိုယ်တိုင်ဖြည့်ရန်") +
+            "\nဘာသာစကား: " + (extracted.language || "မသေချာ") +
+            "\nစာမျက်နှာ: " + (extracted.page_count ?? "မသိရှိ") +
+            "\nအကျဉ်းချုပ်: " + (extracted.short_description || "မထုတ်ယူနိုင် — ကိုယ်တိုင်ဖြည့်ရန်") +
+            chapterLines +
+            (extracted.cover_present === true ? "\nအဖုံးပုံ: PDF ထဲတွင် တွေ့ရှိနိုင်ပါတယ်။" : "") +
+            (extracted.confidence_note ? "\nမှတ်ချက်: " + extracted.confidence_note : "");
+        } catch (analysisError) {
+          console.error("THARI_PDF_AI_ANALYSIS_FAILED", analysisError instanceof Error ? analysisError.message : "unknown");
+          analysisMessage = "\n\n⚠️ PDF ကို လက်ခံသိမ်းထားပါတယ်၊ ဒါပေမဲ့ AI ဖတ်ယူမှု မအောင်မြင်ပါ။ စာအုပ်အမည်နဲ့ အကြောင်းအရာကို ကိုယ်တိုင်ထည့်ပေးပါ။";
+        }
+        await sendTelegramLongMessage(botToken, chatId,
+          "📎 PDF ဖိုင်ကို ယာယီလက်ခံထားပါတယ်။ မူရင်း PDF ကို မပြင်ဘဲ သိမ်းမယ်။" + analysisMessage +
+          "\n\nဈေးနှုန်းကို သတ်မှတ်ပြီး အောက်ပါပုံစံနဲ့ ပို့ပါ:" +
+          "\n/addbook 5000 | စာအုပ်အမည် | စာအုပ်အကြောင်းအရာ" +
+          "\n(30 မိနစ်အတွင်း ပို့ပေးပါ။ AI ထုတ်ယူထားတဲ့အချက်အလက်ကို Admin က စစ်ပြီးမှ အသုံးပြုပါ။)");
       } catch (error) {
         await sendTelegramMessage(botToken, chatId, "ဖိုင်လက်ခံမရပါ။ PDF ဖိုင်နှင့် Upload အခြေအနေကို ပြန်စစ်ပေးပါ။");
       }
