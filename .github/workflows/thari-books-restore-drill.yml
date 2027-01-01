@@ -126,7 +126,7 @@ jobs:
       - name: Restore the public database dump into the disposable PostgreSQL service
         run: |
           set -euo pipefail
-          pg_restore --exit-on-error --no-owner --no-acl \
+          pg_restore --exit-on-error --no-owner --no-acl --clean --if-exists \
             --dbname=postgresql://postgres:isolated-restore-only@postgres:5432/thari_restore_test \
             /tmp/thari-restore/public-schema.dump
           echo "PostgreSQL restore completed without errors."
