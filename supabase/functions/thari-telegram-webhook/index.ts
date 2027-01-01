@@ -214,11 +214,19 @@ function getSupabaseSecret(): { url: string; key: string } {
 async function sendTelegramMessage(botToken: string, chatId: number | string, message: string, replyMarkup?: Record<string, unknown>) {
   const payload: Record<string, unknown> = { chat_id: chatId, text: message.slice(0, 3900) };
   if (replyMarkup) payload.reply_markup = replyMarkup;
-  const response = await fetch(TELEGRAM_API + "/bot" + botToken + "/sendMessage", {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify(payload),
-  });
+  let response: Response;
+  try {
+    response = await fetch(TELEGRAM_API + "/bot" + botToken + "/sendMessage", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(12000),
+    });
+  } catch {
+    // Never allow a network exception to log the Telegram URL, which contains the bot token.
+    console.error("THARI_TELEGRAM_NETWORK_REQUEST_FAILED");
+    throw new Error("Telegram network request failed");
+  }
   if (!response.ok) {
     console.error("THARI_TELEGRAM_SEND_FAILED", response.status);
     throw new Error("Telegram delivery failed");
