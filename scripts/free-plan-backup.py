@@ -80,3 +80,5 @@ plain.unlink()
 digest=hashlib.sha256(encrypted.read_bytes()).hexdigest()
 pathlib.Path(str(encrypted)+".sha256").write_text(f"{digest}  {encrypted.name}\n")
 print(json.dumps({**manifest,"encrypted_archive":str(encrypted),"encrypted_bytes":encrypted.stat().st_size,"sha256":digest},indent=2))
+
+# Trigger a fresh encrypted backup and the isolated Storage API restore verification.
