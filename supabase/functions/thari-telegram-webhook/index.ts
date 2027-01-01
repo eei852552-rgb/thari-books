@@ -373,13 +373,13 @@ async function sendOriginalBookPdfToAdmin(botToken: string, adminChatId: number 
   const signature = new TextDecoder().decode(new Uint8Array(bytes.slice(0, 5)));
   if (signature !== "%PDF-") throw new Error("BOOK_PDF_SIGNATURE_INVALID");
   const title = String(book.title || "THARI_BOOKS");
-  const fileName = title.replace(/[^\\p{L}\\p{N}._-]+/gu, "_").slice(0, 80) + ".pdf";
+  const fileName = title.replace(/[^\p{L}\p{N}._-]+/gu, "_").slice(0, 80) + ".pdf";
   await sendTelegramDocument(
     botToken,
     adminChatId,
     bytes,
     fileName,
-    "📚 THARI BOOKS — Admin မူရင်း PDF ပြန်လည်ရယူမှု\\nစာအုပ် ID: " + bookId + "\\nဤဖိုင်ကို Admin Private Chat သို့သာ ပို့ထားပြီး Order/Payment/Book အခြေအနေကို မပြောင်းလဲပါ။",
+    "📚 THARI BOOKS — Admin မူရင်း PDF ပြန်လည်ရယူမှု\nစာအုပ် ID: " + bookId + "\nဤဖိုင်ကို Admin Private Chat သို့သာ ပို့ထားပြီး Order/Payment/Book အခြေအနေကို မပြောင်းလဲပါ။",
   );
   return title;
 }
@@ -4148,10 +4148,10 @@ async function getPendingPayments() {
       return new Response("OK", { status: 200 });
     }
     if (command === "/returnpdf") {
-      const match = incomingText.match(/^\\/returnpdf(?:@\\w+)?\\s+([0-9a-f-]{36})$/i);
+      const match = incomingText.match(/^\/returnpdf(?:@\w+)?\s+([0-9a-f-]{36})$/i);
       if (!match) {
         await sendTelegramMessage(botToken, chatId,
-          "ပုံစံ: /returnpdf စာအုပ် UUID\\nAdmin သာ မူရင်း Private PDF ကို ပြန်လည်ရယူနိုင်ပါတယ်။ /returnpdf သည် ဝယ်သူထံ မပို့ဘဲ Admin Private Chat သို့သာ ပို့ပါတယ်။");
+          "ပုံစံ: /returnpdf စာအုပ် UUID\nAdmin သာ မူရင်း Private PDF ကို ပြန်လည်ရယူနိုင်ပါတယ်။ /returnpdf သည် ဝယ်သူထံ မပို့ဘဲ Admin Private Chat သို့သာ ပို့ပါတယ်။");
         return new Response("OK", { status: 200 });
       }
       const bookId = match[1];
@@ -4160,8 +4160,8 @@ async function getPendingPayments() {
         await writeThariAdminAuditLog(telegramUserId, "admin_original_pdf_retrieval", "book", bookId,
           "success", "Admin retrieved original private PDF: " + title);
         await sendTelegramMessage(botToken, chatId,
-          "✅ မူရင်း PDF ကို Admin Private Chat သို့ ပို့ပြီးပါပြီ။\\nစာအုပ်: " + title +
-          "\\nစာအုပ်၊ Order၊ Payment အခြေအနေကို မပြောင်းလဲပါ။");
+          "✅ မူရင်း PDF ကို Admin Private Chat သို့ ပို့ပြီးပါပြီ။\nစာအုပ်: " + title +
+          "\nစာအုပ်၊ Order၊ Payment အခြေအနေကို မပြောင်းလဲပါ။");
         console.log("THARI_ADMIN_ORIGINAL_PDF_RETRIEVED", bookId);
       } catch (error) {
         console.error("THARI_ADMIN_ORIGINAL_PDF_RETRIEVAL_FAILED", error instanceof Error ? error.name : "unknown");
