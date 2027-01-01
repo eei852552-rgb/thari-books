@@ -341,6 +341,49 @@ async function sendTelegramDocument(botToken: string, chatId: number | string, b
     throw new Error("Telegram PDF delivery failed");
   }
 }
+async function sendOriginalBookPdfToAdmin(botToken: string, adminChatId: number | string, bookId: string): Promise<string> {
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(bookId)) {
+    throw new Error("BOOK_ID_INVALID");
+  }
+  const { url, key } = getSupabaseSecret();
+  const endpoint = new URL("/rest/v1/books", url);
+  endpoint.searchParams.set("select", "id,title,pdf_storage_path");
+  endpoint.searchParams.set("id", "eq." + bookId);
+  endpoint.searchParams.set("limit", "1");
+  const response = await fetch(endpoint, {
+    headers: { apikey: key, authorization: "Bearer " + key, accept: "application/json" },
+  });
+  if (!response.ok) throw new Error("BOOK_LOOKUP_FAILED");
+  const rows = await response.json();
+  const book = Array.isArray(rows) ? rows[0] : null;
+  if (!book || book.id !== bookId) throw new Error("BOOK_NOT_FOUND");
+  const storagePath = book.pdf_storage_path;
+  if (typeof storagePath !== "string" || !storagePath.startsWith("books/") ||
+      storagePath.split("/").some((part: string) => !part || part === "." || part === "..")) {
+    throw new Error("BOOK_PDF_PATH_INVALID");
+  }
+  const storageUrl = new URL("/storage/v1/object/thari-books-private/" +
+    storagePath.split("/").map(encodeURIComponent).join("/"), url);
+  const fileResponse = await fetch(storageUrl, {
+    headers: { apikey: key, authorization: "Bearer " + key },
+  });
+  if (!fileResponse.ok) throw new Error("PRIVATE_BOOK_PDF_DOWNLOAD_FAILED");
+  const bytes = await fileResponse.arrayBuffer();
+  if (!bytes.byteLength || bytes.byteLength > 52428800) throw new Error("BOOK_PDF_SIZE_INVALID");
+  const signature = new TextDecoder().decode(new Uint8Array(bytes.slice(0, 5)));
+  if (signature !== "%PDF-") throw new Error("BOOK_PDF_SIGNATURE_INVALID");
+  const title = String(book.title || "THARI_BOOKS");
+  const fileName = title.replace(/[^\p{L}\p{N}._-]+/gu, "_").slice(0, 80) + ".pdf";
+  await sendTelegramDocument(
+    botToken,
+    adminChatId,
+    bytes,
+    fileName,
+    "📚 THARI BOOKS — Admin မူရင်း PDF ပြန်လည်ရယူမှု\nစာအုပ် ID: " + bookId + "\nဤဖိုင်ကို Admin Private Chat သို့သာ ပို့ထားပြီး Order/Payment/Book အခြေအနေကို မပြောင်းလဲပါ။",
+  );
+  return title;
+}
+
 async function deliverVerifiedOrder(botToken: string, orderNumber: number): Promise<{ customerId: number; count: number }> {
   const { url, key } = getSupabaseSecret();
   const endpoint = new URL("/rest/v1/orders", url);
@@ -3932,7 +3975,7 @@ async function getPendingPayments() {
     return new Response("OK", { status: 200 });
   }
 
-  const adminCommands = ["/admin", "/pending", "/verify", "/reject", "/featured_pending", "/featured_approve", "/featured_reject", "/ai_status", "/ai_test", "/ai_failover_test", "/ai_chain_test", "/test_pdf", "/resend_pdf"];
+  const adminCommands = ["/admin", "/pending", "/verify", "/reject", "/featured_pending", "/featured_approve", "/featured_reject", "/ai_status", "/ai_test", "/ai_failover_test", "/ai_chain_test", "/test_pdf", "/resend_pdf", "/returnpdf"];
   if (adminCommands.includes(command)) {
     let authorized = false;
     try { authorized = await isThariAdmin(telegramUserId); } catch { authorized = false; }
@@ -4102,6 +4145,29 @@ async function getPendingPayments() {
       await sendTelegramMessage(botToken, chatId,
         "🧪 THARI BOOKS AI အရန်စနစ် စမ်းသပ်ချက်\n\n" + results.join("\n") +
         "\n\nမှတ်ချက်: ဒီစမ်းသပ်မှုမှာ Groq/OpenRouter ကို မပိတ်ပါ။ အရန် Provider တစ်ခုချင်းစီကို သီးခြားခေါ်ပြီး API ပြန်စာရရှိမှုကို စစ်ထားတာဖြစ်ပါတယ်။ ပုံမှန်ဝယ်သူ AI စကားပြောမှုနှင့် အော်ဒါ/ငွေပေးချေမှုကို မပြောင်းလဲပါ။");
+      return new Response("OK", { status: 200 });
+    }
+    if (command === "/returnpdf") {
+      const match = incomingText.match(/^\/returnpdf(?:@\w+)?\s+([0-9a-f-]{36})$/i);
+      if (!match) {
+        await sendTelegramMessage(botToken, chatId,
+          "ပုံစံ: /returnpdf စာအုပ် UUID\nAdmin သာ မူရင်း Private PDF ကို ပြန်လည်ရယူနိုင်ပါတယ်။ /returnpdf သည် ဝယ်သူထံ မပို့ဘဲ Admin Private Chat သို့သာ ပို့ပါတယ်။");
+        return new Response("OK", { status: 200 });
+      }
+      const bookId = match[1];
+      try {
+        const title = await sendOriginalBookPdfToAdmin(botToken, chatId, bookId);
+        await writeThariAdminAuditLog(telegramUserId, "admin_original_pdf_retrieval", "book", bookId,
+          "success", "Admin retrieved original private PDF: " + title);
+        await sendTelegramMessage(botToken, chatId,
+          "✅ မူရင်း PDF ကို Admin Private Chat သို့ ပို့ပြီးပါပြီ။\nစာအုပ်: " + title +
+          "\nစာအုပ်၊ Order၊ Payment အခြေအနေကို မပြောင်းလဲပါ။");
+        console.log("THARI_ADMIN_ORIGINAL_PDF_RETRIEVED", bookId);
+      } catch (error) {
+        console.error("THARI_ADMIN_ORIGINAL_PDF_RETRIEVAL_FAILED", error instanceof Error ? error.name : "unknown");
+        await sendTelegramMessage(botToken, chatId,
+          "❌ မူရင်း PDF ပြန်လည်ရယူမအောင်မြင်ပါ။ စာအုပ် UUID၊ Private Storage ဖိုင်နဲ့ PDF အမျိုးအစားကို စစ်ဆေးပါ။");
+      }
       return new Response("OK", { status: 200 });
     }
     if (command === "/resend_pdf") {
