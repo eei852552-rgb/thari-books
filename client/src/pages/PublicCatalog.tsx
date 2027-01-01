@@ -1,5 +1,15 @@
-import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { BookOpen, ChevronLeft, ChevronRight, Search, ShieldCheck, Send } from "lucide-react";
+import { useCallback, useEffect, useMemo, useState, type FormEvent, type MouseEvent } from "react";
+import {
+  BookOpen,
+  BookText,
+  ChevronLeft,
+  ChevronRight,
+  Eye,
+  Search,
+  Send,
+  ShieldCheck,
+  X,
+} from "lucide-react";
 import "./PublicCatalog.css";
 
 const SUPABASE_URL = "https://ufnwvjmzxaiaotdtrimn.supabase.co";
@@ -24,6 +34,7 @@ type CatalogResponse = {
 };
 
 const PAGE_SIZE = 24;
+const PREVIEW_PAGE_LENGTH = 1100;
 
 function formatPrice(value: number, currency: string) {
   return new Intl.NumberFormat("en-US").format(value) + " " + currency;
@@ -37,6 +48,42 @@ function coverUrl(path: string | null) {
   return SUPABASE_URL + "/storage/v1/object/public/thari-book-covers/" + path.split("/").map(encodeURIComponent).join("/");
 }
 
+function normalizeText(value: string | null | undefined) {
+  return (value || "").replace(/\s+/g, " ").trim();
+}
+
+function splitPreviewPages(value: string) {
+  const paragraphs = value.split(/\n\s*\n/).map((part) => part.trim()).filter(Boolean);
+  const pages: string[] = [];
+  let current = "";
+
+  for (const paragraph of paragraphs) {
+    let remaining = paragraph;
+    while (remaining.length > PREVIEW_PAGE_LENGTH) {
+      const splitAt = remaining.lastIndexOf(" ", PREVIEW_PAGE_LENGTH);
+      const safeSplit = splitAt > PREVIEW_PAGE_LENGTH * 0.55 ? splitAt : PREVIEW_PAGE_LENGTH;
+      const part = remaining.slice(0, safeSplit).trim();
+      if (current) pages.push(current);
+      pages.push(part);
+      current = "";
+      remaining = remaining.slice(safeSplit).trim();
+    }
+
+    if (!remaining) continue;
+    if (!current) {
+      current = remaining;
+    } else if ((current + "\n\n" + remaining).length <= PREVIEW_PAGE_LENGTH) {
+      current += "\n\n" + remaining;
+    } else {
+      pages.push(current);
+      current = remaining;
+    }
+  }
+
+  if (current) pages.push(current);
+  return pages;
+}
+
 export default function PublicCatalog() {
   const [books, setBooks] = useState<PublicBook[]>([]);
   const [searchInput, setSearchInput] = useState("");
@@ -45,6 +92,8 @@ export default function PublicCatalog() {
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [selectedBook, setSelectedBook] = useState<PublicBook | null>(null);
+  const [previewPage, setPreviewPage] = useState(0);
 
   const loadBooks = useCallback(async (nextSearch: string, nextOffset: number) => {
     setLoading(true);
@@ -80,14 +129,48 @@ export default function PublicCatalog() {
     void loadBooks(search, offset);
   }, [loadBooks, search, offset]);
 
+  useEffect(() => {
+    if (!selectedBook) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setSelectedBook(null);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [selectedBook]);
+
+  const previewPages = useMemo(() => {
+    if (!selectedBook) return [];
+    const preview = selectedBook.preview_text?.trim() || "";
+    const description = normalizeText(selectedBook.description);
+    // The current database may contain a short description copied into preview_text.
+    // Do not present that summary as a genuine sample excerpt.
+    if (!preview || normalizeText(preview) === description) return [];
+    return splitPreviewPages(preview);
+  }, [selectedBook]);
+
   function submitSearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setOffset(0);
     setSearch(searchInput.trim().slice(0, 100));
   }
 
+  function openBook(book: PublicBook) {
+    setSelectedBook(book);
+    setPreviewPage(0);
+  }
+
+  function closeBook() {
+    setSelectedBook(null);
+    setPreviewPage(0);
+  }
+
+  function stopBackdropClose(event: MouseEvent<HTMLDivElement>) {
+    event.stopPropagation();
+  }
+
   const hasPrevious = offset > 0;
   const hasNext = offset + PAGE_SIZE < total;
+  const selectedCover = selectedBook ? coverUrl(selectedBook.cover_storage_path) : null;
 
   return (
     <main className="thari-catalog">
@@ -104,7 +187,7 @@ export default function PublicCatalog() {
         <div className="tc-hero-inner">
           <p className="tc-eyebrow">READ · DISCOVER · GROW</p>
           <h1>သင့်အတွက် စာအုပ်ကမ္ဘာ</h1>
-          <p>THARI BOOKS တွင် အတည်ပြုထုတ်ဝေထားသော ဒစ်ဂျစ်တယ်စာအုပ်များကို ရှာဖွေကြည့်ရှုနိုင်ပါသည်။</p>
+          <p>THARI BOOKS တွင် ထုတ်ဝေထားသော ဒစ်ဂျစ်တယ်စာအုပ်များ၏ အဖုံး၊ အကြောင်းအရာနှင့် ရရှိနိုင်သော နမူနာစာမျက်နှာများကို လေ့လာနိုင်ပါသည်။</p>
           <form className="tc-search" onSubmit={submitSearch}>
             <Search size={19} aria-hidden="true" />
             <input
@@ -130,7 +213,11 @@ export default function PublicCatalog() {
         ) : error ? (
           <div className="tc-state tc-error"><p>{error}</p><button onClick={() => void loadBooks(search, offset)}>ပြန်ကြိုးစားရန်</button></div>
         ) : books.length === 0 ? (
-          <div className="tc-empty"><BookOpen size={34} /><strong>{search ? "ရှာဖွေမှုနှင့် ကိုက်ညီသော စာအုပ်မတွေ့ပါ။" : "စာအုပ်အသစ်များ ပြင်ဆင်နေပါတယ်။"}</strong><p>{search ? "အခြားစကားလုံးဖြင့် ထပ်ရှာကြည့်ပါ။" : "Admin အတည်ပြုပြီး ထုတ်ဝေသည့်အခါ ဒီနေရာမှာ အလိုအလျောက် ပေါ်လာပါမယ်။"}</p></div>
+          <div className="tc-empty">
+            <BookOpen size={34} />
+            <strong>{search ? "ရှာဖွေမှုနှင့် ကိုက်ညီသော စာအုပ်မတွေ့ပါ။" : "စာအုပ်အသစ်များ ပြင်ဆင်နေပါတယ်။"}</strong>
+            <p>{search ? "အခြားစကားလုံးဖြင့် ထပ်ရှာကြည့်ပါ။" : "Admin အတည်ပြုပြီး ထုတ်ဝေသည့်အခါ ဒီနေရာမှာ အလိုအလျောက် ပေါ်လာပါမယ်။"}</p>
+          </div>
         ) : (
           <>
             <div className="tc-grid">
@@ -138,13 +225,25 @@ export default function PublicCatalog() {
                 const image = coverUrl(book.cover_storage_path);
                 return (
                   <article className="tc-book-card" key={book.id}>
-                    <div className="tc-cover">
-                      {image ? <img src={image} alt={book.title + " စာအုပ်အဖုံး"} loading="lazy" /> : <div className="tc-cover-placeholder"><BookOpen size={42} /><span>THARI BOOKS</span></div>}
-                    </div>
+                    <button className="tc-cover-button" type="button" onClick={() => openBook(book)} aria-label={book.title + " အသေးစိတ်ကြည့်ရန်"}>
+                      <div className="tc-cover">
+                        {image ? <img src={image} alt={book.title + " စာအုပ်အဖုံး"} loading="lazy" /> : <div className="tc-cover-placeholder"><BookOpen size={42} /><span>THARI BOOKS</span></div>}
+                        <span className="tc-cover-hint"><Eye size={14} /> အသေးစိတ်ကြည့်ရန်</span>
+                      </div>
+                    </button>
                     <div className="tc-book-info">
                       <h3>{book.title}</h3>
                       <p>{book.description || "စာအုပ်အကြောင်းအရာ မဖော်ပြရသေးပါ။"}</p>
-                      <div className="tc-book-bottom"><strong>{formatPrice(book.price_mmk, book.currency || "MMK")}</strong><span>PDF / E-book</span></div>\n                      <a className="tc-order-link" href="https://t.me/THARIBOOKS_StoreBot" target="_blank" rel="noopener noreferrer"><Send size={15} /> Telegram မှာ မှာယူရန်</a>
+                      <div className="tc-book-bottom">
+                        <strong>{formatPrice(book.price_mmk, book.currency || "MMK")}</strong>
+                        <span>PDF / E-book</span>
+                      </div>
+                      <button className="tc-details-button" type="button" onClick={() => openBook(book)}>
+                        <BookText size={15} /> အကြောင်းအရာနှင့် နမူနာကြည့်ရန်
+                      </button>
+                      <a className="tc-order-link" href="https://t.me/THARIBOOKS_StoreBot" target="_blank" rel="noopener noreferrer">
+                        <Send size={15} /> Telegram မှာ မှာယူရန်
+                      </a>
                     </div>
                   </article>
                 );
@@ -159,9 +258,84 @@ export default function PublicCatalog() {
         )}
       </section>
 
-      <section className="tc-order-guide" aria-label="စာအုပ်မှာယူနည်း">\n        <div><span>HOW TO ORDER</span><h2>စာအုပ်မှာယူရန် လမ်းညွှန်</h2></div>\n        <ol>\n          <li>အပေါ်က “Telegram မှာ မှာယူရန်” ကိုနှိပ်ပြီး THARI BOOKS Bot ကိုဖွင့်ပါ။</li>\n          <li>Bot ထဲတွင် <strong>/books</strong> ပို့ပြီး ရရှိနိုင်သောစာအုပ်နှင့် ဈေးနှုန်းကို စစ်ပါ။</li>\n          <li>စာအုပ်နံပါတ်ဖြင့် <strong>/buy 1</strong> ကဲ့သို့ ပို့ပြီး Order တင်ပါ။</li>\n          <li>Bot ကပေးသော ငွေပေးချေမှုညွှန်ကြားချက်အတိုင်း လွှဲပြီး <strong>/pay</strong> ဖြင့် အချက်အလက်တင်ပါ။</li>\n          <li>Admin က ငွေလွှဲမှုကို ကိုယ်တိုင်စစ်ဆေးအတည်ပြုပြီးမှ PDF ပို့ပေးပါမည်။</li>\n        </ol>\n        <p>သတိပြုရန် — ငွေလွှဲအမှတ်အသားတင်ခြင်းသည် ငွေပေးချေမှုအတည်ပြုခြင်း မဟုတ်ပါ။ Website မှ PDF ကို တိုက်ရိုက်ဒေါင်းလုဒ်မလုပ်နိုင်ပါ။</p>\n      </section>\n\n      <footer className="tc-footer">
+      <section className="tc-order-guide" aria-label="စာအုပ်မှာယူနည်း">
+        <div><span>HOW TO ORDER</span><h2>စာအုပ်မှာယူရန် လမ်းညွှန်</h2></div>
+        <ol>
+          <li>စာအုပ်အဖုံး သို့မဟုတ် “အကြောင်းအရာနှင့် နမူနာကြည့်ရန်” ကိုနှိပ်ပြီး အသေးစိတ်ဖတ်ပါ။</li>
+          <li>“Telegram မှာ မှာယူရန်” ကိုနှိပ်ပြီး THARI BOOKS Bot ကိုဖွင့်ပါ။</li>
+          <li>Bot ထဲတွင် <strong>/books</strong> ပို့ပြီး ရရှိနိုင်သောစာအုပ်နှင့် ဈေးနှုန်းကို စစ်ပါ။</li>
+          <li>စာအုပ်နံပါတ်ဖြင့် <strong>/buy 1</strong> ကဲ့သို့ ပို့ပြီး Order တင်ပါ။</li>
+          <li>Bot ကပေးသော ငွေပေးချေမှုညွှန်ကြားချက်အတိုင်း လွှဲပြီး <strong>/pay</strong> ဖြင့် အချက်အလက်တင်ပါ။</li>
+          <li>Admin က ငွေလွှဲမှုကို ကိုယ်တိုင်စစ်ဆေးအတည်ပြုပြီးမှ PDF ပို့ပေးပါမည်။</li>
+        </ol>
+        <p>သတိပြုရန် — ငွေလွှဲအမှတ်အသားတင်ခြင်းသည် ငွေပေးချေမှုအတည်ပြုခြင်း မဟုတ်ပါ။ Website မှ PDF အပြည့်အစုံကို တိုက်ရိုက်ဒေါင်းလုဒ်မလုပ်နိုင်ပါ။</p>
+      </section>
+
+      {selectedBook && (
+        <div className="tc-modal-backdrop" role="presentation" onClick={closeBook}>
+          <section
+            className="tc-book-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="tc-modal-title"
+            onClick={stopBackdropClose}
+          >
+            <button className="tc-modal-close" type="button" onClick={closeBook} aria-label="ပိတ်ရန်"><X size={20} /></button>
+            <div className="tc-modal-book-head">
+              <div className="tc-modal-cover">
+                {selectedCover ? <img src={selectedCover} alt={selectedBook.title + " စာအုပ်အဖုံး"} /> : <div className="tc-cover-placeholder"><BookOpen size={38} /><span>THARI BOOKS</span></div>}
+              </div>
+              <div className="tc-modal-book-meta">
+                <span className="tc-modal-eyebrow">BOOK DETAILS</span>
+                <h2 id="tc-modal-title">{selectedBook.title}</h2>
+                <strong>{formatPrice(selectedBook.price_mmk, selectedBook.currency || "MMK")}</strong>
+                <span className="tc-format-label">PDF / E-book</span>
+                <a className="tc-order-link" href="https://t.me/THARIBOOKS_StoreBot" target="_blank" rel="noopener noreferrer">
+                  <Send size={15} /> Telegram မှာ မှာယူရန်
+                </a>
+              </div>
+            </div>
+
+            <div className="tc-modal-section">
+              <h3><BookOpen size={17} /> စာအုပ်အကြောင်းအရာ</h3>
+              <p className="tc-full-description">{selectedBook.description || "စာအုပ်အကြောင်းအရာ မဖော်ပြရသေးပါ။"}</p>
+            </div>
+
+            <div className="tc-modal-section tc-preview-section">
+              <h3><BookText size={17} /> နမူနာစာမျက်နှာများ</h3>
+              {previewPages.length > 0 ? (
+                <>
+                  <div className="tc-preview-paper" aria-live="polite">
+                    <span className="tc-preview-book-name">{selectedBook.title}</span>
+                    <p>{previewPages[previewPage]}</p>
+                    <span className="tc-preview-page-number">နမူနာ {previewPage + 1}</span>
+                  </div>
+                  <div className="tc-preview-controls">
+                    <button type="button" disabled={previewPage === 0} onClick={() => setPreviewPage((page) => Math.max(0, page - 1))}>
+                      <ChevronLeft size={16} /> ယခင်
+                    </button>
+                    <span>{previewPage + 1} / {previewPages.length}</span>
+                    <button type="button" disabled={previewPage >= previewPages.length - 1} onClick={() => setPreviewPage((page) => Math.min(previewPages.length - 1, page + 1))}>
+                      နောက် <ChevronRight size={16} />
+                    </button>
+                  </div>
+                </>
+              ) : (
+                <div className="tc-no-preview">
+                  <BookText size={25} />
+                  <strong>နမူနာစာမျက်နှာများ မထည့်ရသေးပါ။</strong>
+                  <p>စာအုပ်၏ တကယ့်နမူနာစာသားကို Admin ထည့်သွင်းပြီးမှ ဒီနေရာမှာ ဖတ်ရှုနိုင်ပါမယ်။ အောက်မှာ စာအုပ်အကြောင်းအရာကို ဖတ်နိုင်ပါတယ်။</p>
+                </div>
+              )}
+            </div>
+            <p className="tc-private-note">နမူနာအပိုင်းသာ အခမဲ့ကြည့်ရှုနိုင်ပါသည်။ စာအုပ် PDF အပြည့်အစုံကို ဝယ်ယူပြီး ငွေပေးချေမှုအတည်ပြုပြီးမှ ရရှိပါမည်။</p>
+          </section>
+        </div>
+      )}
+
+      <footer className="tc-footer">
         <strong>THARI BOOKS</strong>
-        <p>စာအုပ်အသစ်များကို Telegram မှတစ်ဆင့် ထည့်သွင်းပြီး Admin အတည်ပြုပြီးနောက် ဒီ Catalog တွင် အလိုအလျောက် ပြသပေးပါမည်။</p>
+        <p>စာအုပ်အသစ်များကို Admin အတည်ပြုပြီး ထုတ်ဝေသည့်အခါ ဒီ Catalog တွင် အလိုအလျောက် ပြသပေးပါမည်။</p>
         <small>© {new Date().getFullYear()} THARI BOOKS · All rights reserved.</small>
       </footer>
     </main>
