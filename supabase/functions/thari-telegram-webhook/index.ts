@@ -788,7 +788,8 @@ async function getThariPreflightReport(): Promise<string> {
   const daily = Array.isArray(dailyRows) ? dailyRows[0] : null;
   const tableResults = [sellers, products, orders, payments, support];
   const tablesOk = tableResults.every(x => x.ok);
-  const monitorOk = Boolean(snapshot && snapshot.database?.ok && snapshot.storage?.ok && Number(snapshot.autopost?.active_jobs) >= 3 && Number(snapshot.promotion_scheduler?.active_jobs) >= 1);
+  const monitorSnapshot = snapshot as Record<string, any> | null;
+  const monitorOk = Boolean(monitorSnapshot && monitorSnapshot.database?.ok && monitorSnapshot.storage?.ok && Number(monitorSnapshot.autopost?.active_jobs) >= 3 && Number(monitorSnapshot.promotion_scheduler?.active_jobs) >= 1);
   const aiConfigured = ["GROQ_API_KEY","OPENROUTER_API_KEY","GEMINI_API_KEY"].filter(x => Boolean(Deno.env.get(x))).length;
   const dailyState = daily?.status === "sent" ? "ပို့ပြီး" :
     daily?.status === "failed" ? "ပို့မရခဲ့" :
