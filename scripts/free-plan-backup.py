@@ -39,7 +39,28 @@ for object_path in walk():
     target.write_bytes(data); files+=1; total+=len(data)
     print(f"Saved storage object: {object_path} ({len(data)} bytes)")
 dump=work/"public-schema.dump"
-subprocess.run(["pg_dump",DB,"--format=custom","--no-owner","--no-acl","--schema=public","--file",str(dump)],check=True)
+# Parse the PostgreSQL URI and pass the decoded password via PGPASSWORD.
+# This safely handles reserved characters (including a literal percent sign)
+# and prevents the database password from appearing in pg_dump's argv/errors.
+parts=urllib.parse.urlsplit(DB)
+if parts.scheme not in ("postgres", "postgresql") or not parts.hostname:
+    raise ValueError("SUPABASE_DATABASE_URL must be a valid PostgreSQL URI")
+userinfo=parts.netloc.rsplit("@",1)[0]
+username, separator, raw_password=userinfo.partition(":")
+if not separator:
+    raise ValueError("SUPABASE_DATABASE_URL is missing its database password")
+db_password=urllib.parse.unquote(raw_password)
+db_name=urllib.parse.unquote(parts.path.lstrip("/"))
+if not db_name:
+    raise ValueError("SUPABASE_DATABASE_URL is missing its database name")
+pg_env=os.environ.copy()
+pg_env["PGPASSWORD"]=db_password
+sslmode=urllib.parse.parse_qs(parts.query).get("sslmode",["require"])[0]
+pg_cmd=["pg_dump","--host",parts.hostname,"--port",str(parts.port or 5432),
+        "--username",urllib.parse.unquote(username),"--dbname",db_name,
+        "--format=custom","--no-owner","--no-acl","--schema=public",
+        "--file",str(dump),"--no-password","--set=sslmode="+sslmode]
+subprocess.run(pg_cmd,env=pg_env,check=True)
 manifest={"project_ref":os.environ.get("SUPABASE_PROJECT_REF","ufnwvjmzxaiaotdtrimn"),"created_at":stamp,"database_backup":"public-schema.dump","storage_bucket":BUCKET,"storage_objects":files,"storage_bytes":total,"scope":"public schema + private bucket objects; excludes Supabase-managed auth/storage schemas and secrets"}
 (work/"manifest.json").write_text(json.dumps(manifest,indent=2))
 plain=OUT/f"thari-books-{stamp}.tar.gz"
