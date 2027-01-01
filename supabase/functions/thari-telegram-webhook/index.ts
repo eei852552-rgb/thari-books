@@ -237,45 +237,41 @@ async function answerTelegramCallback(botToken: string, callbackQueryId: string,
 function thariMainMenuKeyboard(isAdmin: boolean, isSeller: boolean) {
   const rows: unknown[][] = [
     [{ text: "📚 စာအုပ်များ" }, { text: "🛍 ပစ္စည်းများ" }],
-    [{ text: "🆘 အကူအညီ" }],
+    [{ text: "🆘 အကူအညီ" }, { text: "🎫 မိမိတင်ပြချက်များ" }],
   ];
   if (isSeller) {
     rows.push(
       [{ text: "🏪 Seller Center" }, { text: "📦 မိမိပစ္စည်းများ" }],
-      [{ text: "🧾 ရောင်းသူအော်ဒါများ" }, { text: "💳 Package အခြေအနေ" }],
+      [{ text: "📊 ရောင်းအားအစီရင်ခံစာ" }, { text: "💳 Package အခြေအနေ" }],
     );
   }
   if (isAdmin) {
     rows.push(
       [{ text: "🛡 Admin Dashboard" }, { text: "📚 စာအုပ်စစ်ရန်" }],
-      [{ text: "👤 Seller စစ်ရန်" }, { text: "📦 Product စစ်ရန်" }],
-      [{ text: "🧾 Order စစ်ရန်" }, { text: "🆘 Support စစ်ရန်" }],
+      [{ text: "🧾 Marketplace Order" }, { text: "💸 ငွေလွှဲစစ်ရန်" }],
+      [{ text: "🆘 Support စစ်ရန်" }, { text: "⭐ Featured စစ်ရန်" }],
       [{ text: "🩺 စနစ်ကျန်းမာရေး" }],
     );
   }
   rows.push([{ text: "🏠 ပင်မမီနူး" }]);
-  return {
-    keyboard: rows,
-    resize_keyboard: true,
-    is_persistent: true,
-    input_field_placeholder: "လုပ်ဆောင်ချက်ကို ရွေးချယ်ပါ…",
-  };
+  return { keyboard: rows, resize_keyboard: true, is_persistent: true, input_field_placeholder: "လုပ်ဆောင်ချက်ကို ရွေးချယ်ပါ…" };
 }
 
 const THARI_MENU_ALIASES: Record<string, string> = {
   "📚 စာအုပ်များ": "/books",
   "🛍 ပစ္စည်းများ": "/marketplace",
   "🆘 အကူအညီ": "/support",
+  "🎫 မိမိတင်ပြချက်များ": "/support_my",
   "🏪 Seller Center": "/seller_help",
   "📦 မိမိပစ္စည်းများ": "/my_products",
-  "🧾 ရောင်းသူအော်ဒါများ": "/seller_orders",
+  "📊 ရောင်းအားအစီရင်ခံစာ": "/seller_report",
   "💳 Package အခြေအနေ": "/my_plan",
-  "🛡 Admin Dashboard": "/admin_dashboard",
+  "🛡 Admin Dashboard": "/admin",
   "📚 စာအုပ်စစ်ရန်": "/book_pending",
-  "👤 Seller စစ်ရန်": "/seller_pending",
-  "📦 Product စစ်ရန်": "/product_pending",
-  "🧾 Order စစ်ရန်": "/order_admin_pending",
+  "🧾 Marketplace Order": "/order_admin_pending",
+  "💸 ငွေလွှဲစစ်ရန်": "/pending",
   "🆘 Support စစ်ရန်": "/support_pending",
+  "⭐ Featured စစ်ရန်": "/featured_pending",
   "🩺 စနစ်ကျန်းမာရေး": "/system_health",
   "🏠 ပင်မမီနူး": "/start",
 };
@@ -2586,15 +2582,15 @@ async function getPendingPayments() {
   }
 
   if (command === "/seller_help") {
-    await sendTelegramMessage(botToken, chatId,
-      "🛍 THARI BOOKS ရောင်းသူဝန်ဆောင်မှု\n\n" +
-      "Package များကြည့်ရန်: /plans\nမိမိ Package ကြည့်ရန်: /my_plan\nဆိုင် Profile ကြည့်ရန်: /my_shop\nဆိုင် Profile ပြင်ရန်: /shop_profile\nBranding (BUSINESS): /shop_branding | #HEX | Tagline\nStaff (BUSINESS): /staff_add ID | /staff_list | /staff_remove ID\nလုပ်ငန်းအစီရင်ခံစာ: /seller_report\nCustomer Records (PREMIUM/BUSINESS): /seller_customers\nကြော်ငြာ Quota ကြည့်ရန်: /seller_ad_quota\nFeatured Request (PREMIUM/BUSINESS): /featured_request PRODUCT_UUID | အကြောင်းပြချက်\nPromotion Request တင်ရန်: /promotion_request PRODUCT_UUID | အကြောင်းအရာ\nAdmin Schedule: /promotion_schedule UUID | YYYY-MM-DD HH:MM\nScheduled List: /promotion_scheduled\nSchedule Cancel: /promotion_cancel_schedule UUID\nပစ္စည်းစာရင်း: /my_products\nProduct ပြင်ရန်: /product_edit UUID | အမျိုးအစား | ဈေးနှုန်း | အမည် | အကြောင်းအရာ\nProduct Archive: /product_archive UUID\nAI အကူအညီ: /ai_help\n\n" +
-      "ဆိုင်စာရင်းသွင်းရန်:\n/seller_register | ဆိုင်အမည် | ဆက်သွယ်ရန် | WavePay ဖုန်း | YES\n\n" +
-      "Admin အတည်ပြုပြီး ၇ ရက် Free Trial စတင်ပါမယ်။ Trial ပြီးပါက FREE Plan သို့ ပြောင်းနိုင်ပါတယ်။\n" +
-      "Paid Package တိုးရန်: /subscribe vip | WavePay ငွေလွှဲအမှတ်အသား\n\n" +
-      "ပစ္စည်းတင်ရန် — Supported file ကို Caption ဖြင့်ပို့ပါ:\n/product ebook | 5000 | ပစ္စည်းအမည် | အကြောင်းအရာ\nသို့မဟုတ် Product ဓာတ်ပုံကို Caption ဖြင့်ပို့ပါ:\n/product design | 3000 | ပစ္စည်းအမည် | အကြောင်းအရာ\nဖိုင်အမျိုးအစား: PDF, EPUB, DOCX, XLSX, PPTX, ZIP, RAR, MP3, M4A, WAV, MP4, TXT — 20 MB အထိ။ ဓာတ်ပုံ 10 MB အထိ။ Admin စစ်ဆေးအတည်ပြုပြီးမှ Public ပြသပါမယ်။\nမိမိတင်ထားသော ဖိုင်ပြန်ရယူရန်: /product_file PRODUCT_UUID");
+    const sellerId = await getMarketplaceSellerId(telegramUserId).catch(() => null);
+    const message = sellerId
+      ? "🏪 SELLER CENTER\n\nအောက်က Menu ကိုနှိပ်ပြီး မိမိဆိုင်ကို စီမံနိုင်ပါတယ်။\n\nပစ္စည်းအသစ်တင်ရန် — PDF/ဓာတ်ပုံ/ဖိုင်ကို Caption နဲ့ပို့ပြီး:\n/product ebook | ဈေးနှုန်း | ပစ္စည်းအမည် | အကြောင်းအရာ\nပုံစံကို အသုံးပြုပါ။\n\nAdmin စစ်ဆေးအတည်ပြုပြီးမှ Public ပြသပါမယ်။"
+      : "🏪 SELLER CENTER\n\nSeller အဖြစ် စတင်ရန် အောက်ပါပုံစံကို တစ်ကြိမ်ပို့ပါ။\n/seller_register | ဆိုင်အမည် | ဆက်သွယ်ရန် | WavePay ဖုန်း | YES\n\nAdmin အတည်ပြုပြီးပါက ၇ ရက် Free Trial စတင်ပါမယ်။\nPackage နဲ့ စည်းကမ်းများကြည့်ရန် /plans ကိုနှိပ်ပါ။";
+    await sendTelegramMessage(botToken, chatId, message,
+      sellerId ? thariMainMenuKeyboard(false, true) : undefined);
     return new Response("OK", { status: 200 });
   }
+
   if (command === "/plans") {
     const message =
       "📦 THARI BOOKS MARKETPLACE\n" +
@@ -4090,7 +4086,8 @@ async function getPendingPayments() {
     }
     if (command === "/admin") {
       await sendTelegramMessage(botToken, chatId,
-        "🔐 THARI BOOKS Admin Control\n\n/pending — စစ်ဆေးရန်စောင့်နေသော အော်ဒါများ\n/verify 1001 — WavePay ငွေဝင်မှုကို ကိုယ်တိုင်တိုက်စစ်ပြီးမှ အတည်ပြုရန်၊ PDF ကို ဝယ်သူထံ အလိုအလျောက်ပို့ရန်\n/reject 1001 အကြောင်းပြချက် — မမှန်သောငွေလွှဲမှတ်တမ်းကို ပယ်ချရန်\n/test_pdf — Admin Private Chat ထဲ PDF စမ်းပို့ရန် (ဝယ်သူထံမပို့၊ အော်ဒါ/ငွေပေးချေမှု မပြောင်း)\n/resend_pdf 1001 — ငွေပေးချေမှု အတည်ပြုပြီးသား အော်ဒါ၏ PDF ကို ဝယ်သူထံ ပြန်ပို့ရန်\n/ai_status — AI API Key ရှိ/မရှိ စစ်ရန်\n/ai_test — AI Provider များကို စမ်းသပ်ရန်\n/ai_admin_report — AI ဖြင့် လုပ်ငန်းအစီရင်ခံစာအကျဉ်းချုပ်\n/ai_help — AI Command များကြည့်ရန်\n/featured_pending — Featured Request များစစ်ရန်\n/featured_approve UUID | 1-30 ရက် | မှတ်ချက် — Featured အတည်ပြုရန်\n/featured_reject UUID | အကြောင်းပြချက် — Featured ငြင်းပယ်ရန်\n\n⚠️ WavePay မှတ်တမ်းတွင် ငွေအမှန်တကယ်ဝင်ကြောင်း ကိုယ်တိုင်အတည်ပြုပြီးမှသာ /verify ကို အသုံးပြုပါ။ /verify အောင်မြင်ပါက PDF ကို ဝယ်သူထံ အလိုအလျောက်ပို့ရန် ကြိုးစားပါမည်။ ပို့မရပါက Bot က သတိပေးပါမည်။");
+        "🛡 ADMIN CENTER\n\nလုပ်ဆောင်ချက်ကို အောက်က Menu မှ ရွေးပါ။\n\nငွေပေးချေမှုကို WavePay ထဲ ငွေအမှန်တကယ်ဝင်ကြောင်း ကိုယ်တိုင်စစ်ဆေးပြီးမှသာ အတည်ပြုပါ။ စာအုပ်မူကြမ်းများကိုလည်း စစ်ဆေးပြီးမှ ထုတ်ဝေပါ။",
+        thariMainMenuKeyboard(true, false));
       return new Response("OK", { status: 200 });
     }
     if (command === "/pending") {
