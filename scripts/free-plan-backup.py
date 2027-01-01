@@ -56,10 +56,11 @@ if not db_name:
 pg_env=os.environ.copy()
 pg_env["PGPASSWORD"]=db_password
 sslmode=urllib.parse.parse_qs(parts.query).get("sslmode",["require"])[0]
+pg_env["PGSSLMODE"]=sslmode
 pg_cmd=["pg_dump","--host",parts.hostname,"--port",str(parts.port or 5432),
         "--username",urllib.parse.unquote(username),"--dbname",db_name,
         "--format=custom","--no-owner","--no-acl","--schema=public",
-        "--file",str(dump),"--no-password","--set=sslmode="+sslmode]
+        "--file",str(dump),"--no-password"]
 subprocess.run(pg_cmd,env=pg_env,check=True)
 manifest={"project_ref":os.environ.get("SUPABASE_PROJECT_REF","ufnwvjmzxaiaotdtrimn"),"created_at":stamp,"database_backup":"public-schema.dump","storage_bucket":BUCKET,"storage_objects":files,"storage_bytes":total,"scope":"public schema + private bucket objects; excludes Supabase-managed auth/storage schemas and secrets"}
 (work/"manifest.json").write_text(json.dumps(manifest,indent=2))
