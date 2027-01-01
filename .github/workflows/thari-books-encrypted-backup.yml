@@ -1,6 +1,9 @@
 name: THARI BOOKS encrypted backup
 
 on:
+  push:
+    paths:
+      - 'scripts/free-plan-backup.py'
   workflow_dispatch:
   schedule:
     - cron: "0 3 * * 0"
