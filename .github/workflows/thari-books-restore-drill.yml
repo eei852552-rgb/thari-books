@@ -1,9 +1,9 @@
 name: THARI BOOKS isolated restore drill
 
 on:
-  push:
-    paths:
-      - '.github/workflows/thari-books-restore-drill.yml'
+  workflow_run:
+    workflows: ["THARI BOOKS encrypted backup"]
+    types: [completed]
   workflow_dispatch:
     inputs:
       source_run_id:
@@ -21,6 +21,7 @@ concurrency:
 
 jobs:
   isolated-restore:
+    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
     name: Restore database and private-file payload in an isolated local environment
     runs-on: ubuntu-latest
     container:
@@ -55,8 +56,8 @@ jobs:
       - name: Download the selected encrypted backup artifact
         uses: actions/download-artifact@v4
         with:
-          name: thari-books-encrypted-backup-${{ inputs.source_run_id || '53132666905' }}
-          run-id: ${{ inputs.source_run_id || '53132666905' }}
+          name: thari-books-encrypted-backup-${{ github.event.workflow_run.id || inputs.source_run_id || '53132666905' }}
+          run-id: ${{ github.event.workflow_run.id || inputs.source_run_id || '53132666905' }}
           repository: ${{ github.repository }}
           github-token: ${{ github.token }}
           path: backup-artifact
