@@ -26,10 +26,12 @@ async function rpcSecret(url: string, key: string): Promise<string> {
   return value;
 }
 
-async function sendText(token: string, text: string) {
+async function sendText(token: string, text: string, replyMarkup?: Record<string, unknown>) {
+  const payload: Record<string, unknown> = { chat_id: CHANNEL, text, disable_web_page_preview: true };
+  if (replyMarkup) payload.reply_markup = replyMarkup;
   const r = await fetch(API + "/bot" + token + "/sendMessage", {
     method: "POST", headers: { "content-type": "application/json" },
-    body: JSON.stringify({ chat_id: CHANNEL, text, disable_web_page_preview: true }),
+    body: JSON.stringify(payload),
   });
   const j = await r.json().catch(() => ({}));
   if (!r.ok || j?.ok !== true) throw new Error("Telegram text post failed");
@@ -100,22 +102,27 @@ Deno.serve(async (req) => {
 
     try {
       const bookUrl = new URL("/rest/v1/books", url);
-      bookUrl.searchParams.set("select", "title,description,price_mmk,cover_storage_path");
+      bookUrl.searchParams.set("select", "title,description,price_mmk,cover_storage_path,authors(display_name)");
       bookUrl.searchParams.set("status", "eq.published");
       bookUrl.searchParams.set("order", "created_at.asc");
-      bookUrl.searchParams.set("limit", "1");
+      bookUrl.searchParams.set("limit", "500");
       const bookResponse = await fetch(bookUrl, { headers: { apikey: key, authorization: "Bearer " + key, accept: "application/json" } });
       if (!bookResponse.ok) throw new Error("Published book lookup failed");
       const books = await bookResponse.json();
-      const book = Array.isArray(books) ? books[0] : null;
-      if (!book) throw new Error("No published book found");
+      if (!Array.isArray(books) || books.length === 0) throw new Error("No published book found");
+      const dayKey = Number(date.replaceAll("-", ""));
+      const book = books[dayKey % books.length];
       const title = String(book.title || "THARI BOOKS");
-      const description = String(book.description || "ဖတ်ရှုလေ့လာနိုင်သော E-book");
-      const price = Number(book.price_mmk || 0).toLocaleString("en-US") + " ကျပ်";
+      const author = String(book.authors?.display_name || "စာရေးသူ မဖော်ပြထားပါ");
+      const description = String(book.description || "ဖတ်ရှုလေ့လာနိုင်သော E-book").slice(0, 1600);
+      const amount = Number(book.price_mmk || 0);
+      const price = amount > 0 ? amount.toLocaleString("en-US") + " ကျပ်" : "အခမဲ့";
       let messageId = 0;
 
       if (slot === "morning") {
-        messageId = await sendText(token, "📚 ဒီနေ့ဖတ်ရှုဖို့ စာအုပ်အကြံပြုချက်\n\n「" + title + "」\n" + description + "\n\nစိတ်ဝင်စားပါက /books ဖြင့် စာအုပ်စာရင်းကြည့်နိုင်ပါတယ်။ ဝယ်ယူရန် — https://t.me/THARIBOOKS_StoreBot");
+        const morningText = "📚 ဒီနေ့ဖတ်ရှုဖို့ စာအုပ်အကြံပြုချက်\\n\\n📖 စာအုပ်အမည် — 「" + title + "」\\n✍️ စာရေးသူ — " + author + "\\n💰 ဈေးနှုန်း — " + price + "\\n\\n📝 စာအုပ်အကြောင်း\\n" + description + "\\n\\n📌 စာအုပ်ဖတ်ရှု/ဝယ်ယူရန် အောက်ကခလုတ်ကိုနှိပ်ပါ။ Bot ထဲရောက်လျှင် /start ကိုနှိပ်ပြီး 📚 စာအုပ်များ မီနူးမှ ရွေးချယ်နိုင်ပါတယ်။";
+        const morningKeyboard = { inline_keyboard: [[{ text: "📚 စာအုပ်စာရင်းကြည့်ရန် / ဝယ်ယူရန်", url: "https://t.me/THARIBOOKS_StoreBot" }], [{ text: "📢 THARI BOOKS Channel", url: "https://t.me/THARIBOOKS_MM" }]] };
+        messageId = await sendText(token, morningText, morningKeyboard);
       } else if (slot === "noon") {
         messageId = await sendText(token, "📢 THARI BOOKS E-BOOK မိတ်ဆက်\n\n「" + title + "」\nဈေးနှုန်း — " + price + "\n\nဝယ်ယူရန် အောက်ပါ Link ကိုနှိပ်ပြီး Bot Chat ထဲဝင်ပါ။ https://t.me/THARIBOOKS_StoreBot ပြီးလျှင် /buy 1 ဟု ပို့ပါ။");
       } else {
