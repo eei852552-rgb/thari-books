@@ -1,0 +1,152 @@
+name: THARI BOOKS Storage API restore drill
+
+on:
+  workflow_run:
+    workflows: ["THARI BOOKS encrypted backup"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      source_run_id:
+        description: "Successful encrypted backup workflow run ID"
+        required: true
+        type: string
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: thari-books-storage-api-restore-drill
+  cancel-in-progress: false
+
+jobs:
+  storage-api-restore:
+    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Install Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Download the exact encrypted backup artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: thari-books-encrypted-backup-${{ github.event.workflow_run.id || inputs.source_run_id }}
+          run-id: ${{ github.event.workflow_run.id || inputs.source_run_id }}
+          repository: ${{ github.repository }}
+          github-token: ${{ github.token }}
+          path: backup-artifact
+
+      - name: Verify checksum and decrypt backup
+        env:
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          test -n "$BACKUP_PASSPHRASE"
+          archive="$(find backup-artifact -maxdepth 1 -type f -name '*.tar.gz.enc' -print -quit)"
+          test -n "$archive"
+          (cd "$(dirname "$archive")" && sha256sum -c "$(basename "$archive").sha256")
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 \
+            -in "$archive" -out /tmp/thari-backup.tar.gz \
+            -pass env:BACKUP_PASSPHRASE
+          mkdir -p /tmp/thari-restore
+          python3 - <<'PY'
+          import pathlib, tarfile
+          root = pathlib.Path("/tmp/thari-restore").resolve()
+          with tarfile.open("/tmp/thari-backup.tar.gz", "r:gz") as tf:
+              members = tf.getmembers()
+              for member in members:
+                  dest = (root / member.name).resolve()
+                  if root not in dest.parents and dest != root:
+                      raise SystemExit("Unsafe archive path")
+                  if member.issym() or member.islnk() or not (member.isfile() or member.isdir()):
+                      raise SystemExit("Unsupported archive entry")
+              tf.extractall(root, members=members)
+          for required in ("manifest.json", "storage"):
+              if not (root / required).exists():
+                  raise SystemExit(f"Missing backup entry: {required}")
+          print("Encrypted backup checksum and archive validation passed.")
+          PY
+
+      - name: Start an isolated local Supabase stack
+        working-directory: /tmp
+        run: |
+          set -euo pipefail
+          mkdir -p thari-storage-api-test
+          cd thari-storage-api-test
+          supabase init
+          supabase start -x studio,edge-runtime,logflare,vector,supavisor
+          supabase status -o env > /tmp/thari-supabase.env
+          chmod 600 /tmp/thari-supabase.env
+          grep -q '^API_URL=' /tmp/thari-supabase.env
+          grep -q '^SERVICE_ROLE_KEY=' /tmp/thari-supabase.env
+
+      - name: Restore every backed-up object through the Storage HTTP API and verify bytes
+        run: |
+          set -euo pipefail
+          set -a
+          source /tmp/thari-supabase.env
+          set +a
+          export API_URL SERVICE_ROLE_KEY
+          python3 - <<'PY'
+          import hashlib, json, os, pathlib, urllib.error, urllib.parse, urllib.request
+          root = pathlib.Path("/tmp/thari-restore")
+          manifest = json.loads((root / "manifest.json").read_text())
+          bucket = manifest["storage_bucket"]
+          base = os.environ["API_URL"].rstrip("/") + "/storage/v1"
+          key = os.environ["SERVICE_ROLE_KEY"]
+          headers = {"apikey": key, "Authorization": "Bearer " + key}
+          def request(path, method="GET", data=None, content_type=None, extra=None):
+              h = dict(headers)
+              if content_type: h["Content-Type"] = content_type
+              if extra: h.update(extra)
+              req = urllib.request.Request(base + path, data=data, method=method, headers=h)
+              with urllib.request.urlopen(req, timeout=120) as response:
+                  return response.read()
+          # Create a private test bucket only inside this disposable local stack.
+          payload = json.dumps({"id": bucket, "name": bucket, "public": False}).encode()
+          try:
+              request("/bucket", "POST", payload, "application/json")
+          except urllib.error.HTTPError as exc:
+              if exc.code != 409:
+                  raise
+          storage = root / "storage"
+          files = sorted(p for p in storage.rglob("*") if p.is_file())
+          expected_count = int(manifest["storage_objects"])
+          expected_bytes = int(manifest["storage_bytes"])
+          actual_bytes = sum(p.stat().st_size for p in files)
+          if len(files) != expected_count or actual_bytes != expected_bytes:
+              raise SystemExit(f"Backup manifest mismatch: {len(files)}/{actual_bytes}, expected {expected_count}/{expected_bytes}")
+          uploaded = 0
+          for file in files:
+              object_path = file.relative_to(storage).as_posix()
+              encoded = urllib.parse.quote(object_path, safe="/")
+              data = file.read_bytes()
+              request("/object/" + bucket + "/" + encoded, "POST", data,
+                      "application/octet-stream", {"x-upsert": "true"})
+              downloaded = request("/object/authenticated/" + bucket + "/" + encoded)
+              source_hash = hashlib.sha256(data).hexdigest()
+              restored_hash = hashlib.sha256(downloaded).hexdigest()
+              if source_hash != restored_hash or len(data) != len(downloaded):
+                  raise SystemExit("Storage API round-trip mismatch for " + object_path)
+              uploaded += 1
+              print(f"PASS Storage API round-trip: {object_path} ({len(data)} bytes)")
+          if uploaded != expected_count:
+              raise SystemExit(f"Uploaded object count mismatch: {uploaded} != {expected_count}")
+          print(json.dumps({
+              "source_project_ref": manifest.get("project_ref"),
+              "test_environment": "ephemeral local Supabase Storage API",
+              "bucket": bucket,
+              "objects_uploaded_and_downloaded": uploaded,
+              "verified_bytes": actual_bytes,
+              "verification": "SHA-256 and byte length matched for every object",
+              "result": "PASS"
+          }, indent=2))
+          PY
+
+      - name: Stop the isolated Supabase stack
+        if: always()
+        working-directory: /tmp/thari-storage-api-test
+        run: supabase stop --no-backup || true
