@@ -130,8 +130,9 @@ export async function analyzeTelegramPdfWithGemini(
   }
 
   const fileName = uploaded.file.name as string;
-  if (!/^files\/[A-Za-z0-9_-]+$/.test(fileName)) throw new Error("GEMINI_PDF_FILE_NAME_INVALID");
+  const validFileName = /^files\/[A-Za-z0-9_-]+$/.test(fileName);
   try {
+    if (!validFileName) throw new Error("GEMINI_PDF_FILE_NAME_INVALID");
     let fileState = String(uploaded.file.state || "PROCESSING");
     for (let attempt = 0; fileState === "PROCESSING" && attempt < 8; attempt++) {
       await new Promise((resolve) => setTimeout(resolve, 1500));
@@ -176,8 +177,13 @@ export async function analyzeTelegramPdfWithGemini(
     const raw = await readGeminiText(interactionResponse);
     return parseAnalysis(raw);
   } finally {
-    const deleteUrl = new URL(GEMINI_API_URL + "/" + fileName);
-    deleteUrl.searchParams.set("key", apiKey);
-    await fetch(deleteUrl, { method: "DELETE", signal: AbortSignal.timeout(8000) }).catch(() => undefined);
+    if (validFileName) {
+      const deleteUrl = new URL(GEMINI_API_URL + "/" + fileName);
+      deleteUrl.searchParams.set("key", apiKey);
+      const deleteResponse = await fetch(deleteUrl, { method: "DELETE", signal: AbortSignal.timeout(8000) }).catch(() => null);
+      if (!deleteResponse?.ok) console.error("THARI_GEMINI_PDF_DELETE_FAILED", deleteResponse?.status || "network_error");
+    } else {
+      console.error("THARI_GEMINI_PDF_DELETE_SKIPPED_INVALID_FILE_NAME");
+    }
   }
 }
