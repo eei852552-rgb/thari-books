@@ -150,7 +150,7 @@ export default function PublicCatalog() {
               })}
             </div>
             <nav className="tc-pagination" aria-label="စာအုပ်စာရင်း စာမျက်နှာများ">
-              <button disabled={!hasPrevious} onClick={() => setOffset(Math.max(0, offset - PAGE_SIZE)}><ChevronLeft size={17} /> ယခင်</button>
+              <button disabled={!hasPrevious} onClick={() => setOffset(Math.max(0, offset - PAGE_SIZE))}><ChevronLeft size={17} /> ယခင်</button>
               <span>{Math.floor(offset / PAGE_SIZE) + 1} / {Math.max(1, Math.ceil(total / PAGE_SIZE))}</span>
               <button disabled={!hasNext} onClick={() => setOffset(offset + PAGE_SIZE)}>နောက် <ChevronRight size={17} /></button>
             </nav>
