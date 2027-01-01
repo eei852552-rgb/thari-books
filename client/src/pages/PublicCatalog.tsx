@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { BookOpen, ChevronLeft, ChevronRight, Search, ShieldCheck } from "lucide-react";
 import "./PublicCatalog.css";
 
@@ -79,7 +79,7 @@ export default function PublicCatalog() {
     void loadBooks(search, offset);
   }, [loadBooks, search, offset]);
 
-  function submitSearch(event: React.FormEvent<HTMLFormElement>) {
+  function submitSearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setOffset(0);
     setSearch(searchInput.trim().slice(0, 100));
