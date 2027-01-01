@@ -1,0 +1,53 @@
+name: THARI BOOKS guarded AI self-repair
+
+on:
+  workflow_dispatch:
+  schedule:
+    # 20:15 Myanmar time, after the daily Supabase self-audit.
+    - cron: "45 13 * * *"
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: thari-guarded-ai-repair
+  cancel-in-progress: false
+
+jobs:
+  inspect-and-propose:
+    name: Validate and propose a safe repair
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check out default branch
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.18.0
+          run_install: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Set up Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      - name: Check, diagnose and create a review-only repair PR
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          GH_BASE: main
+          GH_RUN_ID: ${{ github.run_id }}
+        run: bash scripts/ai-safe-repair.sh
