@@ -63,10 +63,10 @@ sslmode=urllib.parse.parse_qs(query).get("sslmode",["require"])[0]
 pg_env["PGSSLMODE"]=sslmode
 pg_cmd=["pg_dump","--host","aws-1-ap-southeast-1.pooler.supabase.com","--port","5432",
         "--username",username,"--dbname",db_name,
-        "--format=custom","--no-owner","--no-acl","--schema=public",
+        "--format=custom","--no-owner","--no-acl","--schema=public","--schema=private",
         "--file",str(dump),"--no-password"]
 subprocess.run(pg_cmd,env=pg_env,check=True)
-manifest={"project_ref":os.environ.get("SUPABASE_PROJECT_REF","ufnwvjmzxaiaotdtrimn"),"created_at":stamp,"database_backup":"public-schema.dump","storage_bucket":BUCKET,"storage_objects":files,"storage_bytes":total,"scope":"public schema + private bucket objects; excludes Supabase-managed auth/storage schemas and secrets"}
+manifest={"project_ref":os.environ.get("SUPABASE_PROJECT_REF","ufnwvjmzxaiaotdtrimn"),"created_at":stamp,"database_backup":"public-schema.dump","storage_bucket":BUCKET,"storage_objects":files,"storage_bytes":total,"scope":"public + private application schemas and private bucket objects; excludes Supabase-managed auth/storage schemas and secrets"}
 (work/"manifest.json").write_text(json.dumps(manifest,indent=2))
 plain=OUT/f"thari-books-{stamp}.tar.gz"
 with tarfile.open(plain,"w:gz") as tar:
