@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Create a private-storage + public-schema backup for THARI BOOKS Free Plan."""
+# Restore drills require both public and private application schemas.
 import hashlib, json, os, pathlib, subprocess, tempfile, tarfile, urllib.parse, urllib.request
 from datetime import datetime, timezone
 URL=os.environ["SUPABASE_URL"].rstrip("/")
