@@ -51,6 +51,14 @@ jobs:
       - name: TypeScript check
         run: pnpm check
 
+      - name: Set up Deno for Edge Function validation
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      - name: Check Telegram webhook and shared PDF analyzer
+        run: deno check --no-lock supabase/functions/thari-telegram-webhook/index.ts
+
       - name: Run automated tests
         run: pnpm test
 
