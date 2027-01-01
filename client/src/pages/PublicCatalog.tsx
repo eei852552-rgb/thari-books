@@ -32,8 +32,9 @@ function formatPrice(value: number, currency: string) {
 function coverUrl(path: string | null) {
   if (!path) return null;
   if (/^https:\/\//i.test(path)) return path;
-  // Private PDF storage paths are never exposed as public image URLs.
-  return null;
+  // Only paths from the dedicated public cover bucket are rendered; PDF storage remains private.
+  if (!path.startsWith("covers/") || path.includes("..")) return null;
+  return SUPABASE_URL + "/storage/v1/object/public/thari-book-covers/" + path.split("/").map(encodeURIComponent).join("/");
 }
 
 export default function PublicCatalog() {
