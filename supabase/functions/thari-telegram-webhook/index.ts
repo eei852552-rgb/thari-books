@@ -481,6 +481,45 @@ async function clearPendingUpload(userId: number) {
   const response = await fetch(endpoint, { method: "DELETE", headers: { apikey: key, authorization: "Bearer " + key } });
   if (!response.ok) console.error("THARI_PENDING_UPLOAD_CLEAR_FAILED", response.status);
 }
+async function runPdfRoundTripTest(botToken: string, pending: any) {
+  const fileId = String(pending?.telegram_file_id || "");
+  if (!fileId || pending?.mime_type !== "application/pdf") throw new Error("ယာယီ PDF မတွေ့ပါ။");
+  const declaredSize = Number(pending.file_size || 0);
+  if (!Number.isSafeInteger(declaredSize) || declaredSize <= 0 || declaredSize > 20971520) throw new Error("PDF size မမှန်ပါ။");
+  const infoResponse = await fetch(TELEGRAM_API + "/bot" + botToken + "/getFile?file_id=" + encodeURIComponent(fileId), { signal: AbortSignal.timeout(15000) });
+  const info = await infoResponse.json().catch(() => ({}));
+  const filePath = info?.result?.file_path;
+  if (!infoResponse.ok || info?.ok !== true || typeof filePath !== "string") throw new Error("Telegram PDF ရှာမရပါ။");
+  const fileResponse = await fetch(TELEGRAM_API + "/file/bot" + botToken + "/" + filePath, { signal: AbortSignal.timeout(30000) });
+  if (!fileResponse.ok) throw new Error("Telegram PDF download မအောင်မြင်ပါ။");
+  const original = await fileResponse.arrayBuffer();
+  if (!original.byteLength || original.byteLength > 20971520 || !new TextDecoder().decode(new Uint8Array(original.slice(0, 1024))).includes("%PDF-")) throw new Error("မူရင်း PDF စစ်ဆေးမှု မအောင်မြင်ပါ။");
+  const digest = async (bytes: ArrayBuffer) => Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", bytes))).map((v) => v.toString(16).padStart(2, "0")).join("");
+  const originalHash = await digest(original);
+  const { url, key } = getSupabaseSecret();
+  const testPath = "pdf-roundtrip-test/" + crypto.randomUUID() + ".pdf";
+  const objectUrl = new URL("/storage/v1/object/thari-books-private/" + testPath, url);
+  let uploaded = false;
+  let cleanupOk = true;
+  try {
+    const put = await fetch(objectUrl, { method: "POST", headers: { apikey: key, authorization: "Bearer " + key, "content-type": "application/pdf", "x-upsert": "false" }, body: original, signal: AbortSignal.timeout(30000) });
+    if (!put.ok) throw new Error("ယာယီ Private Storage upload မအောင်မြင်ပါ။");
+    uploaded = true;
+    const get = await fetch(objectUrl, { headers: { apikey: key, authorization: "Bearer " + key }, signal: AbortSignal.timeout(30000) });
+    if (!get.ok) throw new Error("ယာယီသိမ်းထားသော PDF ပြန်ဖတ်မရပါ။");
+    const stored = await get.arrayBuffer();
+    const storedHash = await digest(stored);
+    const pageMatches = originalHash === storedHash && original.byteLength === stored.byteLength;
+    const pageCountApprox = (new TextDecoder("latin1").decode(new Uint8Array(original))).match(/\/Type\s*\/Page\b/g)?.length ?? null;
+    return { byteLength: original.byteLength, originalHash, storedHash, identical: pageMatches, pageCountApprox };
+  } finally {
+    if (uploaded) {
+      const del = await fetch(objectUrl, { method: "DELETE", headers: { apikey: key, authorization: "Bearer " + key }, signal: AbortSignal.timeout(15000) }).catch(() => null);
+      cleanupOk = !!del?.ok;
+      if (!cleanupOk) console.error("THARI_PDF_TEST_TEMP_CLEANUP_FAILED");
+    }
+  }
+}
 async function publishUploadedBook(botToken: string, doc: any, match: RegExpMatchArray) {
   if (doc.mime_type !== "application/pdf" || !String(doc.file_name || "").toLowerCase().endsWith(".pdf")) throw new Error("PDF ဖိုင်သာ လက်ခံနိုင်ပါတယ်။");
   if (Number(doc.file_size || 0) <= 0 || Number(doc.file_size) > 20971520) throw new Error("ဖိုင်အရွယ်အစား 20 MB အောက် ဖြစ်ရပါမယ်။");
@@ -3754,6 +3793,35 @@ async function getPendingPayments() {
       } catch (error) {
         await sendTelegramMessage(botToken, chatId, "ဖိုင်လက်ခံမရပါ။ PDF ဖိုင်နှင့် Upload အခြေအနေကို ပြန်စစ်ပေးပါ။");
       }
+    }
+    return new Response("OK", { status: 200 });
+  }
+  if (command === "/pdftest" && !message?.document) {
+    let admin = false;
+    try { admin = message?.chat?.type === "private" && await isThariAdmin(telegramUserId); } catch { admin = false; }
+    if (!admin) {
+      await sendTelegramMessage(botToken, chatId, "⛔ Admin သာ အသုံးပြုနိုင်ပါတယ်။");
+      return new Response("OK", { status: 200 });
+    }
+    try {
+      const pending = await getPendingUpload(telegramUserId, chatId);
+      if (!pending) {
+        await sendTelegramMessage(botToken, chatId, "📎 စမ်းသပ်ရန် PDF ကို အရင်ဆုံး ပို့ပါ။ ယာယီဖိုင်သက်တမ်း ၃၀ မိနစ်ဖြစ်ပါတယ်။");
+        return new Response("OK", { status: 200 });
+      }
+      const result = await runPdfRoundTripTest(botToken, pending);
+      await sendTelegramMessage(botToken, chatId,
+        "🧪 PDF Round-trip Test ရလဒ်" +
+        "\nမူရင်းအရွယ်အစား: " + result.byteLength + " bytes" +
+        "\nမူရင်း SHA-256: " + result.originalHash +
+        "\nပြန်ဖတ်ရရှိ SHA-256: " + result.storedHash +
+        "\nဖိုင်တူညီမှု: " + (result.identical ? "အောင်မြင် — byte အဆင့်အထိ တူညီ" : "မအောင်မြင်") +
+        "\nPDF Page object ခန့်မှန်း: " + (result.pageCountApprox ?? "မဖတ်နိုင်") +
+        "\nယာယီဖိုင်: စစ်ဆေးပြီးနောက် ဖျက်ရန် ကြိုးစားထားသည်." +
+        "\nစာအုပ်စာရင်း၊ Draft၊ အရောင်းနှင့် မူရင်း PDF ကို မပြောင်းလဲပါ။");
+    } catch (error) {
+      console.error("THARI_PDF_ROUNDTRIP_TEST_FAILED", error instanceof Error ? error.message : "unknown");
+      await sendTelegramMessage(botToken, chatId, "❌ PDF Test မအောင်မြင်ပါ။ " + (error instanceof Error ? error.message : "အမှားတစ်ခု ဖြစ်ပွားသည်။"));
     }
     return new Response("OK", { status: 200 });
   }
