@@ -45,7 +45,8 @@ PY
 
 HTTP_CODE="$(curl -sS -o gemini-response.json -w '%{http_code}' \
   -H 'Content-Type: application/json' \
-  "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${GEMINI_API_KEY}" \
+  -H "x-goog-api-key: ${GEMINI_API_KEY}" \
+  "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent" \
   --data-binary @request.json)"
 if [[ "$HTTP_CODE" != "200" ]]; then
   echo "::error::Gemini diagnostic request failed with HTTP $HTTP_CODE. No source changes were made."
@@ -79,7 +80,12 @@ fi
 git apply --check "$PATCH_FILE"
 git apply "$PATCH_FILE"
 
-# Hard allowlist: no deletes, renames, workflow, migration, payment, or deployment edits.
+# Reject new files and enforce the hard allowlist on every changed path.
+if [[ -n "$(git ls-files --others --exclude-standard)" ]]; then
+  echo "::error::New files are not allowed in an automated repair proposal."
+  git reset --hard HEAD
+  exit 1
+fi
 while IFS= read -r file; do
   case "$file" in
     src/*|client/*|server/*|shared/*|supabase/functions/*|tests/*) ;;
@@ -110,7 +116,7 @@ BRANCH="ai-safe-repair-${GH_RUN_ID}"
 git config user.name "github-actions[bot]"
 git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 git switch -c "$BRANCH"
-git add -- src client server shared supabase/functions tests 2>/dev/null || true
+git add -A
 if git diff --cached --quiet; then
   echo "No allowlisted changes remain."
   exit 0
