@@ -68,10 +68,10 @@ jobs:
         run: |
           test -s dist/public/index.html
           test -s dist/public/404.html
-          test -s dist/public/book/aka-thazin-spring-winter/index.html
           test -s dist/public/images/library-hero.svg
           test -s dist/public/api/platform/config.js
           grep -q "/thari-books/" dist/public/index.html
+          grep -R -q "thari_public_book_catalog" dist/public/assets
 
       - name: Upload Pages artifact
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.publish }}
