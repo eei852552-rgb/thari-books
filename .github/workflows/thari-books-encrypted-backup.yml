@@ -1,0 +1,66 @@
+name: THARI BOOKS encrypted backup
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 3 * * 0"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: thari-books-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    name: Create encrypted database and private-file backup
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install PostgreSQL client and OpenSSL
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client openssl
+
+      - name: Validate required secrets without printing values
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          SUPABASE_DATABASE_URL: ${{ secrets.SUPABASE_DATABASE_URL }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          python3 - <<'PY'
+          import os, sys
+          names = ["SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY", "SUPABASE_DATABASE_URL", "BACKUP_PASSPHRASE"]
+          missing = [name for name in names if not os.environ.get(name)]
+          if missing:
+              print("Missing required GitHub Actions secrets: " + ", ".join(missing))
+              sys.exit(1)
+          print("All required backup secrets are present.")
+          PY
+
+      - name: Create encrypted backup and SHA-256 checksum
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          SUPABASE_DATABASE_URL: ${{ secrets.SUPABASE_DATABASE_URL }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+          SUPABASE_PROJECT_REF: ufnwvjmzxaiaotdtrimn
+        run: |
+          python3 scripts/free-plan-backup.py
+          test "$(find backup-out -maxdepth 1 -name '*.tar.gz.enc' -type f | wc -l)" -eq 1
+          test "$(find backup-out -maxdepth 1 -name '*.tar.gz.enc.sha256' -type f | wc -l)" -eq 1
+
+      - name: Upload encrypted backup artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: thari-books-encrypted-backup-${{ github.run_id }}
+          path: |
+            backup-out/*.tar.gz.enc
+            backup-out/*.tar.gz.enc.sha256
+          if-no-files-found: error
+          retention-days: 30
