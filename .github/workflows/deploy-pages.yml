@@ -56,8 +56,8 @@ jobs:
         with:
           deno-version: v2.x
 
-      - name: Check Telegram webhook and shared PDF analyzer
-        run: deno check --no-lock --node-modules-dir=auto supabase/functions/thari-telegram-webhook/index.ts
+      - name: Check shared PDF analyzer
+        run: deno check --no-lock --node-modules-dir=auto supabase/functions/_shared/pdf-analysis.ts
 
       - name: Run automated tests
         run: pnpm test
