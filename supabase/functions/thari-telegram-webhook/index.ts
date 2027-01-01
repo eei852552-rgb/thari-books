@@ -251,6 +251,7 @@ function thariMainMenuKeyboard(isAdmin: boolean, isSeller: boolean) {
     rows.push(
       [{ text: "🛡 Admin Dashboard" }, { text: "📚 စာအုပ်စစ်ရန်" }],
       [{ text: "🧾 Marketplace Order" }, { text: "💸 ငွေလွှဲစစ်ရန်" }],
+      [{ text: "💳 Package ငွေလွှဲစစ်ရန်" }],
       [{ text: "🆘 Support စစ်ရန်" }, { text: "⭐ Featured စစ်ရန်" }],
       [{ text: "🩺 စနစ်ကျန်းမာရေး" }],
     );
@@ -274,6 +275,7 @@ const THARI_MENU_ALIASES: Record<string, string> = {
   "📚 စာအုပ်စစ်ရန်": "/book_pending",
   "🧾 Marketplace Order": "/order_admin_pending",
   "💸 ငွေလွှဲစစ်ရန်": "/pending",
+  "💳 Package ငွေလွှဲစစ်ရန်": "/subscription_pending",
   "🆘 Support စစ်ရန်": "/support_pending",
   "⭐ Featured စစ်ရန်": "/featured_pending",
   "🩺 စနစ်ကျန်းမာရေး": "/system_health",
