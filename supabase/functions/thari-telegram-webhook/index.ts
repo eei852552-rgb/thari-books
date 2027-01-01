@@ -3736,7 +3736,7 @@ async function getPendingPayments() {
 
   const prelaunchAdmin = await isThariAdmin(telegramUserId).catch(() => false);
   const salesEnabled = await getSalesEnabled().catch(() => false);
-  if (!salesEnabled && (!prelaunchAdmin || ["/books", "/buy", "/pay"].includes(command))) {
+  if (!salesEnabled && command !== "/books" && (!prelaunchAdmin || ["/buy", "/pay"].includes(command))) {
     await sendTelegramMessage(botToken, chatId,
       "🔒 THARI BOOKS သည် လက်ရှိ အရောင်းစနစ်ကို စမ်းသပ်ပြင်ဆင်နေဆဲ ဖြစ်ပါတယ်။ အတည်ပြုထားသော စာအုပ် ၁ အုပ်နှင့် အမျိုးအစား ၁ မျိုးဖြင့် စတင်နိုင်ပါပြီ။ ငွေပေးချေမှုနှင့် PDF ပို့ဆောင်မှု လုံခြုံရေးစစ်ဆေးပြီးမှ အရောင်းဖွင့်ပါမည်။");
     return new Response("OK", { status: 200 });
