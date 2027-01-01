@@ -72,7 +72,7 @@ export async function analyzeTelegramPdfWithGemini(
   if (!apiKey) throw new Error("GEMINI_API_KEY_MISSING");
   if (document.mime_type !== "application/pdf" || !document.file_id) throw new Error("PDF_FILE_INVALID");
   const declaredSize = Number(document.file_size || 0);
-  if (!Number.isSafeInteger(declaredSize) || declaredSize <= 0 || declaredSize > 52428800) throw new Error("PDF_SIZE_INVALID");
+  if (!Number.isSafeInteger(declaredSize) || declaredSize <= 0 || declaredSize > 20971520) throw new Error("PDF_SIZE_INVALID");
 
   const infoResponse = await fetch(
     "https://api.telegram.org/bot" + botToken + "/getFile?file_id=" + encodeURIComponent(document.file_id),
@@ -87,7 +87,7 @@ export async function analyzeTelegramPdfWithGemini(
   });
   if (!fileResponse.ok) throw new Error("TELEGRAM_PDF_DOWNLOAD_FAILED");
   const pdfBytes = await fileResponse.arrayBuffer();
-  if (!pdfBytes.byteLength || pdfBytes.byteLength > 52428800) throw new Error("PDF_SIZE_INVALID");
+  if (!pdfBytes.byteLength || pdfBytes.byteLength > 20971520) throw new Error("PDF_SIZE_INVALID");
 
   const startUrl = new URL(GEMINI_UPLOAD_URL);
   startUrl.searchParams.set("key", apiKey);
