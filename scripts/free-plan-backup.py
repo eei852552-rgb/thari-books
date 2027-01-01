@@ -42,23 +42,27 @@ dump=work/"public-schema.dump"
 # Parse the PostgreSQL URI and pass the decoded password via PGPASSWORD.
 # This safely handles reserved characters (including a literal percent sign)
 # and prevents the database password from appearing in pg_dump's argv/errors.
-parts=urllib.parse.urlsplit(DB)
-if parts.scheme not in ("postgres", "postgresql") or not parts.hostname:
-    raise ValueError("SUPABASE_DATABASE_URL must be a valid PostgreSQL URI")
-userinfo=parts.netloc.rsplit("@",1)[0]
-username, separator, raw_password=userinfo.partition(":")
-if not separator:
-    raise ValueError("SUPABASE_DATABASE_URL is missing its database password")
-db_password=urllib.parse.unquote(raw_password)
-db_name=urllib.parse.unquote(parts.path.lstrip("/"))
-if not db_name:
-    raise ValueError("SUPABASE_DATABASE_URL is missing its database name")
+# Parse the known Supabase session-pooler endpoint from the right-hand
+# host delimiter. This remains correct even when the password contains
+# unescaped @, #, ?, / or percent characters.
+prefix, marker, tail = DB.partition("@aws-1-ap-southeast-1.pooler.supabase.com:5432/")
+if not marker or not prefix.startswith("postgresql://"):
+    raise ValueError("SUPABASE_DATABASE_URL must use the configured Supabase session pooler")
+credentials = prefix[len("postgresql://"):]
+username, separator, raw_password = credentials.partition(":")
+if not separator or username != "postgres.ufnwvjmzxaiaotdtrimn":
+    raise ValueError("SUPABASE_DATABASE_URL has an unexpected database username")
+db_path, query_sep, query = tail.partition("?")
+db_name = db_path
+if db_name != "postgres":
+    raise ValueError("SUPABASE_DATABASE_URL has an unexpected database name")
+db_password = urllib.parse.unquote(raw_password)
 pg_env=os.environ.copy()
 pg_env["PGPASSWORD"]=db_password
-sslmode=urllib.parse.parse_qs(parts.query).get("sslmode",["require"])[0]
+sslmode=urllib.parse.parse_qs(query).get("sslmode",["require"])[0]
 pg_env["PGSSLMODE"]=sslmode
-pg_cmd=["pg_dump","--host",parts.hostname,"--port",str(parts.port or 5432),
-        "--username",urllib.parse.unquote(username),"--dbname",db_name,
+pg_cmd=["pg_dump","--host","aws-1-ap-southeast-1.pooler.supabase.com","--port","5432",
+        "--username",username,"--dbname",db_name,
         "--format=custom","--no-owner","--no-acl","--schema=public",
         "--file",str(dump),"--no-password"]
 subprocess.run(pg_cmd,env=pg_env,check=True)
