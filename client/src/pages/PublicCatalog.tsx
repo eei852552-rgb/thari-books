@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { BookOpen, ChevronLeft, ChevronRight, Search, ShieldCheck } from "lucide-react";
+import { BookOpen, ChevronLeft, ChevronRight, Search, ShieldCheck, Send } from "lucide-react";
 import "./PublicCatalog.css";
 
 const SUPABASE_URL = "https://ufnwvjmzxaiaotdtrimn.supabase.co";
@@ -144,7 +144,7 @@ export default function PublicCatalog() {
                     <div className="tc-book-info">
                       <h3>{book.title}</h3>
                       <p>{book.description || "စာအုပ်အကြောင်းအရာ မဖော်ပြရသေးပါ။"}</p>
-                      <div className="tc-book-bottom"><strong>{formatPrice(book.price_mmk, book.currency || "MMK")}</strong><span>PDF / E-book</span></div>
+                      <div className="tc-book-bottom"><strong>{formatPrice(book.price_mmk, book.currency || "MMK")}</strong><span>PDF / E-book</span></div>\n                      <a className="tc-order-link" href="https://t.me/THARIBOOKS_StoreBot" target="_blank" rel="noopener noreferrer"><Send size={15} /> Telegram မှာ မှာယူရန်</a>
                     </div>
                   </article>
                 );
@@ -159,7 +159,7 @@ export default function PublicCatalog() {
         )}
       </section>
 
-      <footer className="tc-footer">
+      <section className="tc-order-guide" aria-label="စာအုပ်မှာယူနည်း">\n        <div><span>HOW TO ORDER</span><h2>စာအုပ်မှာယူရန် လမ်းညွှန်</h2></div>\n        <ol>\n          <li>အပေါ်က “Telegram မှာ မှာယူရန်” ကိုနှိပ်ပြီး THARI BOOKS Bot ကိုဖွင့်ပါ။</li>\n          <li>Bot ထဲတွင် <strong>/books</strong> ပို့ပြီး ရရှိနိုင်သောစာအုပ်နှင့် ဈေးနှုန်းကို စစ်ပါ။</li>\n          <li>စာအုပ်နံပါတ်ဖြင့် <strong>/buy 1</strong> ကဲ့သို့ ပို့ပြီး Order တင်ပါ။</li>\n          <li>Bot ကပေးသော ငွေပေးချေမှုညွှန်ကြားချက်အတိုင်း လွှဲပြီး <strong>/pay</strong> ဖြင့် အချက်အလက်တင်ပါ။</li>\n          <li>Admin က ငွေလွှဲမှုကို ကိုယ်တိုင်စစ်ဆေးအတည်ပြုပြီးမှ PDF ပို့ပေးပါမည်။</li>\n        </ol>\n        <p>သတိပြုရန် — ငွေလွှဲအမှတ်အသားတင်ခြင်းသည် ငွေပေးချေမှုအတည်ပြုခြင်း မဟုတ်ပါ။ Website မှ PDF ကို တိုက်ရိုက်ဒေါင်းလုဒ်မလုပ်နိုင်ပါ။</p>\n      </section>\n\n      <footer className="tc-footer">
         <strong>THARI BOOKS</strong>
         <p>စာအုပ်အသစ်များကို Telegram မှတစ်ဆင့် ထည့်သွင်းပြီး Admin အတည်ပြုပြီးနောက် ဒီ Catalog တွင် အလိုအလျောက် ပြသပေးပါမည်။</p>
         <small>© {new Date().getFullYear()} THARI BOOKS · All rights reserved.</small>
