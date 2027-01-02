@@ -546,46 +546,57 @@ async function announcePublishedBookToChannel(botToken: string, bookId: string):
   const amount = Number(book.price_mmk || 0);
   const price = amount > 0 ? amount.toLocaleString("en-US") + " ကျပ်" : "ဈေးနှုန်းကို ဆက်သွယ်မေးမြန်းပါ";
   const caption = "🎉 THARI BOOKS မှ စာအုပ်အသစ် ရောက်ရှိပါပြီ။\n\n📖 စာအုပ်အမည် — " + title +
-    "\n✍️ စာရေးသူ — စာအုပ်အသေးစိတ်တွင် ကြည့်ရှုပါ" +
     "\n💰 ဈေးနှုန်း — " + price +
     "\n\n📝 စာအုပ်အကြောင်း\n" + description +
     "\n\n🌐 Website — https://eei852552-rgb.github.io/thari-books/" +
     "\n🛒 မှာယူရန် — https://t.me/THARIBOOKS_StoreBot";
 
   let messageId = 0;
-  const coverPath = book.cover_storage_path;
-  if (typeof coverPath === "string" && coverPath.startsWith("covers/") &&
-      !coverPath.split("/").some((part: string) => !part || part === "." || part === "..")) {
-    const coverUrl = new URL("/storage/v1/object/thari-book-covers/" + coverPath.split("/").map(encodeURIComponent).join("/"), url);
-    const coverResponse = await fetch(coverUrl, { headers: { apikey: key, authorization: "Bearer " + key } });
-    if (coverResponse.ok) {
-      const bytes = await coverResponse.arrayBuffer();
-      if (bytes.byteLength > 0 && bytes.byteLength <= 10 * 1024 * 1024) {
-        const extension = coverPath.toLowerCase().endsWith(".png") ? "png" : coverPath.toLowerCase().endsWith(".webp") ? "webp" : "jpg";
-        const mime = extension === "png" ? "image/png" : extension === "webp" ? "image/webp" : "image/jpeg";
-        const form = new FormData();
-        form.append("chat_id", "@THARIBOOKS_MM");
-        form.append("caption", caption.slice(0, 900));
-        form.append("photo", new Blob([bytes], { type: mime }), "thari-book-cover." + extension);
-        const send = await fetch(TELEGRAM_API + "/bot" + botToken + "/sendPhoto", { method: "POST", body: form });
-        const result = await send.json().catch(() => ({}));
-        if (!send.ok || result?.ok !== true) throw new Error("BOOK_ANNOUNCEMENT_PHOTO_SEND_FAILED");
-        messageId = Number(result.result?.message_id || 0);
-      } else {
-        throw new Error("BOOK_ANNOUNCEMENT_COVER_SIZE_INVALID");
+  try {
+    const coverPath = book.cover_storage_path;
+    if (typeof coverPath === "string" && coverPath.startsWith("covers/") &&
+        !coverPath.split("/").some((part: string) => !part || part === "." || part === "..")) {
+      try {
+        const coverUrl = new URL("/storage/v1/object/thari-book-covers/" + coverPath.split("/").map(encodeURIComponent).join("/"), url);
+        const coverResponse = await fetch(coverUrl, { headers: { apikey: key, authorization: "Bearer " + key } });
+        if (coverResponse.ok) {
+          const bytes = await coverResponse.arrayBuffer();
+          if (bytes.byteLength > 0 && bytes.byteLength <= 10 * 1024 * 1024) {
+            const extension = coverPath.toLowerCase().endsWith(".png") ? "png" : coverPath.toLowerCase().endsWith(".webp") ? "webp" : "jpg";
+            const mime = extension === "png" ? "image/png" : extension === "webp" ? "image/webp" : "image/jpeg";
+            const form = new FormData();
+            form.append("chat_id", "@THARIBOOKS_MM");
+            form.append("caption", caption.slice(0, 900));
+            form.append("photo", new Blob([bytes], { type: mime }), "thari-book-cover." + extension);
+            const send = await fetch(TELEGRAM_API + "/bot" + botToken + "/sendPhoto", { method: "POST", body: form });
+            const result = await send.json().catch(() => ({}));
+            if (send.ok && result?.ok === true) messageId = Number(result.result?.message_id || 0);
+            else console.error("THARI_BOOK_ANNOUNCEMENT_PHOTO_FAILED", send.status, result?.error_code || "unknown");
+          }
+        }
+      } catch (coverError) {
+        console.error("THARI_BOOK_ANNOUNCEMENT_COVER_UNAVAILABLE", coverError instanceof Error ? coverError.name : "unknown");
       }
-    } else {
-      throw new Error("BOOK_ANNOUNCEMENT_COVER_READ_FAILED");
     }
-  } else {
-    const send = await fetch(TELEGRAM_API + "/bot" + botToken + "/sendMessage", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ chat_id: "@THARIBOOKS_MM", text: caption, disable_web_page_preview: false }),
+    if (!messageId) {
+      const send = await fetch(TELEGRAM_API + "/bot" + botToken + "/sendMessage", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ chat_id: "@THARIBOOKS_MM", text: caption, disable_web_page_preview: false }),
+      });
+      const result = await send.json().catch(() => ({}));
+      if (!send.ok || result?.ok !== true) throw new Error("BOOK_ANNOUNCEMENT_TEXT_SEND_FAILED");
+      messageId = Number(result.result?.message_id || 0);
+    }
+  } catch (sendError) {
+    const failUrl = new URL("/rest/v1/thari_book_announcement_logs", url);
+    failUrl.searchParams.set("book_id", "eq." + bookId);
+    await fetch(failUrl, {
+      method: "PATCH",
+      headers: { apikey: key, authorization: "Bearer " + key, "content-type": "application/json" },
+      body: JSON.stringify({ status: "failed", error_message: (sendError instanceof Error ? sendError.message : "announcement failed").slice(0, 400), updated_at: new Date().toISOString() }),
     });
-    const result = await send.json().catch(() => ({}));
-    if (!send.ok || result?.ok !== true) throw new Error("BOOK_ANNOUNCEMENT_TEXT_SEND_FAILED");
-    messageId = Number(result.result?.message_id || 0);
+    throw sendError;
   }
 
   const doneUrl = new URL("/rest/v1/thari_book_announcement_logs", url);
