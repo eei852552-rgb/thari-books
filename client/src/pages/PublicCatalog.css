@@ -56,3 +56,26 @@
 .tc-private-note{border-radius:11px;background:#eaf9f5;color:#287b70}
 .tc-footer{background:linear-gradient(110deg,#28245f,#5146b8 60%,#167f9d)}
 @media(max-width:640px){.tc-header{box-shadow:0 3px 14px #3530780c}.tc-hero-inner{padding-top:43px;padding-bottom:48px}.tc-book-card{border-radius:14px}.tc-cover{height:184px}.tc-book-info{padding:13px 11px}.tc-details-button{font-size:10px}}
+
+
+/* Storefront polish: clearer buyer reassurance, stronger mobile controls, and keyboard focus. */
+.tc-hero-highlights{display:flex;flex-wrap:wrap;gap:10px 18px;max-width:760px;margin-top:18px;color:#f5f3ff;font-size:11px;line-height:1.8}
+.tc-hero-highlights span{display:inline-flex;align-items:center;gap:7px}
+.tc-hero-highlights svg{flex:none;color:#ffe08a}
+.tc-search-clear{border:0;background:transparent;color:#6254dc;padding:8px 5px;font:inherit;font-size:11px;cursor:pointer}
+.tc-search-clear:focus-visible,.tc-search button:focus-visible,.tc-details-button:focus-visible,.tc-pagination button:focus-visible,.tc-preview-controls button:focus-visible,.tc-modal-close:focus-visible{outline:3px solid #ffca62;outline-offset:3px}
+.tc-support-link{margin:10px auto 0!important;color:#d8e0f2!important}
+.tc-support-link a{color:#ffe08a;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.tc-book-card:focus-within{outline:2px solid #8c82f2;outline-offset:3px}
+@media(max-width:640px){
+  .tc-hero-highlights{gap:7px 12px;font-size:10px}
+  .tc-search{gap:7px;padding-left:11px}
+  .tc-search button{padding:10px 13px;white-space:nowrap}
+  .tc-search-clear{font-size:10px}
+  .tc-book-card:hover{transform:none}
+}
+@media(prefers-reduced-motion:reduce){
+  .tc-book-card,.tc-cover-hint,.tc-order-link{transition:none}
+  .tc-book-card:hover{transform:none}
+  .tc-spinner{animation:none}
+}
