@@ -550,15 +550,37 @@ async function savePendingUpload(userId: number, chatId: number, doc: any) {
       telegram_user_id: userId, chat_id: chatId, telegram_file_id: doc.file_id,
       telegram_file_unique_id: doc.file_unique_id ?? null, file_name: String(doc.file_name || "book.pdf"),
       mime_type: String(doc.mime_type || ""), file_size: Number(doc.file_size || 0),
-      created_at: new Date().toISOString(), expires_at: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString()
+      created_at: new Date().toISOString(), expires_at: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
+      analysis_metadata: null, analysis_status: "pending", analysis_error: null, analyzed_at: null
     })
   });
   if (!response.ok) throw new Error("ယာယီဖိုင်မှတ်တမ်း သိမ်းမရပါ။");
 }
+async function savePendingUploadAnalysis(userId: number, chatId: number, analysis: PdfAnalysis | null, errorMessage = "") {
+  const { url, key } = getSupabaseSecret();
+  const endpoint = new URL("/rest/v1/thari_book_upload_sessions", url);
+  endpoint.searchParams.set("telegram_user_id", "eq." + userId);
+  endpoint.searchParams.set("chat_id", "eq." + chatId);
+  endpoint.searchParams.set("expires_at", "gt." + new Date().toISOString());
+  const complete = Boolean(analysis && analysis.title.trim().length >= 2 && analysis.short_description.trim().length >= 5);
+  const response = await fetch(endpoint, {
+    method: "PATCH",
+    headers: { apikey: key, authorization: "Bearer " + key, "content-type": "application/json", prefer: "return=representation" },
+    body: JSON.stringify({
+      analysis_metadata: analysis,
+      analysis_status: complete ? "completed" : "failed",
+      analysis_error: complete ? null : String(errorMessage || "INSUFFICIENT_PDF_METADATA").slice(0, 160),
+      analyzed_at: new Date().toISOString(),
+    }),
+  });
+  if (!response.ok) throw new Error("PDF metadata Database ထဲ သိမ်းမရပါ။");
+  const rows = await response.json();
+  if (!Array.isArray(rows) || rows.length !== 1) throw new Error("PDF metadata သိမ်းရန် Upload Session မတွေ့ပါ။");
+}
 async function getPendingUpload(userId: number, chatId: number) {
   const { url, key } = getSupabaseSecret();
   const endpoint = new URL("/rest/v1/thari_book_upload_sessions", url);
-  endpoint.searchParams.set("select", "telegram_file_id,file_name,mime_type,file_size,expires_at");
+  endpoint.searchParams.set("select", "telegram_file_id,file_name,mime_type,file_size,expires_at,analysis_metadata,analysis_status,analysis_error,analyzed_at");
   endpoint.searchParams.set("telegram_user_id", "eq." + userId);
   endpoint.searchParams.set("chat_id", "eq." + chatId);
   endpoint.searchParams.set("expires_at", "gt." + new Date().toISOString());
@@ -3934,6 +3956,7 @@ async function getPendingPayments() {
         let analysisMessage = "";
         try {
           const extracted = await analyzeTelegramPdfWithGemini(botToken, doc);
+          await savePendingUploadAnalysis(telegramUserId, chatId, extracted);
           const chapterLines = extracted.chapter_titles.length
             ? "\nအခန်းခေါင်းစဉ်များ: " + extracted.chapter_titles.slice(0, 12).join("၊ ")
             : "";
@@ -3948,8 +3971,12 @@ async function getPendingPayments() {
             (extracted.cover_present === true ? "\nအဖုံးပုံ: PDF ထဲတွင် တွေ့ရှိနိုင်ပါတယ်။" : "") +
             (extracted.confidence_note ? "\nမှတ်ချက်: " + extracted.confidence_note : "");
         } catch (analysisError) {
-          console.error("THARI_PDF_AI_ANALYSIS_FAILED", analysisError instanceof Error ? analysisError.message : "unknown");
-          analysisMessage = "\n\n⚠️ PDF ကို လက်ခံသိမ်းထားပါတယ်၊ ဒါပေမဲ့ AI ဖတ်ယူမှု မအောင်မြင်ပါ။ စာအုပ်အမည်နဲ့ အကြောင်းအရာကို ကိုယ်တိုင်ထည့်ပေးပါ။";
+          const failureCode = analysisError instanceof Error ? analysisError.message : "unknown";
+          console.error("THARI_PDF_AI_ANALYSIS_FAILED", failureCode.slice(0, 120));
+          await savePendingUploadAnalysis(telegramUserId, chatId, null, failureCode).catch((saveError) => {
+            console.error("THARI_PDF_ANALYSIS_STATUS_SAVE_FAILED", saveError instanceof Error ? saveError.name : "unknown");
+          });
+          analysisMessage = "\n\n⚠️ PDF ကို လက်ခံထားပါတယ်၊ ဒါပေမဲ့ AI ဖတ်ယူမှု သို့မဟုတ် Metadata သိမ်းဆည်းမှု မအောင်မြင်ပါ။ ဈေးနှုန်းမပေးမီ ပြန်တင်ပါ၊ သို့မဟုတ် /addbook ဈေးနှုန်း | စာအုပ်အမည် | အကြောင်းအရာ ဖြင့် ကိုယ်တိုင်ဖြည့်နိုင်ပါတယ်။";
         }
         await sendTelegramLongMessage(botToken, chatId,
           "📎 PDF ဖိုင်ကို ယာယီလက်ခံထားပါတယ်။ မူရင်း PDF ကို မပြင်ဘဲ သိမ်းမယ်။" + analysisMessage +
@@ -5277,7 +5304,16 @@ async function getPendingPayments() {
           file_size: Number(pendingUpload.file_size || 0),
           mime_type: String(pendingUpload.mime_type || ""),
         };
-        const extracted = await analyzeTelegramPdfWithGemini(botToken, docForAnalysis);
+        let extracted: PdfAnalysis;
+        if (pendingUpload.analysis_status === "completed" &&
+            pendingUpload.analysis_metadata &&
+            typeof pendingUpload.analysis_metadata === "object" &&
+            !Array.isArray(pendingUpload.analysis_metadata)) {
+          extracted = pendingUpload.analysis_metadata as PdfAnalysis;
+        } else {
+          extracted = await analyzeTelegramPdfWithGemini(botToken, docForAnalysis);
+          await savePendingUploadAnalysis(telegramUserId, chatId, extracted);
+        }
         if (!extracted.title || extracted.title.trim().length < 2 ||
             !extracted.short_description || extracted.short_description.trim().length < 5) {
           await sendTelegramMessage(botToken, chatId,
