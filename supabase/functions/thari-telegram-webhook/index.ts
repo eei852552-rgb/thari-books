@@ -5192,9 +5192,9 @@ async function getPendingPayments() {
   }
 
   if (command === "/pay") {
-    const match = incomingText.match(/^\\/pay(?:@\\w+)?\\s+(\\d+)\\s+(.+)$/i);
+    const match = incomingText.match(/^\/pay(?:@\w+)?\s+(\d+)\s+(.+)$/i);
     if (!match) {
-      await sendTelegramMessage(botToken, chatId, "ပုံစံမှန်ကန်စွာ ပို့ပေးပါ:\\n/pay အော်ဒါနံပါတ် ငွေလွှဲအမှတ်အသား\\nဥပမာ: /pay 1001 ABC123");
+      await sendTelegramMessage(botToken, chatId, "ပုံစံမှန်ကန်စွာ ပို့ပေးပါ:\n/pay အော်ဒါနံပါတ် ငွေလွှဲအမှတ်အသား\nဥပမာ: /pay 1001 ABC123");
       return new Response("OK", { status: 200 });
     }
     const orderNumber = Number(match[1]);
@@ -5210,18 +5210,18 @@ async function getPendingPayments() {
         p_order_number: orderNumber,
         p_transaction_reference: transactionReference,
       });
+      const { url, key } = getSupabaseSecret();
       if (result.receipt_attached === true) {
-        const stale = new URL("/rest/v1/thari_payment_receipt_sessions", getSupabaseSecret().url);
+        const stale = new URL("/rest/v1/thari_payment_receipt_sessions", url);
         stale.searchParams.set("telegram_user_id", "eq." + telegramUserId);
-        await fetch(stale, { method: "DELETE", headers: { apikey: getSupabaseSecret().key, authorization: "Bearer " + getSupabaseSecret().key } });
+        await fetch(stale, { method: "DELETE", headers: { apikey: key, authorization: "Bearer " + key } });
         await sendTelegramMessage(botToken, chatId,
-          "🧾 ဒီအော်ဒါအတွက် ပြေစာကို လက်ခံသိမ်းဆည်းပြီးသားပါ။\\nအော်ဒါနံပါတ်: " + orderNumber +
-          "\\nပမာဏ: " + formatPrice(result.amount_mmk) +
-          "\\nCEO က ငွေလွှဲမှုကို စစ်ဆေးနေပါပြီ။ ပြေစာအသစ် ထပ်ပို့ရန် မလိုပါ။");
+          "🧾 ဒီအော်ဒါအတွက် ပြေစာကို လက်ခံသိမ်းဆည်းပြီးသားပါ။\nအော်ဒါနံပါတ်: " + orderNumber +
+          "\nပမာဏ: " + formatPrice(result.amount_mmk) +
+          "\nCEO က ငွေလွှဲမှုကို စစ်ဆေးနေပါပြီ။ ပြေစာအသစ် ထပ်ပို့ရန် မလိုပါ။");
         return new Response("OK", { status: 200 });
       }
       if (typeof result.payment_id !== "string" || !result.payment_id) throw new Error("RECEIPT_SESSION_SAVE_FAILED");
-      const { url, key } = getSupabaseSecret();
       const sessionUrl = new URL("/rest/v1/thari_payment_receipt_sessions", url);
       sessionUrl.searchParams.set("on_conflict", "telegram_user_id");
       const sessionResponse = await fetch(sessionUrl, {
@@ -5241,12 +5241,12 @@ async function getPendingPayments() {
       }
       const alreadySubmitted = result.duplicate === true;
       await sendTelegramMessage(botToken, chatId,
-        (alreadySubmitted ? "🧾 ဒီအော်ဒါအတွက် ငွေလွှဲအချက်အလက်ကို ယခင်က မှတ်တမ်းတင်ထားပြီးပါပြီ။\\n" : "🧾 ငွေလွှဲအချက်အလက်ကို လက်ခံမှတ်တမ်းတင်ပြီးပါပြီ။\\n") +
+        (alreadySubmitted ? "🧾 ဒီအော်ဒါအတွက် ငွေလွှဲအချက်အလက်ကို ယခင်က မှတ်တမ်းတင်ထားပြီးပါပြီ။\n" : "🧾 ငွေလွှဲအချက်အလက်ကို လက်ခံမှတ်တမ်းတင်ပြီးပါပြီ။\n") +
         "အော်ဒါနံပါတ်: " + orderNumber +
-        "\\nပမာဏ: " + formatPrice(result.amount_mmk) +
-        "\\n\\n📸 ယခု WavePay ငွေလွှဲပြေစာပုံ (Screenshot/Photo) ကို ဒီ Chat ထဲမှာ ပို့ပေးပါ။" +
-        "\\nဤပြေစာကို အော်ဒါ #" + orderNumber + " နဲ့သာ ချိတ်ဆက်သိမ်းဆည်းပါမယ်။ (၂၄ နာရီအတွင်း ပို့ပေးပါ။)" +
-        "\\n\\n⚠️ ငွေပေးချေမှုကို အတည်မပြုသေးပါ။ CEO က WavePay မှတ်တမ်းနဲ့ စစ်ဆေးပြီးမှ PDF ပို့ပေးပါမယ်။");
+        "\nပမာဏ: " + formatPrice(result.amount_mmk) +
+        "\n\n📸 ယခု WavePay ငွေလွှဲပြေစာပုံ (Screenshot/Photo) ကို ဒီ Chat ထဲမှာ ပို့ပေးပါ။" +
+        "\nဤပြေစာကို အော်ဒါ #" + orderNumber + " နဲ့သာ ချိတ်ဆက်သိမ်းဆည်းပါမယ်။ (၂၄ နာရီအတွင်း ပို့ပေးပါ။)" +
+        "\n\n⚠️ ငွေပေးချေမှုကို အတည်မပြုသေးပါ။ CEO က WavePay မှတ်တမ်းနဲ့ စစ်ဆေးပြီးမှ PDF ပို့ပေးပါမယ်။");
       console.log("THARI_WAVEPAY_REFERENCE_RECORDED", orderNumber);
     } catch (error) {
       const code = error instanceof Error ? error.message : "";
