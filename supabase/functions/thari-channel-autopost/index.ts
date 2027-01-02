@@ -26,6 +26,19 @@ async function rpcSecret(url: string, key: string): Promise<string> {
   return value;
 }
 
+
+async function getPublishedBooks(url: string, key: string, limit = 50) {
+  const response = await fetch(new URL("/rest/v1/rpc/thari_public_book_catalog", url), {
+    method: "POST",
+    headers: { apikey: key, authorization: "Bearer " + key, "content-type": "application/json", accept: "application/json" },
+    body: JSON.stringify({ p_search: null, p_limit: limit, p_offset: 0 }),
+  });
+  if (!response.ok) throw new Error("Published book catalog lookup failed");
+  const catalog = await response.json();
+  const items = catalog && Array.isArray(catalog.items) ? catalog.items : [];
+  return items;
+}
+
 async function sendText(token: string, text: string, replyMarkup?: Record<string, unknown>) {
   const payload: Record<string, unknown> = { chat_id: CHANNEL, text, disable_web_page_preview: true };
   if (replyMarkup) payload.reply_markup = replyMarkup;
@@ -90,18 +103,11 @@ Deno.serve(async (req) => {
     if (!["morning", "noon", "evening"].includes(slot)) return Response.json({ error: "Invalid slot" }, { status: 400 });
 
     if (body?.test === true) {
-      const testBookUrl = new URL("/rest/v1/books", url);
-      testBookUrl.searchParams.set("select", "title,description,price_mmk,authors(display_name)");
-      testBookUrl.searchParams.set("status", "eq.published");
-      testBookUrl.searchParams.set("order", "created_at.asc");
-      testBookUrl.searchParams.set("limit", "1");
-      const testBookResponse = await fetch(testBookUrl, { headers: { apikey: key, authorization: "Bearer " + key, accept: "application/json" } });
-      if (!testBookResponse.ok) throw new Error("Test book lookup failed");
-      const testBooks = await testBookResponse.json();
-      const testBook = Array.isArray(testBooks) ? testBooks[0] : null;
+      const testBooks = await getPublishedBooks(url, key, 1);
+      const testBook = testBooks[0] ?? null;
       if (!testBook) throw new Error("No published book found");
       const testTitle = String(testBook.title || "THARI BOOKS");
-      const testAuthor = String(testBook.authors?.display_name || "စာရေးသူ မဖော်ပြထားပါ");
+      const testAuthor = String(testBook.author_name || "စာရေးသူ မဖော်ပြထားပါ");
       const testDescription = String(testBook.description || "ဖတ်ရှုလေ့လာနိုင်သော E-book").slice(0, 1600);
       const testAmount = Number(testBook.price_mmk || 0);
       const testPrice = testAmount > 0 ? testAmount.toLocaleString("en-US") + " ကျပ်" : "အခမဲ့";
@@ -123,19 +129,12 @@ Deno.serve(async (req) => {
     if (!Array.isArray(claimRows) || claimRows.length === 0) return Response.json({ ok: true, skipped: "already claimed" });
 
     try {
-      const bookUrl = new URL("/rest/v1/books", url);
-      bookUrl.searchParams.set("select", "title,description,price_mmk,cover_storage_path,authors(display_name)");
-      bookUrl.searchParams.set("status", "eq.published");
-      bookUrl.searchParams.set("order", "created_at.asc");
-      bookUrl.searchParams.set("limit", "500");
-      const bookResponse = await fetch(bookUrl, { headers: { apikey: key, authorization: "Bearer " + key, accept: "application/json" } });
-      if (!bookResponse.ok) throw new Error("Published book lookup failed");
-      const books = await bookResponse.json();
-      if (!Array.isArray(books) || books.length === 0) throw new Error("No published book found");
+      const books = await getPublishedBooks(url, key, 50);
+      if (books.length === 0) throw new Error("No published book found");
       const dayKey = Number(date.replaceAll("-", ""));
       const book = books[dayKey % books.length];
       const title = String(book.title || "THARI BOOKS");
-      const author = String(book.authors?.display_name || "စာရေးသူ မဖော်ပြထားပါ");
+      const author = String(book.author_name || "စာရေးသူ မဖော်ပြထားပါ");
       const description = String(book.description || "ဖတ်ရှုလေ့လာနိုင်သော E-book").slice(0, 1600);
       const amount = Number(book.price_mmk || 0);
       const price = amount > 0 ? amount.toLocaleString("en-US") + " ကျပ်" : "အခမဲ့";
