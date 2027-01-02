@@ -5154,7 +5154,16 @@ async function getPendingPayments() {
             "⚠️ CEO ဈေးနှုန်းကို လက်ခံရရှိပါတယ်၊ ဒါပေမဲ့ PDF ထဲက စာအုပ်အမည်/အကျဉ်းချုပ်ကို ယုံကြည်စိတ်ချစွာ မထုတ်ယူနိုင်သေးပါ။ မူကြမ်းမဖန်တီးသေးပါ။ PDF ကို ပြန်တင်ပါ သို့မဟုတ် /addbook ဈေးနှုန်း | စာအုပ်အမည် | အကြောင်းအရာ ပုံစံနဲ့ ကိုယ်တိုင်ဖြည့်ပါ။");
           return new Response("OK", { status: 200 });
         }
-        const bookMatch = [incomingText, String(price), extracted.title, extracted.short_description] as unknown as RegExpMatchArray;
+        const catalogDescription = [
+          extracted.short_description,
+          extracted.author ? "စာရေးသူ: " + extracted.author : "",
+          extracted.language ? "ဘာသာစကား: " + extracted.language : "",
+          extracted.page_count ? "စာမျက်နှာ: " + extracted.page_count : "",
+          extracted.chapter_titles.length ? "အခန်းများ: " + extracted.chapter_titles.join("၊ ") : "",
+          extracted.cover_present === true ? "PDF ထဲတွင် စာအုပ်အဖုံး ပါဝင်သည်။" : "",
+          extracted.confidence_note ? "AI စစ်ဆေးမှတ်ချက်: " + extracted.confidence_note : "",
+        ].filter(Boolean).join("\n\n").slice(0, 1200);
+        const bookMatch = [incomingText, String(price), extracted.title, catalogDescription] as unknown as RegExpMatchArray;
         const result = await publishUploadedBook(botToken, pendingUpload, bookMatch);
         await clearPendingUpload(telegramUserId);
         await writeThariAdminAuditLog(telegramUserId, "book.ai_draft_from_pdf", "book", result.bookId, "success",
