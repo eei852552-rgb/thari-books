@@ -495,6 +495,111 @@ async function sendTestPdfToAdmin(botToken: string, adminChatId: number | string
   return title;
 }
 
+
+async function announcePublishedBookToChannel(botToken: string, bookId: string): Promise<{ posted: boolean; skipped?: boolean; messageId?: number; reason?: string }> {
+  const { url, key } = getSupabaseSecret();
+  const bookUrl = new URL("/rest/v1/books", url);
+  bookUrl.searchParams.set("select", "id,title,description,price_mmk,cover_storage_path,status");
+  bookUrl.searchParams.set("id", "eq." + bookId);
+  bookUrl.searchParams.set("limit", "1");
+  const bookResponse = await fetch(bookUrl, { headers: { apikey: key, authorization: "Bearer " + key, accept: "application/json" } });
+  if (!bookResponse.ok) throw new Error("PUBLISHED_BOOK_LOOKUP_FAILED");
+  const books = await bookResponse.json();
+  const book = Array.isArray(books) ? books[0] : null;
+  if (!book || book.id !== bookId || book.status !== "published") throw new Error("PUBLISHED_BOOK_NOT_FOUND");
+
+  const logUrl = new URL("/rest/v1/thari_book_announcement_logs", url);
+  logUrl.searchParams.set("select", "status,telegram_message_id");
+  logUrl.searchParams.set("book_id", "eq." + bookId);
+  logUrl.searchParams.set("limit", "1");
+  const logResponse = await fetch(logUrl, { headers: { apikey: key, authorization: "Bearer " + key, accept: "application/json" } });
+  if (!logResponse.ok) throw new Error("BOOK_ANNOUNCEMENT_LOG_LOOKUP_FAILED");
+  const logs = await logResponse.json();
+  const prior = Array.isArray(logs) ? logs[0] : null;
+  if (prior?.status === "sent") return { posted: true, skipped: true, messageId: Number(prior.telegram_message_id || 0) };
+  if (prior?.status === "sending") return { posted: false, skipped: true, reason: "announcement already in progress" };
+
+  if (prior?.status === "failed") {
+    const retryUrl = new URL("/rest/v1/thari_book_announcement_logs", url);
+    retryUrl.searchParams.set("book_id", "eq." + bookId);
+    retryUrl.searchParams.set("status", "eq.failed");
+    const retry = await fetch(retryUrl, {
+      method: "PATCH",
+      headers: { apikey: key, authorization: "Bearer " + key, "content-type": "application/json", prefer: "return=representation" },
+      body: JSON.stringify({ status: "sending", error_message: null, updated_at: new Date().toISOString() }),
+    });
+    const rows = retry.ok ? await retry.json() : [];
+    if (!retry.ok || !Array.isArray(rows) || rows.length !== 1) throw new Error("BOOK_ANNOUNCEMENT_RETRY_CLAIM_FAILED");
+  } else if (!prior) {
+    const claim = await fetch(new URL("/rest/v1/thari_book_announcement_logs", url), {
+      method: "POST",
+      headers: { apikey: key, authorization: "Bearer " + key, "content-type": "application/json", prefer: "return=representation" },
+      body: JSON.stringify({ book_id: bookId, status: "sending" }),
+    });
+    if (claim.status === 409) return { posted: false, skipped: true, reason: "announcement already claimed" };
+    const rows = claim.ok ? await claim.json() : [];
+    if (!claim.ok || !Array.isArray(rows) || rows.length !== 1) throw new Error("BOOK_ANNOUNCEMENT_CLAIM_FAILED");
+  }
+
+  const title = String(book.title || "THARI BOOKS စာအုပ်အသစ်").slice(0, 180);
+  const description = String(book.description || "စာဖတ်ရှုလေ့လာနိုင်သော E-book ဖြစ်ပါသည်။").replace(/\s+/g, " ").trim().slice(0, 360);
+  const amount = Number(book.price_mmk || 0);
+  const price = amount > 0 ? amount.toLocaleString("en-US") + " ကျပ်" : "ဈေးနှုန်းကို ဆက်သွယ်မေးမြန်းပါ";
+  const caption = "🎉 THARI BOOKS မှ စာအုပ်အသစ် ရောက်ရှိပါပြီ။\n\n📖 စာအုပ်အမည် — " + title +
+    "\n✍️ စာရေးသူ — စာအုပ်အသေးစိတ်တွင် ကြည့်ရှုပါ" +
+    "\n💰 ဈေးနှုန်း — " + price +
+    "\n\n📝 စာအုပ်အကြောင်း\n" + description +
+    "\n\n🌐 Website — https://eei852552-rgb.github.io/thari-books/" +
+    "\n🛒 မှာယူရန် — https://t.me/THARIBOOKS_StoreBot";
+
+  let messageId = 0;
+  const coverPath = book.cover_storage_path;
+  if (typeof coverPath === "string" && coverPath.startsWith("covers/") &&
+      !coverPath.split("/").some((part: string) => !part || part === "." || part === "..")) {
+    const coverUrl = new URL("/storage/v1/object/thari-book-covers/" + coverPath.split("/").map(encodeURIComponent).join("/"), url);
+    const coverResponse = await fetch(coverUrl, { headers: { apikey: key, authorization: "Bearer " + key } });
+    if (coverResponse.ok) {
+      const bytes = await coverResponse.arrayBuffer();
+      if (bytes.byteLength > 0 && bytes.byteLength <= 10 * 1024 * 1024) {
+        const extension = coverPath.toLowerCase().endsWith(".png") ? "png" : coverPath.toLowerCase().endsWith(".webp") ? "webp" : "jpg";
+        const mime = extension === "png" ? "image/png" : extension === "webp" ? "image/webp" : "image/jpeg";
+        const form = new FormData();
+        form.append("chat_id", "@THARIBOOKS_MM");
+        form.append("caption", caption.slice(0, 900));
+        form.append("photo", new Blob([bytes], { type: mime }), "thari-book-cover." + extension);
+        const send = await fetch(TELEGRAM_API + "/bot" + botToken + "/sendPhoto", { method: "POST", body: form });
+        const result = await send.json().catch(() => ({}));
+        if (!send.ok || result?.ok !== true) throw new Error("BOOK_ANNOUNCEMENT_PHOTO_SEND_FAILED");
+        messageId = Number(result.result?.message_id || 0);
+      } else {
+        throw new Error("BOOK_ANNOUNCEMENT_COVER_SIZE_INVALID");
+      }
+    } else {
+      throw new Error("BOOK_ANNOUNCEMENT_COVER_READ_FAILED");
+    }
+  } else {
+    const send = await fetch(TELEGRAM_API + "/bot" + botToken + "/sendMessage", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ chat_id: "@THARIBOOKS_MM", text: caption, disable_web_page_preview: false }),
+    });
+    const result = await send.json().catch(() => ({}));
+    if (!send.ok || result?.ok !== true) throw new Error("BOOK_ANNOUNCEMENT_TEXT_SEND_FAILED");
+    messageId = Number(result.result?.message_id || 0);
+  }
+
+  const doneUrl = new URL("/rest/v1/thari_book_announcement_logs", url);
+  doneUrl.searchParams.set("book_id", "eq." + bookId);
+  const done = await fetch(doneUrl, {
+    method: "PATCH",
+    headers: { apikey: key, authorization: "Bearer " + key, "content-type": "application/json", prefer: "return=representation" },
+    body: JSON.stringify({ status: "sent", telegram_message_id: messageId, error_message: null, updated_at: new Date().toISOString() }),
+  });
+  const doneRows = done.ok ? await done.json() : [];
+  if (!done.ok || !Array.isArray(doneRows) || doneRows.length !== 1) throw new Error("BOOK_ANNOUNCEMENT_LOG_UPDATE_FAILED");
+  return { posted: true, messageId };
+}
+
 async function callRpc(name: string, args: Record<string, unknown>): Promise<RpcResult> {
   const { url, key } = getSupabaseSecret();
   const response = await fetch(new URL("/rest/v1/rpc/" + name, url), {
@@ -3869,10 +3974,23 @@ async function getPendingPayments() {
     try {
       const result = await callRpc("thari_admin_publish_book", { p_admin_telegram_user_id: telegramUserId, p_book_id: match[1] });
       await writeThariAdminAuditLog(telegramUserId, "book.publish", "book", match[1], "success", "Published book from Telegram Admin review.");
+      let announcement = "မကြေညာရသေးပါ။";
+      try {
+        const posted = await announcePublishedBookToChannel(botToken, match[1]);
+        announcement = posted.posted
+          ? (posted.skipped ? "Channel တွင် ယခင်က ကြေညာပြီးသားဖြစ်သည်။" : "Channel @THARIBOOKS_MM သို့ စာအုပ်အဖုံးနှင့် အချက်အလက် ပို့ပြီးပါပြီ။")
+          : "Channel ကြေညာချက် မပို့နိုင်သေးပါ။ " + String(posted.reason || "");
+        await writeThariAdminAuditLog(telegramUserId, "book.channel_announcement", "book", match[1], posted.posted ? "success" : "failed", announcement);
+      } catch (announcementError) {
+        console.error("THARI_BOOK_CHANNEL_ANNOUNCEMENT_FAILED", announcementError instanceof Error ? announcementError.name : "unknown");
+        announcement = "Website တွင် ထုတ်ဝေပြီးပါပြီ။ သို့သော် Channel ကြေညာချက် မပို့နိုင်ခဲ့ပါ။ နည်းပညာပိုင်း ပြန်စစ်ရန်လိုပါသည်။";
+        await writeThariAdminAuditLog(telegramUserId, "book.channel_announcement", "book", match[1], "failed", announcement);
+      }
       await sendTelegramMessage(botToken, chatId,
-        "✅ စာအုပ်ကို ထုတ်ဝေပြီးပါပြီ။\\nစာအုပ်: " + String(result.title || "") +
+        "✅ စာအုပ်ကို Website Catalog တွင် ထုတ်ဝေပြီးပါပြီ။\\nစာအုပ်: " + String(result.title || "") +
         "\\nဈေးနှုန်း: " + formatPrice(result.price_mmk) +
-        "\\nအခြေအနေ: Published\\nWebsite Catalog မှာ အလိုအလျောက် ပေါ်လာပါမယ်။\\nအရောင်းစနစ်ကတော့ ပိတ်ထားဆဲပါ။");
+        "\\nChannel: " + announcement +
+        "\\nအရောင်းစနစ်ကတော့ ပိတ်ထားဆဲပါ။");
     } catch (error) {
       console.error("THARI_BOOK_PUBLISH_FAILED", error instanceof Error ? error.name : "unknown");
       const raw = error instanceof Error ? error.message : "";
