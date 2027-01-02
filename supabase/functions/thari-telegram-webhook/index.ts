@@ -602,7 +602,7 @@ async function runPdfRoundTripTest(botToken: string, pending: any) {
     }
   }
 }
-async function publishUploadedBook(botToken: string, doc: any, match: RegExpMatchArray) {
+async function publishUploadedBook(botToken: string, doc: any, match: RegExpMatchArray, extractedAuthor?: string) {
   if (doc.mime_type !== "application/pdf" || !String(doc.file_name || "").toLowerCase().endsWith(".pdf")) throw new Error("PDF ဖိုင်သာ လက်ခံနိုင်ပါတယ်။");
   if (Number(doc.file_size || 0) <= 0 || Number(doc.file_size) > 20971520) throw new Error("ဖိုင်အရွယ်အစား 20 MB အောက် ဖြစ်ရပါမယ်။");
   const price = Number(match[1]), title = match[2].trim(), description = match[3].trim();
@@ -627,7 +627,7 @@ async function publishUploadedBook(botToken: string, doc: any, match: RegExpMatc
   if (!storageResponse.ok) { const storageError = await storageResponse.text().catch(() => ""); console.error("THARI_PRIVATE_STORAGE_UPLOAD_FAILED", storageResponse.status, storageError.slice(0, 300)); throw new Error("Private Storage ထဲ PDF သိမ်းမရပါ။"); }
   const authorResponse = await fetch(new URL("/rest/v1/authors", url), {
     method: "POST", headers: { apikey: key, authorization: "Bearer " + key, "content-type": "application/json", prefer: "return=representation" },
-    body: JSON.stringify({ display_name: "Min Khant", rights_status: "approved", rights_note: "Uploaded by verified THARI BOOKS admin; ownership/permission confirmation required." })
+    body: JSON.stringify({ display_name: String(extractedAuthor || "").trim().slice(0, 120) || "Min Khant", rights_status: "approved", rights_note: "Uploaded by verified THARI BOOKS admin; ownership/permission confirmation required." })
   });
   if (!authorResponse.ok) throw new Error("စာရေးသူမှတ်တမ်း မဖန်တီးနိုင်ပါ။");
   const authorRows = await authorResponse.json(), authorId = authorRows?.[0]?.id;
@@ -5164,7 +5164,7 @@ async function getPendingPayments() {
           extracted.confidence_note ? "AI စစ်ဆေးမှတ်ချက်: " + extracted.confidence_note : "",
         ].filter(Boolean).join("\n\n").slice(0, 1200);
         const bookMatch = [incomingText, String(price), extracted.title, catalogDescription] as unknown as RegExpMatchArray;
-        const result = await publishUploadedBook(botToken, pendingUpload, bookMatch);
+        const result = await publishUploadedBook(botToken, pendingUpload, bookMatch, extracted.author);
         await clearPendingUpload(telegramUserId);
         await writeThariAdminAuditLog(telegramUserId, "book.ai_draft_from_pdf", "book", result.bookId, "success",
           "CEO supplied price; PDF metadata extracted and saved as an unpublished draft.");
