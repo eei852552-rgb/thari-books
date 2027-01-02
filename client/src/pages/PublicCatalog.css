@@ -79,3 +79,61 @@
   .tc-book-card:hover{transform:none}
   .tc-spinner{animation:none}
 }
+
+
+/* Live visual effects: subtle ambient motion, card entrance, and interactive feedback. */
+@keyframes tc-ambient-drift{
+  0%,100%{transform:translate3d(0,0,0) scale(1)}
+  50%{transform:translate3d(-18px,16px,0) scale(1.06)}
+}
+@keyframes tc-hero-glow{
+  0%,100%{opacity:.48;filter:blur(0)}
+  50%{opacity:.82;filter:blur(2px)}
+}
+@keyframes tc-card-enter{
+  from{opacity:0;transform:translateY(16px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@keyframes tc-search-pulse{
+  0%,100%{box-shadow:0 14px 38px #201b7030,0 0 0 0 #fff0}
+  50%{box-shadow:0 16px 42px #201b7040,0 0 0 4px #ffffff18}
+}
+.thari-catalog{isolation:isolate}
+.tc-hero:before{animation:tc-ambient-drift 11s ease-in-out infinite}
+.tc-hero:after{animation:tc-ambient-drift 14s ease-in-out infinite reverse}
+.tc-hero-inner:after{
+  content:"";position:absolute;pointer-events:none;z-index:-1;
+  width:240px;height:240px;right:4%;top:12%;
+  border-radius:50%;
+  background:radial-gradient(circle,#ffffff24 0%,#ffffff0a 42%,transparent 70%);
+  animation:tc-hero-glow 6s ease-in-out infinite;
+}
+.tc-search{animation:tc-search-pulse 5s ease-in-out infinite}
+.tc-book-card{animation:tc-card-enter .55s both;will-change:transform}
+.tc-book-card:nth-child(1){animation-delay:.04s}
+.tc-book-card:nth-child(2){animation-delay:.09s}
+.tc-book-card:nth-child(3){animation-delay:.14s}
+.tc-book-card:nth-child(4){animation-delay:.19s}
+.tc-book-card:nth-child(5){animation-delay:.24s}
+.tc-book-card:nth-child(6){animation-delay:.29s}
+.tc-book-card:nth-child(n+7){animation-delay:.32s}
+.tc-cover img{transition:transform .55s cubic-bezier(.2,.7,.2,1),filter .55s}
+.tc-book-card:hover .tc-cover img{transform:scale(1.045);filter:saturate(1.08)}
+.tc-details-button,.tc-pagination button,.tc-modal-close{transition:transform .2s ease,box-shadow .2s ease,background .2s ease}
+.tc-details-button:hover,.tc-pagination button:not(:disabled):hover{transform:translateY(-2px);box-shadow:0 7px 18px #5146d81c}
+.tc-order-link{transition:transform .2s ease,box-shadow .2s ease,filter .2s ease}
+.tc-order-link:hover{transform:translateY(-2px);filter:saturate(1.12);box-shadow:0 10px 22px #5146d840}
+.tc-modal-backdrop{animation:tc-backdrop-in .22s ease both}
+.tc-book-modal{animation:tc-modal-in .28s cubic-bezier(.2,.8,.2,1) both}
+@keyframes tc-backdrop-in{from{opacity:0}to{opacity:1}}
+@keyframes tc-modal-in{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:640px){
+  .tc-hero-inner:after{right:-70px;top:8%;width:180px;height:180px}
+  .tc-search{animation:none}
+  .tc-book-card{animation-duration:.4s}
+}
+@media(prefers-reduced-motion:reduce){
+  .tc-hero:before,.tc-hero:after,.tc-hero-inner:after,.tc-search,.tc-book-card,.tc-modal-backdrop,.tc-book-modal{animation:none!important}
+  .tc-cover img,.tc-details-button,.tc-pagination button,.tc-modal-close,.tc-order-link{transition:none!important}
+  .tc-book-card:hover .tc-cover img{transform:none;filter:none}
+}
