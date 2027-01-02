@@ -53,7 +53,8 @@ const CHAPTER_GUIDES: Record<string, { number: string; title: string; summary: s
 };
 
 function formatPrice(value: number, currency: string) {
-  return new Intl.NumberFormat("en-US").format(value) + " " + currency;
+  const amount = new Intl.NumberFormat("en-US").format(value);
+  return currency.toUpperCase() === "MMK" ? amount + " ကျပ်" : amount + " " + currency;
 }
 
 function coverUrl(path: string | null) {
@@ -110,13 +111,15 @@ export default function PublicCatalog() {
   const [error, setError] = useState("");
   const [selectedBook, setSelectedBook] = useState<PublicBook | null>(null);
   const [previewPage, setPreviewPage] = useState(0);
+  const [reloadKey, setReloadKey] = useState(0);
 
-  const loadBooks = useCallback(async (nextSearch: string, nextOffset: number) => {
+  const loadBooks = useCallback(async (nextSearch: string, nextOffset: number, signal?: AbortSignal) => {
     setLoading(true);
     setError("");
     try {
       const response = await fetch(SUPABASE_URL + "/rest/v1/rpc/thari_public_book_catalog", {
         method: "POST",
+        signal,
         headers: {
           apikey: SUPABASE_PUBLISHABLE_KEY,
           "Content-Type": "application/json",
@@ -133,17 +136,20 @@ export default function PublicCatalog() {
       setBooks(Array.isArray(payload.items) ? payload.items : []);
       setTotal(Number.isFinite(payload.total) ? Number(payload.total) : 0);
     } catch {
+      if (signal?.aborted) return;
       setBooks([]);
       setTotal(0);
       setError("စာအုပ်စာရင်းကို ယခုဖတ်မရသေးပါ။ အင်တာနက်ချိတ်ဆက်မှုကို စစ်ဆေးပြီး ထပ်ကြိုးစားပါ။");
     } finally {
-      setLoading(false);
+      if (!signal?.aborted) setLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    void loadBooks(search, offset);
-  }, [loadBooks, search, offset]);
+    const controller = new AbortController();
+    void loadBooks(search, offset, controller.signal);
+    return () => controller.abort();
+  }, [loadBooks, search, offset, reloadKey]);
 
   useEffect(() => {
     if (!selectedBook) return;
@@ -213,8 +219,16 @@ export default function PublicCatalog() {
               placeholder="စာအုပ်အမည် သို့မဟုတ် အကြောင်းအရာ ရှာရန်…"
               maxLength={100}
             />
+            {searchInput && (
+              <button className="tc-search-clear" type="button" onClick={() => { setSearchInput(""); setSearch(""); setOffset(0); }} aria-label="ရှာဖွေမှုဖျက်ရန်">ဖျက်ရန်</button>
+            )}
             <button type="submit">ရှာရန်</button>
           </form>
+          <div className="tc-hero-highlights" aria-label="ဝယ်ယူမှုအချက်အလက်">
+            <span><ShieldCheck size={14} /> Login မလိုပါ</span>
+            <span><Eye size={14} /> နမူနာအခမဲ့ဖတ်နိုင်</span>
+            <span><BookOpen size={14} /> ငွေအတည်ပြုပြီးမှ PDF ရရှိမည်</span>
+          </div>
         </div>
       </section>
 
@@ -227,7 +241,7 @@ export default function PublicCatalog() {
         {loading ? (
           <div className="tc-state"><span className="tc-spinner" /> စာအုပ်စာရင်း ရယူနေပါတယ်…</div>
         ) : error ? (
-          <div className="tc-state tc-error"><p>{error}</p><button onClick={() => void loadBooks(search, offset)}>ပြန်ကြိုးစားရန်</button></div>
+          <div className="tc-state tc-error"><p>{error}</p><button onClick={() => setReloadKey((key) => key + 1)}>ပြန်ကြိုးစားရန်</button></div>
         ) : books.length === 0 ? (
           <div className="tc-empty">
             <BookOpen size={34} />
@@ -369,6 +383,7 @@ export default function PublicCatalog() {
         <strong>THARI BOOKS</strong>
         <p>စာအုပ်အသစ်များကို Admin အတည်ပြုပြီး ထုတ်ဝေသည့်အခါ ဒီ Catalog တွင် အလိုအလျောက် ပြသပေးပါမည်။</p>
         <small>© {new Date().getFullYear()} THARI BOOKS · All rights reserved.</small>
+        <p className="tc-support-link">အကူအညီလိုပါက <a href="https://t.me/Minkhant2026" target="_blank" rel="noopener noreferrer">@Minkhant2026</a> သို့ ဆက်သွယ်နိုင်ပါသည်။</p>
       </footer>
     </main>
   );
