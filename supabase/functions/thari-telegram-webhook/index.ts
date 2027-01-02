@@ -242,22 +242,54 @@ async function answerTelegramCallback(botToken: string, callbackQueryId: string,
   if (!response.ok) console.warn("THARI_SUPPORT_CALLBACK_ACK_FAILED", response.status);
 }
 
-function thariMainMenuKeyboard(isAdmin: boolean, _isSeller: boolean) {
-  // V1 is a single-owner E-book shop. Marketplace and seller tools remain in source for V2.
-  const rows: unknown[][] = [
-    [{ text: "📚 စာအုပ်များ" }],
-    [{ text: "🆘 အကူအညီ" }, { text: "🎫 မိမိတင်ပြချက်များ" }],
+async function configureTelegramCommandMenu(botToken: string, chatId: number | string, isAdmin: boolean) {
+  const commands = [
+    { command: "start", description: "THARI BOOKS စတင်ရန်" },
+    { command: "menu", description: "လုပ်ဆောင်ချက်များကို ကြည့်ရန်" },
+    { command: "books", description: "ရရှိနိုင်သော စာအုပ်များ" },
+    { command: "buy", description: "စာအုပ်ဝယ်ရန် — /buy 1" },
+    { command: "my_orders", description: "မိမိအော်ဒါများ" },
+    { command: "pay", description: "WavePay ငွေလွှဲအမှတ်အသားတင်ရန်" },
+    { command: "support", description: "အကူအညီတောင်းရန်" },
+    { command: "support_my", description: "မိမိတင်ပြချက်များ" },
+    { command: "help", description: "အသုံးပြုပုံနှင့် အကူအညီ" },
   ];
   if (isAdmin) {
-    rows.push(
-      [{ text: "🛡 Admin Dashboard" }, { text: "📚 စာအုပ်စစ်ရန်" }],
-      [{ text: "💸 ငွေလွှဲစစ်ရန်" }],
-      [{ text: "🆘 Support စစ်ရန်" }],
-      [{ text: "🩺 စနစ်ကျန်းမာရေး" }],
+    commands.push(
+      { command: "admin", description: "Admin Dashboard" },
+      { command: "book_pending", description: "စစ်ဆေးရန် စာအုပ်မူကြမ်းများ" },
+      { command: "pending", description: "WavePay အော်ဒါစစ်ရန်" },
+      { command: "support_pending", description: "Support Ticket စစ်ရန်" },
+      { command: "system_health", description: "စနစ်ကျန်းမာရေး စစ်ရန်" },
     );
   }
-  rows.push([{ text: "🏠 ပင်မမီနူး" }]);
-  return { keyboard: rows, resize_keyboard: true, is_persistent: true, input_field_placeholder: "လုပ်ဆောင်ချက်ကို ရွေးချယ်ပါ…" };
+  const [commandsResponse, menuResponse] = await Promise.all([
+    fetch(TELEGRAM_API + "/bot" + botToken + "/setMyCommands", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ commands, scope: { type: "chat", chat_id: chatId } }),
+      signal: AbortSignal.timeout(10000),
+    }),
+    fetch(TELEGRAM_API + "/bot" + botToken + "/setChatMenuButton", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ chat_id: chatId, menu_button: { type: "commands" } }),
+      signal: AbortSignal.timeout(10000),
+    }),
+  ]);
+  const [commandsResult, menuResult] = await Promise.all([
+    commandsResponse.json().catch(() => ({})),
+    menuResponse.json().catch(() => ({})),
+  ]);
+  if (!commandsResponse.ok || commandsResult?.ok !== true) {
+    console.warn("THARI_TELEGRAM_COMMAND_MENU_SETUP_FAILED", commandsResponse.status);
+    return false;
+  }
+  if (!menuResponse.ok || menuResult?.ok !== true) {
+    console.warn("THARI_TELEGRAM_MENU_BUTTON_SETUP_FAILED", menuResponse.status);
+    return false;
+  }
+  return true;
 }
 
 const THARI_MENU_ALIASES: Record<string, string> = {
@@ -2732,7 +2764,7 @@ async function getPendingPayments() {
       ? "🏪 SELLER CENTER\n\nအောက်က Menu ကိုနှိပ်ပြီး မိမိဆိုင်ကို စီမံနိုင်ပါတယ်။\n\nပစ္စည်းအသစ်တင်ရန် — PDF/ဓာတ်ပုံ/ဖိုင်ကို Caption နဲ့ပို့ပြီး:\n/product ebook | ဈေးနှုန်း | ပစ္စည်းအမည် | အကြောင်းအရာ\nပုံစံကို အသုံးပြုပါ။\n\nAdmin စစ်ဆေးအတည်ပြုပြီးမှ Public ပြသပါမယ်။"
       : "🏪 SELLER CENTER\n\nSeller အဖြစ် စတင်ရန် အောက်ပါပုံစံကို တစ်ကြိမ်ပို့ပါ။\n/seller_register | ဆိုင်အမည် | ဆက်သွယ်ရန် | WavePay ဖုန်း | YES\n\nAdmin အတည်ပြုပြီးပါက ၇ ရက် Free Trial စတင်ပါမယ်။\nPackage နဲ့ စည်းကမ်းများကြည့်ရန် /plans ကိုနှိပ်ပါ။";
     await sendTelegramMessage(botToken, chatId, message,
-      sellerId ? thariMainMenuKeyboard(false, true) : undefined);
+      { remove_keyboard: true });
     return new Response("OK", { status: 200 });
   }
 
@@ -4290,8 +4322,8 @@ async function getPendingPayments() {
     }
     if (command === "/admin") {
       await sendTelegramMessage(botToken, chatId,
-        "🛡 ADMIN CENTER\n\nလုပ်ဆောင်ချက်ကို အောက်က Menu မှ ရွေးပါ။\n\nငွေပေးချေမှုကို WavePay ထဲ ငွေအမှန်တကယ်ဝင်ကြောင်း ကိုယ်တိုင်စစ်ဆေးပြီးမှသာ အတည်ပြုပါ။ စာအုပ်မူကြမ်းများကိုလည်း စစ်ဆေးပြီးမှ ထုတ်ဝေပါ။",
-        thariMainMenuKeyboard(true, false));
+        "🛡 ADMIN CENTER\n\nလိုအပ်သည့် Admin Command များကို Telegram Menu ခလုတ်မှ ရွေးပါ၊ သို့မဟုတ် /menu ပို့ပါ။\n\nငွေပေးချေမှုကို WavePay ထဲ ငွေအမှန်တကယ်ဝင်ကြောင်း ကိုယ်တိုင်စစ်ဆေးပြီးမှသာ အတည်ပြုပါ။ စာအုပ်မူကြမ်းများကိုလည်း စစ်ဆေးပြီးမှ ထုတ်ဝေပါ။",
+        { remove_keyboard: true });
       return new Response("OK", { status: 200 });
     }
     if (command === "/pending") {
@@ -4950,24 +4982,52 @@ async function getPendingPayments() {
     return new Response("OK",{status:200});
   }
   if (command === "/start") {
-    const [isAdmin, sellerId] = await Promise.all([
-      isThariAdmin(telegramUserId).catch(() => false),
-      getMarketplaceSellerId(telegramUserId).catch(() => null),
-    ]);
+    const isAdmin = await isThariAdmin(telegramUserId).catch(() => false);
+    try {
+      await configureTelegramCommandMenu(botToken, chatId, isAdmin);
+    } catch {
+      console.warn("THARI_TELEGRAM_COMMAND_MENU_SETUP_UNAVAILABLE");
+    }
     await sendTelegramMessage(botToken, chatId,
-      "မင်္ဂလာပါ။ THARI BOOKS မှ ကြိုဆိုပါတယ်။ 📚\n\nအောက်က Menu ခလုတ်တွေကို နှိပ်ပြီး လိုအပ်တာကို ရွေးနိုင်ပါတယ်။ Command တွေကို မှတ်ထားစရာ မလိုပါဘူး။\n\nစာအုပ်ဝယ်ယူမှုနဲ့ ငွေပေးချေမှုကို လက်ရှိစနစ်အတိုင်း အတည်ပြုစစ်ဆေးပြီးမှ ဆောင်ရွက်ပေးပါမယ်။",
-      thariMainMenuKeyboard(isAdmin, Boolean(sellerId)));
+      "မင်္ဂလာပါ။ THARI BOOKS မှ ကြိုဆိုပါတယ်။ 📚\\n\\nChat နေရာမယူစေရန် အမြဲတမ်း Menu ခလုတ်များကို ဖယ်ထားပါတယ်။ လိုအပ်သည့်အခါ Telegram ရှိ Menu ခလုတ်ကိုနှိပ်ပါ၊ သို့မဟုတ် /menu ပို့ပါ။\\n\\nစာအုပ်ဝယ်ယူမှုနှင့် ငွေပေးချေမှုများကို လုံခြုံရေးအရ စစ်ဆေးအတည်ပြုပြီးမှ ဆောင်ရွက်ပေးပါမယ်။",
+      { remove_keyboard: true });
+    return new Response("OK", { status: 200 });
+  }
+
+  if (command === "/menu") {
+    const isAdmin = await isThariAdmin(telegramUserId).catch(() => false);
+    try {
+      await configureTelegramCommandMenu(botToken, chatId, isAdmin);
+    } catch {
+      console.warn("THARI_TELEGRAM_COMMAND_MENU_SETUP_UNAVAILABLE");
+    }
+    const menuLines = [
+      "📚 စာအုပ်စာရင်း — /books",
+      "🛒 စာအုပ်ဝယ်ရန် — /buy 1",
+      "📦 မိမိအော်ဒါ — /my_orders",
+      "💳 WavePay အမှတ်အသား — /pay အော်ဒါနံပါတ် အမှတ်အသား",
+      "🆘 အကူအညီ — /support",
+      "🎫 မိမိတင်ပြချက်များ — /support_my",
+      "❔ အသုံးပြုပုံ — /help",
+    ];
+    if (isAdmin) menuLines.push(
+      "🛡 Admin Dashboard — /admin",
+      "📚 စာအုပ်မူကြမ်း — /book_pending",
+      "💸 ငွေလွှဲစစ်ရန် — /pending",
+      "🆘 Support စစ်ရန် — /support_pending",
+      "🩺 စနစ်ကျန်းမာရေး — /system_health",
+    );
+    await sendTelegramMessage(botToken, chatId,
+      "📋 THARI BOOKS — လိုအပ်မှခေါ်သုံးရန် Menu\\n\\n" + menuLines.join("\\n") +
+      "\\n\\nနောက်တစ်ကြိမ် Menu လိုပါက /menu ပို့ပါ။",
+      { remove_keyboard: true });
     return new Response("OK", { status: 200 });
   }
 
   if (command === "/help") {
-    const [isAdmin, sellerId] = await Promise.all([
-      isThariAdmin(telegramUserId).catch(() => false),
-      getMarketplaceSellerId(telegramUserId).catch(() => null),
-    ]);
     await sendTelegramMessage(botToken, chatId,
-      "🆘 အကူအညီ\n\nအောက်က Menu မှ လုပ်ဆောင်ချက်ကို ရွေးပါ။ လုပ်ဆောင်ချက်အမိန့်တွေကို မှတ်ထားစရာ မလိုပါဘူး။\nစာအုပ်ဝယ်ယူမှု၊ အော်ဒါနှင့် ငွေပေးချေမှုတို့ကို လုံခြုံရေးအရ အတည်ပြုစစ်ဆေးပြီးမှ ဆောင်ရွက်ပေးပါမယ်။",
-      thariMainMenuKeyboard(isAdmin, Boolean(sellerId)));
+      "🆘 THARI BOOKS အကူအညီ\\n\\nTelegram Menu ခလုတ်ကိုနှိပ်ပြီး လိုအပ်သည့် Command ကိုရွေးနိုင်ပါတယ်။ Menu ခလုတ်မတွေ့ပါက /menu ပို့ပါ။\\n\\nစာအုပ်စာရင်း — /books\\nဝယ်ယူရန် — /buy 1\\nမိမိအော်ဒါ — /my_orders\\nငွေလွှဲအမှတ်အသား — /pay\\nSupport — /support",
+      { remove_keyboard: true });
     return new Response("OK", { status: 200 });
   }
 
