@@ -2764,7 +2764,7 @@ async function getPendingPayments() {
       ? "🏪 SELLER CENTER\n\nအောက်က Menu ကိုနှိပ်ပြီး မိမိဆိုင်ကို စီမံနိုင်ပါတယ်။\n\nပစ္စည်းအသစ်တင်ရန် — PDF/ဓာတ်ပုံ/ဖိုင်ကို Caption နဲ့ပို့ပြီး:\n/product ebook | ဈေးနှုန်း | ပစ္စည်းအမည် | အကြောင်းအရာ\nပုံစံကို အသုံးပြုပါ။\n\nAdmin စစ်ဆေးအတည်ပြုပြီးမှ Public ပြသပါမယ်။"
       : "🏪 SELLER CENTER\n\nSeller အဖြစ် စတင်ရန် အောက်ပါပုံစံကို တစ်ကြိမ်ပို့ပါ။\n/seller_register | ဆိုင်အမည် | ဆက်သွယ်ရန် | WavePay ဖုန်း | YES\n\nAdmin အတည်ပြုပြီးပါက ၇ ရက် Free Trial စတင်ပါမယ်။\nPackage နဲ့ စည်းကမ်းများကြည့်ရန် /plans ကိုနှိပ်ပါ။";
     await sendTelegramMessage(botToken, chatId, message,
-      sellerId ? thariMainMenuKeyboard(false, true) : undefined);
+      { remove_keyboard: true });
     return new Response("OK", { status: 200 });
   }
 
@@ -4322,8 +4322,8 @@ async function getPendingPayments() {
     }
     if (command === "/admin") {
       await sendTelegramMessage(botToken, chatId,
-        "🛡 ADMIN CENTER\n\nလုပ်ဆောင်ချက်ကို အောက်က Menu မှ ရွေးပါ။\n\nငွေပေးချေမှုကို WavePay ထဲ ငွေအမှန်တကယ်ဝင်ကြောင်း ကိုယ်တိုင်စစ်ဆေးပြီးမှသာ အတည်ပြုပါ။ စာအုပ်မူကြမ်းများကိုလည်း စစ်ဆေးပြီးမှ ထုတ်ဝေပါ။",
-        thariMainMenuKeyboard(true, false));
+        "🛡 ADMIN CENTER\n\nလိုအပ်သည့် Admin Command များကို Telegram Menu ခလုတ်မှ ရွေးပါ၊ သို့မဟုတ် /menu ပို့ပါ။\n\nငွေပေးချေမှုကို WavePay ထဲ ငွေအမှန်တကယ်ဝင်ကြောင်း ကိုယ်တိုင်စစ်ဆေးပြီးမှသာ အတည်ပြုပါ။ စာအုပ်မူကြမ်းများကိုလည်း စစ်ဆေးပြီးမှ ထုတ်ဝေပါ။",
+        { remove_keyboard: true });
       return new Response("OK", { status: 200 });
     }
     if (command === "/pending") {
