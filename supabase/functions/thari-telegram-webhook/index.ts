@@ -4978,6 +4978,24 @@ async function getPendingPayments() {
         return { name, ok: false, status: "UNREACHABLE" as string | number };
       }
     };
+    const storageBucketCheck = async (name: string, bucketId: string) => {
+      try {
+        const response = await fetch(new URL("/storage/v1/bucket/" + encodeURIComponent(bucketId), url), {
+          method: "GET",
+          headers: { apikey: key, authorization: "Bearer " + key, accept: "application/json" },
+          signal: timeout(7000)
+        });
+        let payload: any = null;
+        if (response.ok) {
+          try { payload = await response.json(); } catch { payload = null; }
+        }
+        const bucketMatches = payload?.id === bucketId;
+        return { name, ok: response.ok && bucketMatches, status: response.ok && !bucketMatches ? "BUCKET_ID_MISMATCH" : response.status };
+      } catch {
+        return { name, ok: false, status: "UNREACHABLE" as string | number };
+      }
+    };
+
     const rpcCheck = async (name: string, path: string, body: unknown = {}) => {
       try {
         const response = await fetch(new URL(path, url), {
@@ -5009,8 +5027,8 @@ async function getPendingPayments() {
       rpcCheck("Public Book Catalog", "/rest/v1/rpc/thari_public_book_catalog", { p_search: null, p_limit: 1, p_offset: 0 }),
       httpCheck("Website", "https://eei852552-rgb.github.io/thari-books/", "HEAD"),
       httpCheck("Telegram Bot API", "https://api.telegram.org/bot" + botToken + "/getMe"),
-      httpCheck("Private PDF Storage", url + "/storage/v1/bucket/thari-books-private"),
-      httpCheck("Book Cover Storage", url + "/storage/v1/bucket/thari-book-covers")
+      storageBucketCheck("Private PDF Storage", "thari-books-private"),
+      storageBucketCheck("Book Cover Storage", "thari-book-covers")
     ]);
 
     const byName = Object.fromEntries(checks.map((x: any) => [x.name, x]));
