@@ -5018,7 +5018,7 @@ async function getPendingPayments() {
     const autopost = monitor.autopost || {};
     const promotion = monitor.promotion_scheduler || {};
     const monitorJob = monitor.monitor_job || {};
-    const cronRows = [
+    const cronRows: { name: string; active: number; expected: number; failed: number; lastStatus?: string; lastRun?: string | null }[] = [
       { name: "Channel Auto-post", active: Number(autopost.active_jobs || 0), expected: Number(autopost.expected_jobs || 3), failed: Number(autopost.recent_failures || 0) },
       { name: "Promotion Scheduler", active: Number(promotion.active_jobs || 0), expected: Number(promotion.expected_jobs || 1), failed: Number(promotion.recent_failures || 0) },
       { name: "System Monitor", active: Number(monitorJob.active_jobs || 0), expected: Number(monitorJob.expected_jobs || 1), failed: 0, lastStatus: monitorJob.last_status || "unknown", lastRun: monitorJob.last_run_at || null }
