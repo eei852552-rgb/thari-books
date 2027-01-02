@@ -295,6 +295,18 @@ async function configureTelegramCommandMenu(botToken: string, chatId: number | s
 }
 
 const THARI_MENU_ALIASES: Record<string, string> = {
+  "📚 စာအုပ်စာရင်း": "/books",
+  "🛒 စာအုပ်ဝယ်ရန်": "/books",
+  "📦 မိမိအော်ဒါ": "/my_orders",
+  "💳 WavePay အမှတ်အသားတင်ရန်": "/pay",
+  "🆘 အကူအညီ": "/support",
+  "🎫 မိမိတင်ပြချက်များ": "/support_my",
+  "❔ အသုံးပြုပုံ": "/help",
+  "🛡 Admin Dashboard": "/admin",
+  "📚 စာအုပ်မူကြမ်းစစ်ရန်": "/book_pending",
+  "💸 ငွေလွှဲစစ်ရန်": "/pending",
+  "🆘 Support စစ်ရန်": "/support_pending",
+  "🩺 စနစ်ကျန်းမာရေး": "/system_health",
   "📚 စာအုပ်များ": "/books",
   "🛍 ပစ္စည်းများ": "/marketplace",
   "🆘 အကူအညီ": "/support",
@@ -1083,6 +1095,47 @@ async function notifyEnabledThariAdmins(botToken: string, message: string) {
  for(const admin of Array.isArray(admins)?admins:[]){try{await sendTelegramMessage(botToken,Number(admin.telegram_user_id),message);}catch{console.error("THARI_ADMIN_ALERT_DELIVERY_FAILED");}}
 }
 
+async function receiveWavePayReceiptPhoto(botToken:string, telegramUserId:number, photo:any, updateId:number, from:any) {
+ const {url,key}=getSupabaseSecret(); const headers={apikey:key,authorization:"Bearer "+key,accept:"application/json"};
+ const cu=new URL("/rest/v1/customers",url); cu.searchParams.set("select","id,telegram_username,display_name"); cu.searchParams.set("telegram_user_id","eq."+telegramUserId); cu.searchParams.set("limit","1");
+ const cr=await fetch(cu,{headers}); if(!cr.ok)throw new Error("RECEIPT_CUSTOMER_LOOKUP_FAILED"); const cs=await cr.json(); const customer=Array.isArray(cs)?cs[0]:null;
+ if(!customer?.id)throw new Error("RECEIPT_NO_PENDING_PAYMENT");
+ const su=new URL("/rest/v1/thari_payment_receipt_sessions",url); su.searchParams.set("select","payment_id,order_number,expires_at"); su.searchParams.set("telegram_user_id","eq."+telegramUserId); su.searchParams.set("expires_at","gt."+new Date().toISOString()); su.searchParams.set("limit","1");
+ const sr=await fetch(su,{headers}); if(!sr.ok)throw new Error("RECEIPT_SESSION_LOOKUP_FAILED"); const sessions=await sr.json(); const session=Array.isArray(sessions)?sessions[0]:null;
+ if(!session?.payment_id||!session?.order_number)throw new Error("RECEIPT_NO_PENDING_PAYMENT");
+ const pu=new URL("/rest/v1/payments",url);
+ pu.searchParams.set("select","id,order_id,amount_mmk,transaction_reference,status,proof_storage_path,orders!inner(order_number,status,customer_id,order_items(book_title_snapshot))");
+ pu.searchParams.set("id","eq."+session.payment_id); pu.searchParams.set("status","eq.submitted"); pu.searchParams.set("proof_storage_path","is.null"); pu.searchParams.set("orders.customer_id","eq."+customer.id); pu.searchParams.set("orders.status","eq.pending_payment"); pu.searchParams.set("limit","1");
+ const pr=await fetch(pu,{headers}); if(!pr.ok)throw new Error("RECEIPT_PAYMENT_LOOKUP_FAILED"); const ps=await pr.json(); const payment=Array.isArray(ps)?ps[0]:null;
+ if(!payment?.id||!payment?.order_id)throw new Error("RECEIPT_NO_PENDING_PAYMENT");
+ const fileId=String(photo?.file_id||""); if(!fileId)throw new Error("RECEIPT_PHOTO_INVALID");
+ const ir=await fetch(TELEGRAM_API+"/bot"+botToken+"/getFile?file_id="+encodeURIComponent(fileId),{signal:AbortSignal.timeout(15000)}); const info=await ir.json().catch(()=>({})); const path=info?.result?.file_path;
+ if(!ir.ok||info?.ok!==true||typeof path!=="string")throw new Error("RECEIPT_PHOTO_DOWNLOAD_FAILED");
+ const dr=await fetch("https://api.telegram.org/file/bot"+botToken+"/"+path,{signal:AbortSignal.timeout(20000)}); if(!dr.ok)throw new Error("RECEIPT_PHOTO_DOWNLOAD_FAILED");
+ const bytes=await dr.arrayBuffer(); if(!bytes.byteLength||bytes.byteLength>10*1024*1024)throw new Error("RECEIPT_PHOTO_SIZE_INVALID");
+ const ext=path.toLowerCase().endsWith(".png")?"png":path.toLowerCase().endsWith(".webp")?"webp":"jpg"; const mime=ext==="png"?"image/png":ext==="webp"?"image/webp":"image/jpeg";
+ const orderRaw=payment.orders||{}; const order=Array.isArray(orderRaw)?orderRaw[0]:orderRaw; const orderNumber=Number(order?.order_number||0);
+ if(!Number.isSafeInteger(orderNumber)||orderNumber<=0||orderNumber!==Number(session.order_number))throw new Error("RECEIPT_ORDER_LOOKUP_FAILED");
+ const storagePath="payment-proofs/"+orderNumber+"/"+payment.id+"_"+updateId+"."+ext;
+ const objectUrl=new URL("/storage/v1/object/thari-books-private/"+storagePath.split("/").map(encodeURIComponent).join("/"),url);
+ const up=await fetch(objectUrl,{method:"POST",headers:{apikey:key,authorization:"Bearer "+key,"content-type":mime,"x-upsert":"false","cache-control":"3600"},body:bytes});
+ if(!up.ok){console.error("THARI_WAVEPAY_RECEIPT_STORAGE_UPLOAD_FAILED",up.status);throw new Error("RECEIPT_STORAGE_UPLOAD_FAILED");}
+ const uu=new URL("/rest/v1/payments",url); uu.searchParams.set("id","eq."+payment.id); uu.searchParams.set("status","eq.submitted"); uu.searchParams.set("proof_storage_path","is.null");
+ const ur=await fetch(uu,{method:"PATCH",headers:{apikey:key,authorization:"Bearer "+key,"content-type":"application/json",accept:"application/json",prefer:"return=representation"},body:JSON.stringify({proof_storage_path:storagePath})});
+ const updated=ur.ok?await ur.json().catch(()=>[]):[];
+ if(!ur.ok||!Array.isArray(updated)||updated.length!==1){await fetch(objectUrl,{method:"DELETE",headers:{apikey:key,authorization:"Bearer "+key}}).catch(()=>{});throw new Error("RECEIPT_RECORD_UPDATE_FAILED");}
+ const du=new URL("/rest/v1/thari_payment_receipt_sessions",url); du.searchParams.set("telegram_user_id","eq."+telegramUserId); du.searchParams.set("payment_id","eq."+payment.id);
+ const deleted=await fetch(du,{method:"DELETE",headers}); if(!deleted.ok)console.warn("THARI_RECEIPT_SESSION_CLEAR_FAILED",deleted.status);
+ const items=Array.isArray(order?.order_items)?order.order_items:[]; const title=String(items[0]?.book_title_snapshot||"စာအုပ်အမည် မရရှိ");
+ const buyer=String(customer.display_name||[from?.first_name,from?.last_name].filter(Boolean).join(" ")||"မသိရှိ");
+ const handle=customer.telegram_username?"@"+customer.telegram_username:(from?.username?"@"+from.username:"Telegram User");
+ const caption="🧾 THARI BOOKS — WavePay ပြေစာအသစ်\nအော်ဒါ: #"+orderNumber+"\nစာအုပ်: "+title.slice(0,120)+"\nကျသင့်ငွေ: "+formatPrice(payment.amount_mmk)+"\nငွေလွှဲအမှတ်အသား: "+String(payment.transaction_reference||"-").slice(0,120)+"\nဝယ်သူ: "+buyer.slice(0,80)+" ("+handle+")\nအခြေအနေ: CEO စစ်ဆေးရန် — မအတည်ပြုရသေးပါ။";
+ const au=new URL("/rest/v1/thari_admins",url); au.searchParams.set("select","telegram_user_id"); au.searchParams.set("enabled","eq.true"); const ar=await fetch(au,{headers});
+ let delivered=0;
+ if(ar.ok){const admins=await ar.json();for(const admin of Array.isArray(admins)?admins:[]){try{const form=new FormData();form.append("chat_id",String(admin.telegram_user_id));form.append("caption",caption.slice(0,900));form.append("photo",new Blob([bytes],{type:mime}),"wavepay-receipt."+ext);const send=await fetch(TELEGRAM_API+"/bot"+botToken+"/sendPhoto",{method:"POST",body:form,signal:AbortSignal.timeout(20000)});const sj=await send.json().catch(()=>({}));if(send.ok&&sj?.ok===true)delivered++;else console.error("THARI_WAVEPAY_RECEIPT_ADMIN_PHOTO_FAILED",send.status,sj?.error_code||"unknown");}catch{console.error("THARI_WAVEPAY_RECEIPT_ADMIN_PHOTO_FAILED");}}}
+ if(delivered===0)await notifyEnabledThariAdmins(botToken,"⚠️ THARI BOOKS — Order #"+orderNumber+" ပြေစာကို Private Storage တွင် သိမ်းပြီးပါပြီ၊ သို့သော် Telegram သို့ ဓာတ်ပုံပို့မရပါ။ /pending ဖြင့် စစ်ဆေးပါ။");
+ return {orderNumber,amount:Number(payment.amount_mmk),bookTitle:title,adminNotified:delivered>0};
+}
 async function reportThariOperationalIssue(botToken:string,eventType:string,summary:string,sourceRef:string,severity:string="warning") {
  try { const {url,key}=getSupabaseSecret(); const response=await fetch(new URL("/rest/v1/thari_operational_events",url),{method:"POST",headers:{apikey:key,authorization:"Bearer "+key,"content-type":"application/json","Prefer":"return=minimal"},body:JSON.stringify({department_id:"security_tech",bot_code:"store_bot",severity,event_type:eventType,summary:summary.slice(0,500),details:{source:"telegram_webhook",safe:true},source_reference:sourceRef.slice(0,120)})}); if(!response.ok)console.error("THARI_OPERATIONAL_EVENT_WRITE_FAILED",response.status); } catch { console.error("THARI_OPERATIONAL_EVENT_WRITE_FAILED"); }
  await notifyEnabledThariAdmins(botToken,"⚠️ THARI BOOKS System Alert\nSeverity: "+severity.toUpperCase()+"\nComponent: "+eventType+"\nSummary: "+summary.slice(0,500)+"\nReference: "+sourceRef+"\n/system_health ဖြင့် စစ်ဆေးပါ။");
@@ -1705,7 +1758,7 @@ Deno.serve(async (req: Request) => {
   const telegramUserId = from?.id;
   const incomingText = typeof message?.text === "string" ? message.text.trim() : (typeof message?.caption === "string" ? message.caption.trim() : "");
 
-  if (!chatId || !telegramUserId || (!incomingText && !message?.document)) return new Response("OK", { status: 200 });
+  if (!chatId || !telegramUserId || (!incomingText && !message?.document && !message?.photo)) return new Response("OK", { status: 200 });
   if (message?.chat?.type !== "private") {
     await sendTelegramMessage(botToken, chatId, "ကိုယ်ရေးကိုယ်တာအော်ဒါလုံခြုံရေးအတွက် Bot ကို Private Chat မှာ အသုံးပြုပေးပါနော်။");
     return new Response("OK", { status: 200 });
@@ -1782,6 +1835,7 @@ Deno.serve(async (req: Request) => {
     updateId,
     chatType: message?.chat?.type ?? "unknown",
     hasDocument: Boolean(message?.document),
+    hasPhoto: Array.isArray(message?.photo) && message.photo.length > 0,
     hasCaption: typeof message?.caption === "string" && message.caption.trim().length > 0,
     hasText: typeof message?.text === "string" && message.text.trim().length > 0,
     command: command.startsWith("/") ? command : "plain_text",
@@ -3711,6 +3765,18 @@ async function getPendingPayments() {
     return new Response("OK", { status: 200 });
   }
 
+  if (Array.isArray(message?.photo) && message.photo.length > 0 && !incomingText.toLowerCase().startsWith("/product")) {
+    try {
+      const receipt = await receiveWavePayReceiptPhoto(botToken, telegramUserId, message.photo[message.photo.length - 1], updateId, from);
+      await sendTelegramMessage(botToken, chatId, "✅ ငွေလွှဲပြေစာပုံကို လက်ခံသိမ်းဆည်းပြီးပါပြီ။\nအော်ဒါ: #" + receipt.orderNumber + "\nစာအုပ်: " + receipt.bookTitle + "\nပမာဏ: " + formatPrice(receipt.amount) + "\n\n" + (receipt.adminNotified ? "ပြေစာပုံနှင့် အော်ဒါအချက်အလက်ကို CEO/Admin ထံ ပို့ပြီးပါပြီ။" : "ပြေစာကို လုံခြုံစွာသိမ်းထားပြီး Admin ထံ အသိပေးရန် ကြိုးစားထားပါတယ်။") + "\nငွေပေးချေမှုကို အတည်မပြုသေးပါ။ CEO ကိုယ်တိုင်စစ်ဆေးပြီးမှ PDF ပို့ပေးပါမယ်။");
+    } catch (error) {
+      const code = error instanceof Error ? error.message : "UNKNOWN"; console.error("THARI_WAVEPAY_RECEIPT_SUBMIT_FAILED", code.slice(0,100));
+      const safe = code === "RECEIPT_NO_PENDING_PAYMENT" ? "ပြေစာပုံတင်ရန် စောင့်ဆိုင်းနေသော ငွေလွှဲအချက်အလက် မတွေ့ပါ။ အရင်ဆုံး /pay အော်ဒါနံပါတ် ငွေလွှဲအမှတ်အသား ပို့ပေးပါ။" : code === "RECEIPT_PHOTO_SIZE_INVALID" ? "ပြေစာပုံသည် 10 MB အောက် ဖြစ်ရပါမယ်။" : "ပြေစာပုံကို သိမ်းဆည်းမရသေးပါ။ ထပ်မံပို့ပေးပါ သို့မဟုတ် /support မှ ဆက်သွယ်ပါ။";
+      await sendTelegramMessage(botToken, chatId, "❌ " + safe);
+    }
+    return new Response("OK", { status: 200 });
+  }
+
   if (message?.document && incomingText.toLowerCase().startsWith("/product")) {
     try {
       const result = await createMarketplaceProduct(botToken, telegramUserId, message.document, incomingText);
@@ -4390,6 +4456,7 @@ async function getPendingPayments() {
           message.includes("ORDER_NOT_AWAITING_PAYMENT") ? "ဒီအော်ဒါက ငွေပေးချေမှု အတည်ပြုရန် သင့်တော်တဲ့အခြေအနေ မဟုတ်တော့ပါ။" :
           message.includes("PAYMENT_METHOD_NOT_ALLOWED") ? "WavePay မဟုတ်သော ငွေပေးချေမှုကို အတည်မပြုနိုင်ပါ။" :
           message.includes("PAYMENT_AMOUNT_MISMATCH") ? "ငွေပမာဏနဲ့ အော်ဒါပမာဏ မကိုက်ညီပါ။ စီမံခန့်ခွဲသူက ထပ်မံစစ်ဆေးရန်လိုပါတယ်။" :
+          message.includes("PAYMENT_RECEIPT_REQUIRED") ? "ပြေစာဓာတ်ပုံကို မတွေ့ပါ။ ပြေစာမရှိဘဲ ငွေပေးချေမှုကို အတည်မပြုနိုင်ပါ။" :
           "အတည်ပြုမှု မအောင်မြင်ပါ။ အော်ဒါအခြေအနေကို ပြန်စစ်ပါ။";
         await sendTelegramMessage(botToken, chatId, safe);
       }
@@ -5010,26 +5077,52 @@ async function getPendingPayments() {
     } catch {
       console.warn("THARI_TELEGRAM_COMMAND_MENU_SETUP_UNAVAILABLE");
     }
-    const menuLines = [
-      "📚 စာအုပ်စာရင်း — /books",
-      "🛒 စာအုပ်ဝယ်ရန် — /buy 1",
-      "📦 မိမိအော်ဒါ — /my_orders",
-      "💳 WavePay အမှတ်အသား — /pay အော်ဒါနံပါတ် အမှတ်အသား",
-      "🆘 အကူအညီ — /support",
-      "🎫 မိမိတင်ပြချက်များ — /support_my",
-      "❔ အသုံးပြုပုံ — /help",
-    ];
-    if (isAdmin) menuLines.push(
-      "🛡 Admin Dashboard — /admin",
-      "📚 စာအုပ်မူကြမ်း — /book_pending",
-      "💸 ငွေလွှဲစစ်ရန် — /pending",
-      "🆘 Support စစ်ရန် — /support_pending",
-      "🩺 စနစ်ကျန်းမာရေး — /system_health",
-    );
+    const menuLines = isAdmin
+      ? [
+          "🛡 CEO / ADMIN သီးသန့်",
+          "1) Admin Dashboard — /admin",
+          "2) စာအုပ်မူကြမ်းစစ်ရန် — /book_pending",
+          "3) ငွေလွှဲစစ်ရန် — /pending",
+          "4) Support တင်ပြချက်စစ်ရန် — /support_pending",
+          "5) စနစ်ကျန်းမာရေးစစ်ရန် — /system_health",
+        ]
+      : [
+          "📚 ဝယ်ယူရန်",
+          "1) စာအုပ်စာရင်းကြည့်ရန် — /books",
+          "2) စာအုပ်ဝယ်ရန် — /buy 1 (စာအုပ်နံပါတ်ကို ပြောင်းထည့်ပါ)",
+          "3) အော်ဒါကြည့်ရန် — /my_orders",
+          "4) WavePay လွှဲပြီးနောက် အမှတ်အသားတင်ရန် — /pay 1001 ABC123",
+          "",
+          "🆘 အကူအညီ",
+          "• အကူအညီတောင်းရန် — /support",
+          "• မိမိတင်ပြချက်များ — /support_my",
+          "• အသုံးပြုပုံ — /help",
+          "",
+          "ℹ️ စတင်ရန် /books ပို့ပြီး စာအုပ်နံပါတ်ကို ကြည့်ပါ။",
+          "ℹ️ /pay ပို့ရာတွင် 1001 နေရာ၌ မိမိအော်ဒါနံပါတ်၊ ABC123 နေရာ၌ မိမိငွေလွှဲအမှတ်အသားကို ထည့်ပါ။",
+          "⚠️ ငွေလွှဲအမှတ်အသားတင်ခြင်းသည် ငွေပေးချေမှုအတည်ပြုခြင်း မဟုတ်ပါ။ စစ်ဆေးပြီးမှ အတည်ပြုပါမည်။",
+        ];
+    const menuKeyboard: Record<string, unknown> = {
+      keyboard: isAdmin
+        ? [
+            [{ text: "🛡 Admin Dashboard" }, { text: "📚 စာအုပ်မူကြမ်းစစ်ရန်" }],
+            [{ text: "💸 ငွေလွှဲစစ်ရန်" }, { text: "🆘 Support စစ်ရန်" }],
+            [{ text: "🩺 စနစ်ကျန်းမာရေး" }],
+          ]
+        : [
+            [{ text: "📚 စာအုပ်စာရင်း" }, { text: "🛒 စာအုပ်ဝယ်ရန်" }],
+            [{ text: "📦 မိမိအော်ဒါ" }, { text: "💳 WavePay အမှတ်အသားတင်ရန်" }],
+            [{ text: "🆘 အကူအညီ" }, { text: "🎫 မိမိတင်ပြချက်များ" }],
+            [{ text: "❔ အသုံးပြုပုံ" }],
+          ],
+      resize_keyboard: true,
+      one_time_keyboard: true,
+      input_field_placeholder: isAdmin ? "Admin လုပ်ဆောင်ချက်ကို ရွေးပါ" : "လုပ်ဆောင်ချက်တစ်ခုကို ရွေးပါ",
+    };
     await sendTelegramMessage(botToken, chatId,
-      "📋 THARI BOOKS — လိုအပ်မှခေါ်သုံးရန် Menu\\n\\n" + menuLines.join("\\n") +
-      "\\n\\nနောက်တစ်ကြိမ် Menu လိုပါက /menu ပို့ပါ။",
-      { remove_keyboard: true });
+      "📋 THARI BOOKS — အသုံးပြုရန်လမ်းညွှန်\\n\\n" + menuLines.join("\\n") +
+      "\\n\\nအောက်ပါ ခလုတ်များကိုနှိပ်ပြီး လုပ်ဆောင်နိုင်ပါတယ်။ Menu ပြန်ကြည့်ရန် /menu ပို့ပါ။",
+      menuKeyboard);
     return new Response("OK", { status: 200 });
   }
 
@@ -5099,9 +5192,9 @@ async function getPendingPayments() {
   }
 
   if (command === "/pay") {
-    const match = incomingText.match(/^\/pay(?:@\w+)?\s+(\d+)\s+(.+)$/i);
+    const match = incomingText.match(/^\\/pay(?:@\\w+)?\\s+(\\d+)\\s+(.+)$/i);
     if (!match) {
-      await sendTelegramMessage(botToken, chatId, "ပုံစံမှန်ကန်စွာ ပို့ပေးပါ:\n/pay အော်ဒါနံပါတ် ငွေလွှဲအမှတ်အသား\nဥပမာ: /pay 1001 ABC123");
+      await sendTelegramMessage(botToken, chatId, "ပုံစံမှန်ကန်စွာ ပို့ပေးပါ:\\n/pay အော်ဒါနံပါတ် ငွေလွှဲအမှတ်အသား\\nဥပမာ: /pay 1001 ABC123");
       return new Response("OK", { status: 200 });
     }
     const orderNumber = Number(match[1]);
@@ -5117,14 +5210,51 @@ async function getPendingPayments() {
         p_order_number: orderNumber,
         p_transaction_reference: transactionReference,
       });
+      if (result.receipt_attached === true) {
+        const stale = new URL("/rest/v1/thari_payment_receipt_sessions", getSupabaseSecret().url);
+        stale.searchParams.set("telegram_user_id", "eq." + telegramUserId);
+        await fetch(stale, { method: "DELETE", headers: { apikey: getSupabaseSecret().key, authorization: "Bearer " + getSupabaseSecret().key } });
+        await sendTelegramMessage(botToken, chatId,
+          "🧾 ဒီအော်ဒါအတွက် ပြေစာကို လက်ခံသိမ်းဆည်းပြီးသားပါ။\\nအော်ဒါနံပါတ်: " + orderNumber +
+          "\\nပမာဏ: " + formatPrice(result.amount_mmk) +
+          "\\nCEO က ငွေလွှဲမှုကို စစ်ဆေးနေပါပြီ။ ပြေစာအသစ် ထပ်ပို့ရန် မလိုပါ။");
+        return new Response("OK", { status: 200 });
+      }
+      if (typeof result.payment_id !== "string" || !result.payment_id) throw new Error("RECEIPT_SESSION_SAVE_FAILED");
+      const { url, key } = getSupabaseSecret();
+      const sessionUrl = new URL("/rest/v1/thari_payment_receipt_sessions", url);
+      sessionUrl.searchParams.set("on_conflict", "telegram_user_id");
+      const sessionResponse = await fetch(sessionUrl, {
+        method: "POST",
+        headers: { apikey: key, authorization: "Bearer " + key, "content-type": "application/json", prefer: "resolution=merge-duplicates,return=representation" },
+        body: JSON.stringify({
+          telegram_user_id: telegramUserId,
+          payment_id: result.payment_id,
+          order_number: orderNumber,
+          created_at: new Date().toISOString(),
+          expires_at: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
+        }),
+      });
+      if (!sessionResponse.ok) {
+        console.error("THARI_RECEIPT_SESSION_SAVE_FAILED", sessionResponse.status);
+        throw new Error("RECEIPT_SESSION_SAVE_FAILED");
+      }
+      const alreadySubmitted = result.duplicate === true;
       await sendTelegramMessage(botToken, chatId,
-        "🧾 ငွေလွှဲအချက်အလက်ကို လက်ခံမှတ်တမ်းတင်ပြီးပါပြီ။\nအော်ဒါနံပါတ်: " + orderNumber +
-        "\nပမာဏ: " + formatPrice(result.amount_mmk) +
-        "\n\n<အခြေအနေ: စစ်ဆေးရန်စောင့်ဆိုင်းနေသည်>\n\nဒါဟာ ငွေပေးချေမှု အတည်ပြုချက် မဟုတ်သေးပါ။ ပိုင်ရှင်က WavePay မှတ်တမ်းနဲ့ တိုက်စစ်ပြီးမှ အတည်ပြုကာ PDF ပို့ပေးပါမယ်။");
+        (alreadySubmitted ? "🧾 ဒီအော်ဒါအတွက် ငွေလွှဲအချက်အလက်ကို ယခင်က မှတ်တမ်းတင်ထားပြီးပါပြီ။\\n" : "🧾 ငွေလွှဲအချက်အလက်ကို လက်ခံမှတ်တမ်းတင်ပြီးပါပြီ။\\n") +
+        "အော်ဒါနံပါတ်: " + orderNumber +
+        "\\nပမာဏ: " + formatPrice(result.amount_mmk) +
+        "\\n\\n📸 ယခု WavePay ငွေလွှဲပြေစာပုံ (Screenshot/Photo) ကို ဒီ Chat ထဲမှာ ပို့ပေးပါ။" +
+        "\\nဤပြေစာကို အော်ဒါ #" + orderNumber + " နဲ့သာ ချိတ်ဆက်သိမ်းဆည်းပါမယ်။ (၂၄ နာရီအတွင်း ပို့ပေးပါ။)" +
+        "\\n\\n⚠️ ငွေပေးချေမှုကို အတည်မပြုသေးပါ။ CEO က WavePay မှတ်တမ်းနဲ့ စစ်ဆေးပြီးမှ PDF ပို့ပေးပါမယ်။");
       console.log("THARI_WAVEPAY_REFERENCE_RECORDED", orderNumber);
     } catch (error) {
-      console.error("THARI_PAYMENT_SUBMIT_ERROR", error instanceof Error ? error.name : "unknown");
-      await sendTelegramMessage(botToken, chatId, rpcErrorMessage(error));
+      const code = error instanceof Error ? error.message : "";
+      console.error("THARI_PAYMENT_SUBMIT_ERROR", code.slice(0,100));
+      const safe = code === "RECEIPT_SESSION_SAVE_FAILED"
+        ? "ငွေလွှဲအချက်အလက်ကို မှတ်တမ်းတင်ထားပါတယ်၊ ဒါပေမဲ့ ပြေစာချိတ်ဆက်မှုကို မပြီးသေးပါ။ ဒီ Order အတွက် /pay အော်ဒါနံပါတ် ငွေလွှဲအမှတ်အသား ကို ထပ်ပို့ပြီး ပြေစာတင်ခြင်းကို ပြန်စတင်ပါ။"
+        : rpcErrorMessage(error);
+      await sendTelegramMessage(botToken, chatId, safe);
     }
     return new Response("OK", { status: 200 });
   }
