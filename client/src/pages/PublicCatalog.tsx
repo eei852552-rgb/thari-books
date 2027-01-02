@@ -141,7 +141,7 @@ export default function PublicCatalog() {
       setTotal(0);
       setError("စာအုပ်စာရင်းကို ယခုဖတ်မရသေးပါ။ အင်တာနက်ချိတ်ဆက်မှုကို စစ်ဆေးပြီး ထပ်ကြိုးစားပါ။");
     } finally {
-      setLoading(false);
+      if (!signal?.aborted) setLoading(false);
     }
   }, []);
 
