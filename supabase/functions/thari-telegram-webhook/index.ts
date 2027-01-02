@@ -4015,6 +4015,29 @@ async function getPendingPayments() {
     return new Response("OK", { status: 200 });
   }
 
+  if (command === "/book_announce") {
+    if (!(await isThariAdmin(telegramUserId).catch(() => false))) {
+      await sendTelegramMessage(botToken, chatId, "⛔ Admin သာ အသုံးပြုနိုင်ပါတယ်။");
+      return new Response("OK", { status: 200 });
+    }
+    const match = incomingText.match(/^\/book_announce(?:@\w+)?\s+([0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})$/i);
+    if (!match) {
+      await sendTelegramMessage(botToken, chatId, "ပုံစံ: /book_announce စာအုပ်_UUID\nChannel ကြေညာချက် မအောင်မြင်ခဲ့သော Published စာအုပ်ကို ပြန်ပို့ရန် အသုံးပြုပါ။");
+      return new Response("OK", { status: 200 });
+    }
+    try {
+      const result = await announcePublishedBookToChannel(botToken, match[1]);
+      const message = result.posted
+        ? (result.skipped ? "ℹ️ ဒီစာအုပ်ကို Channel တွင် ကြေညာပြီးသားဖြစ်ပါတယ်။" : "✅ စာအုပ်အဖုံးနှင့် အချက်အလက်ကို @THARIBOOKS_MM သို့ ပို့ပြီးပါပြီ။")
+        : "⏳ " + String(result.reason || "ကြေညာချက် ပို့နေဆဲဖြစ်နိုင်ပါတယ်။");
+      await sendTelegramMessage(botToken, chatId, message);
+    } catch (error) {
+      console.error("THARI_BOOK_CHANNEL_ANNOUNCEMENT_RETRY_FAILED", error instanceof Error ? error.name : "unknown");
+      await sendTelegramMessage(botToken, chatId, "❌ Channel ကြေညာချက် ပြန်ပို့မအောင်မြင်ပါ။ စနစ်မှတ်တမ်းကို စစ်ဆေးပါ။");
+    }
+    return new Response("OK", { status: 200 });
+  }
+
   if (command === "/bookcover" && !message?.document) {
     if (!(await isThariAdmin(telegramUserId).catch(() => false))) {
       await sendTelegramMessage(botToken, chatId, "⛔ Admin သာ အသုံးပြုနိုင်ပါတယ်။");
