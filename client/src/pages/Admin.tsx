@@ -2,6 +2,7 @@ import { useState } from "react";
 import { trpc } from "@/lib/trpc";
 import { ArrowLeft, LogOut, RefreshCw, ShieldAlert } from "lucide-react";
 import { Link } from "wouter";
+import "./Admin.css";
 
 const statusLabels: Record<string, string> = {
   pending_payment: "ငွေလွှဲရန် စောင့်ဆိုင်း",
@@ -35,12 +36,12 @@ export default function Admin() {
   });
 
   if (session.isLoading) {
-    return <main className="min-h-screen bg-slate-950 p-6 text-slate-100">Admin စာမျက်နှာ ဖွင့်နေသည်…</main>;
+    return <main className="thari-admin min-h-screen bg-slate-950 p-6 text-slate-100">Admin စာမျက်နှာ ဖွင့်နေသည်…</main>;
   }
 
   if (session.error) {
     return (
-      <main className="min-h-screen bg-slate-950 p-6 text-slate-100">
+      <main className="thari-admin min-h-screen bg-slate-950 p-6 text-slate-100">
         <div className="mx-auto max-w-xl rounded-2xl border border-amber-500/30 bg-slate-900 p-6">
           <ShieldAlert className="mb-3 text-amber-400" size={28} />
           <h1 className="text-xl font-semibold">Server မချိတ်ဆက်နိုင်သေးပါ</h1>
@@ -54,7 +55,7 @@ export default function Admin() {
 
   if (session.data !== true) {
     return (
-      <main className="min-h-screen bg-slate-950 px-4 py-10 text-slate-100">
+      <main className="thari-admin min-h-screen bg-slate-950 px-4 py-10 text-slate-100">
         <form
           onSubmit={event => {
             event.preventDefault();
@@ -80,12 +81,12 @@ export default function Admin() {
   }
 
   if (orders.isLoading) {
-    return <main className="min-h-screen bg-slate-950 p-6 text-slate-100">အော်ဒါစာရင်း ဖွင့်နေသည်…</main>;
+    return <main className="thari-admin min-h-screen bg-slate-950 p-6 text-slate-100">အော်ဒါစာရင်း ဖွင့်နေသည်…</main>;
   }
 
   if (orders.error) {
     return (
-      <main className="min-h-screen bg-slate-950 p-6 text-slate-100">
+      <main className="thari-admin min-h-screen bg-slate-950 p-6 text-slate-100">
         <div className="mx-auto max-w-xl rounded-2xl border border-amber-500/30 bg-slate-900 p-6">
           <ShieldAlert className="mb-3 text-amber-400" size={28} />
           <h1 className="text-xl font-semibold">Database ချိတ်ဆက်မှု မအောင်မြင်ပါ</h1>
@@ -96,7 +97,7 @@ export default function Admin() {
   }
 
   return (
-    <main className="min-h-screen bg-slate-950 px-4 py-8 text-slate-100 sm:px-6">
+    <main className="thari-admin min-h-screen bg-slate-950 px-4 py-8 text-slate-100 sm:px-6">
       <div className="mx-auto max-w-6xl">
         <header className="mb-7 flex flex-wrap items-center justify-between gap-3">
           <div>
