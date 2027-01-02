@@ -5070,8 +5070,8 @@ async function getPendingPayments() {
       "AI Provider ကို ငွေကုန်နိုင်သော Generate Request မပို့ဘဲ Key ရှိမှုကိုသာ စစ်သည်။",
       "",
       "၆။ တွေ့ရှိချက်",
-      failed.length ? ...failed.map((x: any) => "❌ " + x.name + ": " + x.status) : "✅ စစ်ဆေးထားသော Endpoint များအားလုံး တုံ့ပြန်သည်။",
-      cronProblems.length ? ...cronProblems.map((x) => "⚠️ " + x.name + " — Schedule/Run ကို စစ်ရန်") : "✅ စစ်ဆေးထားသော Cron အခြေအနေ အဆင်ပြေသည်။",
+      ...(failed.length ? failed.map((x: any) => "❌ " + x.name + ": " + x.status) : ["✅ စစ်ဆေးထားသော Endpoint များအားလုံး တုံ့ပြန်သည်။"]),
+      ...(cronProblems.length ? cronProblems.map((x) => "⚠️ " + x.name + " — Schedule/Run ကို စစ်ရန်") : ["✅ စစ်ဆေးထားသော Cron အခြေအနေ အဆင်ပြေသည်။"]),
       "",
       "မှတ်ချက်: Read-only စစ်ဆေးမှုဖြစ်သည်။ Endpoint ပြန်ဖြေခြင်းသည် လုပ်ငန်းတစ်ခုလုံး အဆုံးမှအဆုံး အောင်မြင်ကြောင်း မသက်သေပြပါ။"
     ];
