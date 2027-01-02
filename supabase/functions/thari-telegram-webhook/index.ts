@@ -4949,15 +4949,135 @@ async function getPendingPayments() {
   }
 
   if (command === "/system_health") {
-    if(!(await isThariAdmin(telegramUserId))){await sendTelegramMessage(botToken,chatId,"Admin သာ အသုံးပြုနိုင်ပါတယ်။");return new Response("OK",{status:200});}
-    const {url,key}=getSupabaseSecret(); let db="UNKNOWN",support="UNKNOWN",ops="UNKNOWN";
-    try {const x=await fetch(new URL("/rest/v1/thari_admins?select=telegram_user_id&limit=1",url),{headers:{apikey:key,authorization:"Bearer "+key}});db=x.ok?"OK":"ERROR "+x.status;}catch{db="UNREACHABLE";}
-    try {const x=await fetch(new URL("/rest/v1/thari_support_tickets?select=id&limit=1",url),{headers:{apikey:key,authorization:"Bearer "+key}});support=x.ok?"OK":"ERROR "+x.status;}catch{support="UNREACHABLE";}
-    try {const x=await fetch(new URL("/rest/v1/thari_operational_events?select=id&limit=1",url),{headers:{apikey:key,authorization:"Bearer "+key}});ops=x.ok?"OK":"ERROR "+x.status;}catch{ops="UNREACHABLE";}
-    await sendTelegramLongMessage(botToken,chatId,"🩺 THARI BOOKS — စနစ်အခြေအနေ စစ်ဆေးချက်\n\nဤစစ်ဆေးမှုက ယခု Command ပို့လိုက်သည့်အချိန်မှာ စစ်ဆေးနိုင်သော အချက်များကိုသာ ပြသပါသည်။\n\n"+(db==="OK"?"✅":"❌")+" ၁။ အချက်အလက်သိမ်းဆည်းရာ Database — "+(db==="OK"?"အဆင်ပြေ":"ပြဿနာရှိ ("+db+")")+"\n"+(db==="OK"?"Database ကို ဆက်သွယ်ပြီး အချက်အလက်ဖတ်ရှုနိုင်ပါတယ်။":"Database ကို ဆက်သွယ်ရာမှာ အခက်အခဲရှိနေပါတယ်။") +"\n\n"+(support==="OK"?"✅":"❌")+" ၂။ အကူအညီတောင်းခံမှုစာရင်း — "+(support==="OK"?"အဆင်ပြေ":"ပြဿနာရှိ ("+support+")")+"\n"+(support==="OK"?"အကူအညီတောင်းခံမှု မှတ်တမ်းသိမ်းထားတဲ့နေရာကို ဖတ်ရှုနိုင်ပါတယ်။":"အကူအညီတောင်းခံမှု မှတ်တမ်းကို ဖတ်မရပါ။")+"\n\n"+(ops==="OK"?"✅":"❌")+" ၃။ စနစ်လုပ်ဆောင်မှုမှတ်တမ်း — "+(ops==="OK"?"အဆင်ပြေ":"ပြဿနာရှိ ("+ops+")")+"\n"+(ops==="OK"?"စနစ်အမှားနဲ့ လုပ်ဆောင်မှုမှတ်တမ်းတွေကို ဖတ်ရှုနိုင်ပါတယ်။":"စနစ်လုပ်ဆောင်မှုမှတ်တမ်းကို ဖတ်မရပါ။")+"\n\n✅ ၄။ Telegram Bot — Webhook လုပ်ဆောင်နေ\nဤ Command ကို Bot လက်ခံပြီး ပြန်လည်ဖြေကြားနိုင်ခဲ့ပါတယ်။\n\n🔒 ၅။ အရောင်းစနစ် — ပိတ်ထားသည်\nလက်ရှိ စမ်းသပ်နေစဉ် အရောင်းစနစ်ကို မဖွင့်ထားပါ။\n\n📌 အကျဉ်းချုပ်\n"+(db==="OK"&&support==="OK"&&ops==="OK"?"အခုစစ်ဆေးခဲ့တဲ့ အဓိကချိတ်ဆက်မှုတွေ အဆင်ပြေပါတယ်။":"စစ်ဆေးမှုမှာ ပြဿနာတွေ့တဲ့ အပိုင်းရှိပါတယ်။ အထက်ပါအချက်တွေကို ပြန်စစ်ဆေးဖို့ လိုပါတယ်။")+"\n\n⚠️ သတိပြုရန်\nဤစစ်ဆေးမှုသည် Command ပို့သည့်အချိန်တွင်သာ စစ်ဆေးခြင်းဖြစ်ပြီး အချိန်ပြည့် စောင့်ကြည့်မှု မဟုတ်ပါ။ AI အဖြေထုတ်မှု၊ Auto Post၊ ဖိုင်တင်/ဒေါင်းလုဒ်၊ WavePay ငွေလက်ခံမှုတို့ကို ဤ Command တစ်ခုတည်းဖြင့် အတည်မပြုနိုင်ပါ။");
-    return new Response("OK",{status:200});
-  }
+    if (!(await isThariAdmin(telegramUserId).catch(() => false))) {
+      await sendTelegramMessage(botToken, chatId, "Admin သာ အသုံးပြုနိုင်ပါတယ်။");
+      return new Response("OK", { status: 200 });
+    }
+    const { url, key } = getSupabaseSecret();
+    const checkedAt = new Date();
+    const timeout = (ms: number) => AbortSignal.timeout(ms);
+    const tableCheck = async (name: string, path: string) => {
+      try {
+        const response = await fetch(new URL(path, url), {
+          method: "HEAD",
+          headers: { apikey: key, authorization: "Bearer " + key, prefer: "count=exact" },
+          signal: timeout(6000)
+        });
+        const range = response.headers.get("content-range") || "";
+        const match = range.match(/\/(\d+)$/);
+        return { name, ok: response.ok, count: match ? Number(match[1]) : null, status: response.status };
+      } catch {
+        return { name, ok: false, count: null, status: "UNREACHABLE" as string | number };
+      }
+    };
+    const httpCheck = async (name: string, target: string, method: "GET" | "HEAD" = "GET") => {
+      try {
+        const response = await fetch(target, { method, signal: timeout(7000), redirect: "follow" });
+        return { name, ok: response.ok, status: response.status };
+      } catch {
+        return { name, ok: false, status: "UNREACHABLE" as string | number };
+      }
+    };
+    const rpcCheck = async (name: string, path: string, body: unknown = {}) => {
+      try {
+        const response = await fetch(new URL(path, url), {
+          method: "POST",
+          headers: { apikey: key, authorization: "Bearer " + key, "content-type": "application/json" },
+          body: JSON.stringify(body),
+          signal: timeout(8000)
+        });
+        let payload: any = null;
+        if (response.ok) {
+          try { payload = await response.json(); } catch { payload = null; }
+        }
+        return { name, ok: response.ok, status: response.status, payload };
+      } catch {
+        return { name, ok: false, status: "UNREACHABLE" as string | number, payload: null };
+      }
+    };
 
+    const checks = await Promise.all([
+      tableCheck("Books", "/rest/v1/books?select=id&limit=1"),
+      tableCheck("Orders", "/rest/v1/orders?select=id&limit=1"),
+      tableCheck("Payments", "/rest/v1/payments?select=id&limit=1"),
+      tableCheck("PDF Upload Sessions", "/rest/v1/thari_book_upload_sessions?select=telegram_user_id&limit=1"),
+      tableCheck("Payment Receipt Sessions", "/rest/v1/thari_payment_receipt_sessions?select=telegram_user_id&limit=1"),
+      tableCheck("Book Announcement Logs", "/rest/v1/thari_book_announcement_logs?select=book_id&limit=1"),
+      tableCheck("Support Tickets", "/rest/v1/thari_support_tickets?select=id&limit=1"),
+      tableCheck("Operational Events", "/rest/v1/thari_operational_events?select=id&limit=1"),
+      rpcCheck("System Monitor Snapshot", "/rest/v1/rpc/thari_monitor_snapshot"),
+      rpcCheck("Public Book Catalog", "/rest/v1/rpc/thari_public_book_catalog", { p_search: null, p_limit: 1, p_offset: 0 }),
+      httpCheck("Website", "https://eei852552-rgb.github.io/thari-books/", "HEAD"),
+      httpCheck("Telegram Bot API", "https://api.telegram.org/bot" + botToken + "/getMe"),
+      httpCheck("Private PDF Storage", url + "/storage/v1/bucket/thari-books-private"),
+      httpCheck("Book Cover Storage", url + "/storage/v1/bucket/thari-book-covers")
+    ]);
+
+    const byName = Object.fromEntries(checks.map((x: any) => [x.name, x]));
+    const monitor = byName["System Monitor Snapshot"]?.payload || {};
+    const autopost = monitor.autopost || {};
+    const promotion = monitor.promotion_scheduler || {};
+    const monitorJob = monitor.monitor_job || {};
+    const cronRows = [
+      { name: "Channel Auto-post", active: Number(autopost.active_jobs || 0), expected: Number(autopost.expected_jobs || 3), failed: Number(autopost.recent_failures || 0) },
+      { name: "Promotion Scheduler", active: Number(promotion.active_jobs || 0), expected: Number(promotion.expected_jobs || 1), failed: Number(promotion.recent_failures || 0) },
+      { name: "System Monitor", active: Number(monitorJob.active_jobs || 0), expected: Number(monitorJob.expected_jobs || 1), failed: 0, lastStatus: monitorJob.last_status || "unknown", lastRun: monitorJob.last_run_at || null }
+    ];
+    const aiProviderKeys = ["GROQ_API_KEY", "OPENROUTER_API_KEY", "GEMINI_API_KEY"].filter((name) => Boolean(Deno.env.get(name))).length;
+    const dbChecks = checks.slice(0, 8);
+    const failed = checks.filter((x: any) => !x.ok);
+    const cronProblems = cronRows.filter((x) => x.active < x.expected || x.failed > 0 || (x.name === "System Monitor" && x.lastStatus !== "succeeded"));
+    const salesEnabled = monitor.sales_enabled === true;
+    const line = (ok: boolean, label: string, detail = "") =>
+      (ok ? "✅ " : "❌ ") + label + (detail ? " — " + detail : "");
+    const countText = (name: string) => {
+      const row = byName[name];
+      return row?.count === null || row?.count === undefined ? "Count မရ" : Number(row.count).toLocaleString("en-US");
+    };
+    const status = failed.length === 0 && cronProblems.length === 0 ? "အခြေခံစစ်ဆေးမှု အောင်မြင်" : "စစ်ဆေးရန် ပြဿနာရှိ";
+    const report = [
+      "🩺 THARI BOOKS — CEO SYSTEM HEALTH",
+      "စစ်ဆေးချိန်: " + checkedAt.toISOString(),
+      "ရလဒ်: " + status,
+      "",
+      "၁။ Website / Bot / API",
+      line(byName["Website"].ok, "Website", String(byName["Website"].status)),
+      line(byName["Telegram Bot API"].ok, "Telegram Bot API", String(byName["Telegram Bot API"].status)),
+      line(byName["Public Book Catalog"].ok, "Public Catalog API", String(byName["Public Book Catalog"].status)),
+      "",
+      "၂။ Database / လုပ်ငန်းဒေတာ",
+      ...dbChecks.map((x: any) => line(x.ok, x.name, x.ok ? "ချိတ်ဆက်နိုင်" : String(x.status))),
+      "စာအုပ်: " + countText("Books") + " | အော်ဒါ: " + countText("Orders") + " | ငွေပေးချေမှု: " + countText("Payments"),
+      "PDF Upload Session: " + countText("PDF Upload Sessions") + " | Receipt Session: " + countText("Payment Receipt Sessions"),
+      "Announcement Log: " + countText("Book Announcement Logs"),
+      "Support Ticket: " + countText("Support Tickets") + " | Operational Event: " + countText("Operational Events"),
+      "",
+      "၃။ Storage",
+      line(byName["Private PDF Storage"].ok, "Private PDF Bucket", String(byName["Private PDF Storage"].status)),
+      line(byName["Book Cover Storage"].ok, "Book Cover Bucket", String(byName["Book Cover Storage"].status)),
+      "",
+      "၄။ Automation / Cron",
+      ...cronRows.map((x) => (x.active >= x.expected && x.failed === 0 && (x.name !== "System Monitor" || x.lastStatus === "succeeded") ? "✅ " : "⚠️ ") +
+        x.name + ": " + x.active + "/" + x.expected + " Active" + (x.failed ? " / " + x.failed + " Failed" : "") +
+        (x.lastStatus ? " / နောက်ဆုံး: " + x.lastStatus : "") +
+        (x.lastRun ? " / " + String(x.lastRun) : "")),
+      "AI Provider API Key ရှိမှု: " + aiProviderKeys + " ခု (Key ရှိရုံဖြင့် AI API အောင်မြင်ကြောင်း မဆိုလိုပါ)",
+      "",
+      "၅။ လုံခြုံရေးနှင့် အရေးကြီးကန့်သတ်ချက်",
+      "အရောင်းစနစ်: " + (salesEnabled ? "ဖွင့်ထားသည်" : "ပိတ်ထားသည်"),
+      "Payment ကို ဤ Health Check က အတည်မပြုပါ။ PDF ကို မပို့ပါ။",
+      "Channel သို့ စမ်းသပ်စာမပို့ပါ။ Bot API နှင့် Schedule အခြေအနေကိုသာ စစ်သည်။",
+      "AI Provider ကို ငွေကုန်နိုင်သော Generate Request မပို့ဘဲ Key ရှိမှုကိုသာ စစ်သည်။",
+      "",
+      "၆။ တွေ့ရှိချက်",
+      failed.length ? ...failed.map((x: any) => "❌ " + x.name + ": " + x.status) : "✅ စစ်ဆေးထားသော Endpoint များအားလုံး တုံ့ပြန်သည်။",
+      cronProblems.length ? ...cronProblems.map((x) => "⚠️ " + x.name + " — Schedule/Run ကို စစ်ရန်") : "✅ စစ်ဆေးထားသော Cron အခြေအနေ အဆင်ပြေသည်။",
+      "",
+      "မှတ်ချက်: Read-only စစ်ဆေးမှုဖြစ်သည်။ Endpoint ပြန်ဖြေခြင်းသည် လုပ်ငန်းတစ်ခုလုံး အဆုံးမှအဆုံး အောင်မြင်ကြောင်း မသက်သေပြပါ။"
+    ];
+    await sendTelegramLongMessage(botToken, chatId, report.join("\n"));
+    return new Response("OK", { status: 200 });
+  }
 
 
   if (["/seller_admin_detail", "/product_admin_detail"].includes(command)) {
