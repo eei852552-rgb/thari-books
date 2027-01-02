@@ -36,6 +36,22 @@ type CatalogResponse = {
 const PAGE_SIZE = 24;
 const PREVIEW_PAGE_LENGTH = 1100;
 
+// Chapter guide transcribed and summarized from the owner's supplied book PDF.
+const CHAPTER_GUIDES: Record<string, { number: string; title: string; summary: string }[]> = {
+  "4be93375-cb5a-45f8-b502-7035b0172a4f": [
+    { number: "၁", title: "အတွေးအခေါ်၏ စွမ်းအား", summary: "မိမိတွေးခေါ်ပုံက ဆုံးဖြတ်ချက်နှင့် နေ့စဉ်လုပ်ဆောင်မှုများအပေါ် မည်သို့သက်ရောက်သည်၊ အခက်အခဲကို သင်ယူစရာအဖြစ် မြင်တတ်ရန်နှင့် အတွေးအခေါ်ကို လက်တွေ့ပြောင်းလဲရန်။" },
+    { number: "၂", title: "ကိုယ့်ကိုယ်ကို နားလည်ခြင်း", summary: "မိမိ၏ အားသာချက်၊ အားနည်းချက်နှင့် စိတ်နေစိတ်ထားကို သိရှိလက်ခံပြီး အခြားသူများနှင့် မနှိုင်းယှဉ်ဘဲ ကိုယ်ပိုင်တိုးတက်မှုကို တည်ဆောက်ရန်။" },
+    { number: "၃", title: "အချိန်၏ တန်ဖိုး", summary: "အချိန်ဖြုန်းတီးစေသော အလေ့အကျင့်များကို သတိပြုကာ အရေးကြီးသည့်အလုပ်များကို ဦးစားပေးပြီး တစ်နေ့တာကို အစီအစဉ်တကျ အသုံးချရန်။" },
+    { number: "၄", title: "အောင်မြင်မှုအတွက် စည်းကမ်း", summary: "စိတ်အားထက်သန်မှုတစ်ခုတည်းကို မမှီခိုဘဲ နေ့စဉ်လုပ်ဆောင်နိုင်သော အလေ့အကျင့်နှင့် ကိုယ်ပိုင်စည်းကမ်းကို တည်ဆောက်ရန်။" },
+    { number: "၅", title: "ကျရှုံးမှုမှ သင်ယူခြင်း", summary: "ကျရှုံးမှုကို ကိုယ့်တန်ဖိုးမရှိခြင်းဟု မယူဆဘဲ မိမိနည်းလမ်းနှင့် ပြင်ဆင်မှုများကို ပြန်လည်သုံးသပ်ကာ သင်ခန်းစာယူပြီး ရှေ့ဆက်ရန်။" },
+    { number: "၆", title: "အပြုသဘောဆောင်သော စိတ်ထား", summary: "အခက်အခဲများကို မျက်ကွယ်မပြုဘဲ လက်ခံနားလည်ပြီး အခြေအနေကို ပိုကောင်းအောင် ပြောင်းလဲနိုင်မည့် လက်တွေ့ကျသော အမြင်ဖြင့် တုံ့ပြန်ရန်။" },
+    { number: "၇", title: "လူမှုဆက်ဆံရေးနှင့် လူ့တန်ဖိုး", summary: "အခြားသူများကို နားလည်လေးစားခြင်း၊ ယုံကြည်မှုတည်ဆောက်ခြင်းနှင့် ကိုယ့်တန်ဖိုးကို ထိန်းသိမ်းရင်း ကောင်းမွန်စွာ ဆက်ဆံတတ်ရန်။" },
+    { number: "၈", title: "ငွေကြေးနှင့် ဘဝအမြင်", summary: "ငွေကြေး၏ အရေးပါမှုကို နားလည်ပြီး ဝင်ငွေ၊ အသုံးစရိတ်နှင့် ငွေကို အကျိုးရှိစွာ စီမံအသုံးချတတ်ရန်။" },
+    { number: "၉", title: "ရည်မှန်းချက်နှင့် အနာဂတ်", summary: "မိမိတည်ဆောက်လိုသော အနာဂတ်ကို သတ်မှတ်ကာ အိပ်မက်နှင့် ရည်မှန်းချက်ကို ခွဲခြားနားလည်ပြီး အချိန်နှင့် ကြိုးစားမှုကို ဦးတည်ချက်ရှိစွာ အသုံးချရန်။" },
+    { number: "၁၀", title: "ကိုယ့်ဘဝကို ကိုယ်တိုင်ပြောင်းလဲခြင်း", summary: "ပြောင်းလဲမှုကို အခြားသူ သို့မဟုတ် အခြေအနေကို စောင့်မနေဘဲ မိမိ၏ အတွေးအခေါ်၊ အလေ့အကျင့်၊ ဆုံးဖြတ်ချက်နှင့် လုပ်ဆောင်ချက်များမှ စတင်ရန်။" },
+  ],
+};
+
 function formatPrice(value: number, currency: string) {
   return new Intl.NumberFormat("en-US").format(value) + " " + currency;
 }
@@ -300,6 +316,22 @@ export default function PublicCatalog() {
               <h3><BookOpen size={17} /> စာအုပ်အကြောင်းအရာ</h3>
               <p className="tc-full-description">{selectedBook.description || "စာအုပ်အကြောင်းအရာ မဖော်ပြရသေးပါ။"}</p>
             </div>
+
+            {CHAPTER_GUIDES[selectedBook.id] && (
+              <div className="tc-modal-section tc-chapter-section">
+                <h3><BookText size={17} /> အခန်းစဉ်နှင့် အကြောင်းအရာအသေးစိတ်</h3>
+                <p className="tc-chapter-intro">ဤစာအုပ်တွင် ပါဝင်သော အခန်း ၁၀ ခန်း၏ ခေါင်းစဉ်နှင့် အဓိကအကြောင်းအရာများကို အောက်တွင် လေ့လာနိုင်ပါသည်။</p>
+                <ol className="tc-chapter-list">
+                  {CHAPTER_GUIDES[selectedBook.id].map((chapter) => (
+                    <li key={chapter.number}>
+                      <span className="tc-chapter-number">အခန်း ({chapter.number})</span>
+                      <strong>{chapter.title}</strong>
+                      <p>{chapter.summary}</p>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            )}
 
             <div className="tc-modal-section tc-preview-section">
               <h3><BookText size={17} /> နမူနာစာမျက်နှာများ</h3>
