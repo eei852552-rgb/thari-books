@@ -1,0 +1,20 @@
+/* THARI BOOKS — Admin modern colorful theme. Existing form actions and API calls are untouched. */
+.thari-admin{background:linear-gradient(145deg,#f5f4ff,#eaf9f8)!important;color:#282653!important;font-family:'Noto Sans Myanmar','Pyidaungsu',sans-serif}
+.thari-admin>div{max-width:1120px}
+.thari-admin form,.thari-admin section,.thari-admin>div>div{border-color:#e5e2ff!important;border-radius:20px!important;background:#fff!important;box-shadow:0 12px 34px #39347c12}
+.thari-admin header{padding:18px 20px;border:1px solid #e7e4ff;border-radius:18px;background:#ffffffd9;box-shadow:0 6px 20px #39347c0b}
+.thari-admin header p:first-child,.thari-admin form>p:first-child{color:#6555df!important}
+.thari-admin h1,.thari-admin h2{color:#29265f!important}
+.thari-admin label{color:#55547d!important}
+.thari-admin input,.thari-admin select{border-color:#dfddf5!important;border-radius:12px!important;background:#fafaff!important;color:#292653!important}
+.thari-admin input:focus,.thari-admin select:focus{border-color:#7668ec!important;box-shadow:0 0 0 3px #7668ec20}
+.thari-admin button{border-radius:12px!important;transition:transform .18s ease,box-shadow .18s ease}
+.thari-admin button[type=submit],.thari-admin a.bg-cyan-500{background:linear-gradient(110deg,#6657df,#219db2)!important;color:#fff!important;box-shadow:0 7px 18px #5146d82a}
+.thari-admin button:hover:not(:disabled){transform:translateY(-1px)}
+.thari-admin button:disabled{opacity:.55}
+.thari-admin article{border-color:#eceaff!important}
+.thari-admin article strong{color:#5549ce!important}
+.thari-admin article span{border-radius:999px;background:#efedff!important;color:#5549ce!important}
+.thari-admin .text-slate-400,.thari-admin .text-slate-500,.thari-admin .text-slate-300{color:#777795!important}
+.thari-admin .border-red-500\/30{border-color:#ffd7dc!important;background:#fff1f3!important;color:#a83249!important}
+@media(max-width:640px){.thari-admin{padding:18px 12px!important}.thari-admin header{padding:15px;border-radius:15px}.thari-admin form{padding:22px!important}.thari-admin article{padding:14px!important}}
